@@ -6,7 +6,7 @@
 //
 
 import XCTest
-@testable import DogeExplorerApp_iOS
+@testable import DogecoinExplorer
 
 final class DogeExplorerAppUnitTests: XCTestCase {
     // MARK: - Extensions Tests

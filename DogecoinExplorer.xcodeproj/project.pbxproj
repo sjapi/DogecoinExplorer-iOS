@@ -552,7 +552,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DogeExplorerApp_iOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DogeExplorerApp_iOS";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DogecoinExplorer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DogecoinExplorer";
 			};
 			name = Debug;
 		};
@@ -570,7 +570,7 @@
 				SWIFT_EMIT_LOC_STRINGS = NO;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
-				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DogeExplorerApp_iOS.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DogeExplorerApp_iOS";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/DogecoinExplorer.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/DogecoinExplorer";
 			};
 			name = Release;
 		};
