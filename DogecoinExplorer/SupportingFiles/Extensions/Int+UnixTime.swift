@@ -13,10 +13,10 @@ extension Int {
         case detailed
     }
     
-    func formatUnixTime(style: TimeStyle) -> String {
+    func formatUnixTime(style: TimeStyle, timeZone: TimeZone = .current) -> String {
         let date = Date(timeIntervalSince1970: Double(self))
         let dateFormatter = DateFormatter()
-        dateFormatter.timeZone = TimeZone.current
+        dateFormatter.timeZone = timeZone
         switch style {
         case .shorten:
             dateFormatter.dateFormat = "d MMM yyyy"

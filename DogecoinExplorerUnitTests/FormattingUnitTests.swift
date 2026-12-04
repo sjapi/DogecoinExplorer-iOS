@@ -72,8 +72,9 @@ final class DogeExplorerAppUnitTests: XCTestCase {
         let expectedResult2 = "2019-04-02 12:24:00 +0300"
         
         // When
-        let result1 = givenTime1.formatUnixTime(style: .detailed)
-        let result2 = givenTime2.formatUnixTime(style: .detailed)
+        let moscow = TimeZone(identifier: "Europe/Moscow")!
+        let result1 = givenTime1.formatUnixTime(style: .detailed, timeZone: moscow)
+        let result2 = givenTime2.formatUnixTime(style: .detailed, timeZone: moscow)
         
         // Then
         XCTAssertEqual(result1, expectedResult1)
