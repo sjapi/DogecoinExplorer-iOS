@@ -9,6 +9,7 @@
 /* Begin PBXBuildFile section */
 		D06E0000000000000000A003 /* GabrielNet in Frameworks */ = {isa = PBXBuildFile; productRef = D06E0000000000000000A002 /* GabrielNet */; };
 		1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1047F73029F9897D00B46708 /* FormattingUnitTests.swift */; };
+		39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */; };
 		8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */; };
 		0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */; };
 		104F23D72A6935F500B6B303 /* AddressInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D62A6935F500B6B303 /* AddressInfoModel.swift */; };
@@ -82,6 +83,7 @@
 /* Begin PBXFileReference section */
 		1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DogecoinExplorerUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1047F73029F9897D00B46708 /* FormattingUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingUnitTests.swift; sourceTree = "<group>"; };
+		CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenchmarkTests.swift; sourceTree = "<group>"; };
 		F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManagerUnitTests.swift; sourceTree = "<group>"; };
 		1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogeChainModelsUnitTests.swift; sourceTree = "<group>"; };
 		104F23D62A6935F500B6B303 /* AddressInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoModel.swift; sourceTree = "<group>"; };
@@ -167,6 +169,7 @@
 			isa = PBXGroup;
 			children = (
 				1047F73029F9897D00B46708 /* FormattingUnitTests.swift */,
+				CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */,
 				F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */,
 				1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */,
 				109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */,
@@ -468,6 +471,7 @@
 			files = (
 				109CD0A929FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift in Sources */,
 				1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */,
+				39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */,
 				8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */,
 				0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */,
 			);
