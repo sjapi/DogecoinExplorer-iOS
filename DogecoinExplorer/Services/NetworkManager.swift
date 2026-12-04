@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import GabrielNet
 
 protocol NetworkManager {
     func loadBalance(for address: String) async throws -> BalanceModel
@@ -15,69 +16,57 @@ protocol NetworkManager {
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel]
 }
 
-final class URLSessionNetworkManager: NetworkManager {
-    static let shared = URLSessionNetworkManager()
-    private init() {}
+/// Talks to the dogechain.com API through Gabriel (https://github.com/sjapi/Gabriel).
+final class GabrielNetworkManager: NetworkManager {
+    static let shared = GabrielNetworkManager()
+    
+    private let api: Gabriel
+    
+    init(api: Gabriel = Gabriel(baseURL: URL(string: "https://dogechain.com/api")!) { $0.timeout = 20 }) {
+        self.api = api
+    }
     
     func loadBalance(for address: String) async throws -> BalanceModel {
-        let balanceUrl = URL(string: "https://dogechain.com/api/v1/address/balance/\(address)")
-        return try await request(url: balanceUrl)
+        try await request("v1/address/balance/\(address)")
     }
     
     func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel {
-        let transactionsCountUrl = URL(string: "https://dogechain.com/api/v1/address/transaction_count/\(address)")
-        return try await request(url: transactionsCountUrl)
+        try await request("v1/address/transaction_count/\(address)")
     }
     
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel] {
-        let pageUrl = URL(string: "https://dogechain.com/api/v1/address/transactions/\(address)/\(page)")
+        let transactionPage: TransactionsPageModel = try await request("v1/address/transactions/\(address)/\(page)")
         
-        let transactionPage: TransactionsPageModel = try await request(url: pageUrl)
-        
-        var detailedTransactionsPage: [TransactionInfoModel] = []
-        return try await withThrowingTaskGroup(of: TransactionInfoModel.self, returning: [TransactionInfoModel].self) { [weak self] taskGroup in
-            guard let self else { return [] }
+        // details of every transaction on the page, loaded in parallel
+        return try await withThrowingTaskGroup(of: TransactionInfoModel.self) { taskGroup in
             for transaction in transactionPage.transactions {
-                
-                let hash = transaction.hash
-                let transactionInfoUrl = URL(string: "https://dogechain.com/api/v3/tx/\(hash)")
-                
                 taskGroup.addTask {
-                    let response: TransactionResponseModel = try await self.request(url: transactionInfoUrl)
+                    let response: TransactionResponseModel = try await self.request("v3/tx/\(transaction.hash)")
                     return response.data
                 }
             }
-            
-            for try await res in taskGroup {
-                detailedTransactionsPage.append(res)
+            var detailedTransactionsPage: [TransactionInfoModel] = []
+            for try await transaction in taskGroup {
+                detailedTransactionsPage.append(transaction)
             }
-            
             return detailedTransactionsPage
         }
     }
 }
 
 // MARK: - Private Generic Request
-private extension URLSessionNetworkManager {
-    func request<T: Decodable>(url: URL?) async throws -> T {
-        guard let url else {
-            throw NetworkError.invalidURL
-        }
-        
-        let (data, response) = try await URLSession.shared.data(from: url)
-        
-        guard let httpResponse = response as? HTTPURLResponse else {
-            throw NetworkError.badServerResponse
-        }
-        
-        guard (200..<299).contains(httpResponse.statusCode) else {
-            throw NetworkError.httpError(statusCode: httpResponse.statusCode)
-        }
-        
-        guard let result = try? JSONDecoder().decode(T.self, from: data) else {
+private extension GabrielNetworkManager {
+    func request<T: Decodable>(_ path: String) async throws -> T {
+        do {
+            return try await api.get(path)
+        } catch let error as Gabriel.Error {
+            switch error.kind {
+            case .http: throw NetworkError.httpError(statusCode: error.status ?? 0)
+            case .invalidArgument: throw NetworkError.invalidURL
+            default: throw NetworkError.badServerResponse
+            }
+        } catch is DecodingError {
             throw NetworkError.decodeError
         }
-        
-        return result
     }
 }

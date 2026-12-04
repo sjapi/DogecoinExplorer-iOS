@@ -7,7 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		D06E0000000000000000A003 /* GabrielNet in Frameworks */ = {isa = PBXBuildFile; productRef = D06E0000000000000000A002 /* GabrielNet */; };
 		1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1047F73029F9897D00B46708 /* FormattingUnitTests.swift */; };
+		8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */; };
 		0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */; };
 		104F23D72A6935F500B6B303 /* AddressInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D62A6935F500B6B303 /* AddressInfoModel.swift */; };
 		104F23D92A69360900B6B303 /* NetworkError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D82A69360900B6B303 /* NetworkError.swift */; };
@@ -80,6 +82,7 @@
 /* Begin PBXFileReference section */
 		1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DogecoinExplorerUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		1047F73029F9897D00B46708 /* FormattingUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingUnitTests.swift; sourceTree = "<group>"; };
+		F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManagerUnitTests.swift; sourceTree = "<group>"; };
 		1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogeChainModelsUnitTests.swift; sourceTree = "<group>"; };
 		104F23D62A6935F500B6B303 /* AddressInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoModel.swift; sourceTree = "<group>"; };
 		104F23D82A69360900B6B303 /* NetworkError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkError.swift; sourceTree = "<group>"; };
@@ -153,6 +156,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D06E0000000000000000A003 /* GabrielNet in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -163,6 +167,7 @@
 			isa = PBXGroup;
 			children = (
 				1047F73029F9897D00B46708 /* FormattingUnitTests.swift */,
+				F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */,
 				1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */,
 				109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */,
 			);
@@ -389,6 +394,9 @@
 			);
 			name = DogecoinExplorer;
 			productName = DogeExplorerApp_iOS;
+			packageProductDependencies = (
+				D06E0000000000000000A002 /* GabrielNet */,
+			);
 			productReference = 10529ED829E87CC600E73212 /* DogecoinExplorer.app */;
 			productType = "com.apple.product-type.application";
 		};
@@ -420,6 +428,9 @@
 				Base,
 			);
 			mainGroup = 10529ECF29E87CC600E73212;
+			packageReferences = (
+				D06E0000000000000000A001 /* XCLocalSwiftPackageReference "../Gabriel" */,
+			);
 			productRefGroup = 10529ED929E87CC600E73212 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -457,6 +468,7 @@
 			files = (
 				109CD0A929FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift in Sources */,
 				1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */,
+				8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */,
 				0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -793,6 +805,20 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		D06E0000000000000000A001 /* XCLocalSwiftPackageReference "../Gabriel" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Gabriel;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		D06E0000000000000000A002 /* GabrielNet */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GabrielNet;
+		};
+/* End XCSwiftPackageProductDependency section */
 
 /* Begin XCVersionGroup section */
 		10ED216329F40A15008302EA /* AddressesTrackingDataModel.xcdatamodeld */ = {
