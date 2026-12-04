@@ -7,6 +7,11 @@
 
 import Foundation
 
+/// The v3 transaction endpoint wraps the transaction in `data`.
+struct TransactionResponseModel: Decodable {
+    let data: TransactionInfoModel
+}
+
 struct TransactionInfoModel: Decodable {
     let success: Int?
     let transaction: Transaction
@@ -28,7 +33,6 @@ struct TransactionInfoModel: Decodable {
         let outputsValue: String?
         let outputs: [Output]?
         let fee: String?
-        let price: String?
         
         private enum CodingKeys: String, CodingKey {
             case hash, confirmations, size, vsize, weight, version, locktime
@@ -39,7 +43,7 @@ struct TransactionInfoModel: Decodable {
             case inputs
             case outputsN = "outputs_n"
             case outputsValue = "outputs_value"
-            case outputs, fee, price
+            case outputs, fee
         }
     }
     

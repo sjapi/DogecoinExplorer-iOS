@@ -20,17 +20,17 @@ final class URLSessionNetworkManager: NetworkManager {
     private init() {}
     
     func loadBalance(for address: String) async throws -> BalanceModel {
-        let balanceUrl = URL(string: "https://dogechain.info/api/v1/address/balance/\(address)")
+        let balanceUrl = URL(string: "https://dogechain.com/api/v1/address/balance/\(address)")
         return try await request(url: balanceUrl)
     }
     
     func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel {
-        let transactionsCountUrl = URL(string: "https://dogechain.info/api/v1/address/transaction_count/\(address)")
+        let transactionsCountUrl = URL(string: "https://dogechain.com/api/v1/address/transaction_count/\(address)")
         return try await request(url: transactionsCountUrl)
     }
     
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel] {
-        let pageUrl = URL(string: "https://dogechain.info/api/v1/address/transactions/\(address)/\(page)")
+        let pageUrl = URL(string: "https://dogechain.com/api/v1/address/transactions/\(address)/\(page)")
         
         let transactionPage: TransactionsPageModel = try await request(url: pageUrl)
         
@@ -40,11 +40,11 @@ final class URLSessionNetworkManager: NetworkManager {
             for transaction in transactionPage.transactions {
                 
                 let hash = transaction.hash
-                let transactionInfoUrl = URL(string: "https://dogechain.info/api/v1/transaction/\(hash)")
+                let transactionInfoUrl = URL(string: "https://dogechain.com/api/v3/tx/\(hash)")
                 
                 taskGroup.addTask {
-                    let transaction: TransactionInfoModel = try await self.request(url: transactionInfoUrl)
-                    return transaction
+                    let response: TransactionResponseModel = try await self.request(url: transactionInfoUrl)
+                    return response.data
                 }
             }
             
