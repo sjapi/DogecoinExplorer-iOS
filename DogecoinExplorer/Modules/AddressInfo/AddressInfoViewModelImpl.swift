@@ -100,23 +100,8 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
         let date = currentTransaction.time?.formatUnixTime(style: .shorten) ?? "01.01.0001"
         let hash = currentTransaction.hash?.shorten(prefix: 6, suffix: 6) ?? "hash"
         
-        var balanceChange: Double = 0.0
-        
-        for input in currentTransaction.inputs ?? [] {
-            guard input.address == self.address else { continue }
-            if let value = input.value {
-                balanceChange -= Double(value) ?? 0
-            }
-        }
-        
-        for output in currentTransaction.outputs ?? [] {
-            guard output.address == self.address else { continue }
-            if let value = output.value {
-                balanceChange += Double(value) ?? 0
-            }
-        }
-        
-        let formattedBalanceChange = String(abs(balanceChange)).formatNumberString()
+        let balanceChange = addressInfoModel.loadedTransactions[indexPath.row].balanceChange(for: address)
+        let formattedBalanceChange = "\(balanceChange.magnitude)".formatNumberString()
         
         if balanceChange >= 0 {
             return .init(style: .received, value: "+\(formattedBalanceChange)", date: date, hash: hash)

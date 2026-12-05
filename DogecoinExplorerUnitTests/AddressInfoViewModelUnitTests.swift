@@ -113,6 +113,32 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         recorder.states.contains { if case .allTransactionsLoaded = $0 { return true } else { return false } }
     }
 
+    // MARK: - Balance change of a transaction
+    func testAmountsThatCancelOutAreNotShownAsSent() {
+        // in Double, -0.1 - 0.2 + 0.3 is -5.55e-17: below zero
+        let tx = TestData.transaction("t", inputs: [(TestData.address, "0.1"), (TestData.address, "0.2")],
+                                      outputs: [(TestData.address, "0.3")])
+        let sut = makeViewModel(total: 1, firstPage: [tx])
+        sut.viewDidLoad()
+
+        let cell = sut.getViewModelForTransaction(at: IndexPath(row: 0, section: 0))
+
+        XCTAssertEqual(cell.style, .received)
+        XCTAssertEqual(cell.value, "+0,00 DOGE")
+    }
+
+    func testSentAmountIsExact() {
+        let tx = TestData.transaction("t", inputs: [(TestData.address, "100.00000001")],
+                                      outputs: [(TestData.other, "99.9"), (TestData.address, "0.00000001")])
+        let sut = makeViewModel(total: 1, firstPage: [tx])
+        sut.viewDidLoad()
+
+        let cell = sut.getViewModelForTransaction(at: IndexPath(row: 0, section: 0))
+
+        XCTAssertEqual(cell.style, .sent)
+        XCTAssertEqual(cell.value, "-100,00 DOGE")
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])

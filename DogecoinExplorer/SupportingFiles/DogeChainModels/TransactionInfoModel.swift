@@ -84,3 +84,19 @@ struct TransactionInfoModel: Decodable {
     }
 }
 
+
+extension TransactionInfoModel {
+    /// What the transaction did to the address's balance: received outputs minus spent inputs.
+    /// Decimal, not Double: DOGE amounts have 8 decimal places and must add up exactly.
+    func balanceChange(for address: String) -> Decimal {
+        let received = (transaction.outputs ?? []).filter { $0.address == address }.map(\.value)
+        let spent = (transaction.inputs ?? []).filter { $0.address == address }.map(\.value)
+        return Self.sum(received) - Self.sum(spent)
+    }
+    
+    private static func sum(_ values: [String?]) -> Decimal {
+        values.reduce(Decimal.zero) { total, value in
+            total + (value.flatMap { Decimal(string: $0, locale: Locale(identifier: "en_US_POSIX")) } ?? 0)
+        }
+    }
+}
