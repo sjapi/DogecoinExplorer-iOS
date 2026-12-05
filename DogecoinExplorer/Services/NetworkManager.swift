@@ -13,6 +13,7 @@ protocol NetworkManager {
     
     func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel
     
+    /// The transactions of one page of the address's history, in the order the API lists them.
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel]
 }
 
@@ -51,20 +52,21 @@ final class GabrielNetworkManager: NetworkManager {
     
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel] {
         let transactionPage: TransactionsPageModel = try await request("v1/address/transactions/\(address)/\(page)")
-        
-        // details of every transaction on the page, loaded in parallel
-        return try await withThrowingTaskGroup(of: TransactionInfoModel.self) { taskGroup in
-            for transaction in transactionPage.transactions {
+        let hashes = transactionPage.transactions.map(\.hash)
+
+        // details of every transaction on the page, loaded in parallel and put back in the order of the list
+        return try await withThrowingTaskGroup(of: (Int, TransactionInfoModel).self) { taskGroup in
+            for (index, hash) in hashes.enumerated() {
                 taskGroup.addTask {
-                    let response: TransactionResponseModel = try await self.request("v3/tx/\(transaction.hash)")
-                    return response.data
+                    let response: TransactionResponseModel = try await self.request("v3/tx/\(hash)")
+                    return (index, response.data)
                 }
             }
-            var detailedTransactionsPage: [TransactionInfoModel] = []
-            for try await transaction in taskGroup {
-                detailedTransactionsPage.append(transaction)
+            var details = [TransactionInfoModel?](repeating: nil, count: hashes.count)
+            for try await (index, transaction) in taskGroup {
+                details[index] = transaction
             }
-            return detailedTransactionsPage
+            return details.compactMap { $0 }
         }
     }
 }

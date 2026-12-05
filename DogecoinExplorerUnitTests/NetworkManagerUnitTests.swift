@@ -20,15 +20,30 @@ final class NetworkManagerUnitTests: XCTestCase {
 
     /// A manager whose Gabriel client answers from fixtures instead of the network.
     private func manager(seen: Paths = Paths(), routes: [String: (Int, String)]) -> GabrielNetworkManager {
+        manager(seen: seen) { request in
+            let (status, body) = routes[request.url.path] ?? (404, #"{"error":"Not found","success":0}"#)
+            return Gabriel.Response(status: status, body: Data(body.utf8))
+        }
+    }
+    
+    private func manager(seen: Paths = Paths(), transport: @escaping Gabriel.Transport) -> GabrielNetworkManager {
         let api = Gabriel(baseURL: URL(string: "https://dogechain.com/api")!) {
             $0.retry = .none
             $0.transport = { request in
                 seen.add(request.url.path)
-                let (status, body) = routes[request.url.path] ?? (404, #"{"error":"Not found","success":0}"#)
-                return Gabriel.Response(status: status, body: Data(body.utf8))
+                return try await transport(request)
             }
         }
         return GabrielNetworkManager(api: api)
+    }
+    
+    private static func page(_ hashes: [String]) -> String {
+        let items = hashes.map { #"{"block":1,"hash":"\#($0)","price":"0.1","time":1700000000,"value":"1.0"}"# }
+        return #"{"success":1,"transactions":[\#(items.joined(separator: ","))]}"#
+    }
+    
+    private static func transaction(_ hash: String) -> String {
+        #"{"data":{"transaction":{"hash":"\#(hash)","time":1700000000,"inputs":[],"outputs":[]}},"status":"success"}"#
     }
 
     func testLoadsBalance() async throws {
@@ -79,6 +94,26 @@ final class NetworkManagerUnitTests: XCTestCase {
         }
     }
 
+    // MARK: - Pages
+    func testPageKeepsTheOrderOfTheList() async throws {
+        let hashes = ["a", "b", "c", "d"]
+        let sut = manager { request in
+            let path = request.url.path
+            if path.hasSuffix("/1") && path.contains("/transactions/") {
+                return Gabriel.Response(body: Data(Self.page(hashes).utf8))
+            }
+            let hash = String(path.split(separator: "/").last!)
+            // the first transaction of the list answers last
+            let delay = UInt64(hashes.count - hashes.firstIndex(of: hash)!) * 30_000_000
+            try await Task.sleep(nanoseconds: delay)
+            return Gabriel.Response(body: Data(Self.transaction(hash).utf8))
+        }
+        
+        let loaded = try await sut.loadDetailedTransactionsPage(for: address, page: 1)
+        
+        XCTAssertEqual(loaded.map(\.transaction.hash), hashes)
+    }
+    
     /// The real dogechain.com API through Gabriel. Set DOGE_OFFLINE=1 to skip.
     func testLiveAPI() async throws {
         try XCTSkipIf(ProcessInfo.processInfo.environment["DOGE_OFFLINE"] != nil, "offline")
