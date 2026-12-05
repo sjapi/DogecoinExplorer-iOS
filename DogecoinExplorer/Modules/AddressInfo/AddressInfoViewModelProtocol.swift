@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol AddressInfoViewModel {
     var observableViewState: Observable<AddressInfoViewState> { get }
     

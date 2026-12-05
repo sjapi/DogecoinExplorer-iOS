@@ -14,6 +14,7 @@ struct TrackedAddress: Equatable {
 }
 
 /// Tracked addresses. Writes throw when they could not be saved, so callers never report a change that is lost.
+@MainActor
 protocol StorageManager: AnyObject {
     /// Newest first.
     var trackedAddresses: [TrackedAddress] { get }
@@ -24,12 +25,13 @@ protocol StorageManager: AnyObject {
     func deleteAddress(_ addressToDelete: String) throws
 
     func renameAddress(_ addressToRename: String, newName: String) throws
-    
+
     func getName(for address: String) -> String?
 }
 
 /// Keeps the tracked addresses in Core Data. A handful of rows, so all work happens on the
-/// main-queue `viewContext`.
+/// main-queue `viewContext`, on the main actor.
+@MainActor
 final class CoreDataStorageManager {
     static let shared = CoreDataStorageManager(container: makeContainer())
 
@@ -66,6 +68,7 @@ final class CoreDataStorageManager {
             description.url = storeURL
         }
         container.persistentStoreDescriptions = [description]
+
         if let error = loadStores(container) {
             logger.error("Cannot open the store, recreating it: \(error.localizedDescription, privacy: .public)")
             if let url = description.url, !inMemory {

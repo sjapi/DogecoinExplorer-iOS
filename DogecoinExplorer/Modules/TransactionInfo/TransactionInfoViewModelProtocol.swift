@@ -7,6 +7,7 @@
 
 import Foundation
 
+@MainActor
 protocol TransactionInfoViewModel {
     var observableViewState: Observable<TransactionInfoState> { get }
     
