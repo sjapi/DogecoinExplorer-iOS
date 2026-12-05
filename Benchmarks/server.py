@@ -1,4 +1,8 @@
-"""Local HTTP/1.1 server for the benchmark: /small (about 100 B JSON) and /big (4 MB)."""
+"""Local HTTP/1.1 server for the benchmark: /small (about 100 B JSON) and /big (4 MB).
+
+usage: server.py [port] [bind address]
+The defaults, 8099 and 127.0.0.1, serve the simulator. For a device, bind 0.0.0.0: every
+machine on the network can then reach the server while it runs."""
 import http.server, os, sys
 SMALL = b'{"balance":"62235.38467666","confirmed":"62235.38467666","success":1,"unconfirmed":"0.00000000"}'
 BIG = os.urandom(4 * 1024 * 1024)
@@ -14,4 +18,7 @@ class H(http.server.BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
     def log_message(self, *a): pass
-http.server.ThreadingHTTPServer(("0.0.0.0", int(sys.argv[1])), H).serve_forever()
+port = int(sys.argv[1]) if len(sys.argv) > 1 else 8099
+bind = sys.argv[2] if len(sys.argv) > 2 else "127.0.0.1"
+print(f"serving on http://{bind}:{port}", flush=True)
+http.server.ThreadingHTTPServer((bind, port), H).serve_forever()

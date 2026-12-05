@@ -54,4 +54,23 @@ The tests never touch the network or the addresses saved in the app. The one tes
 dogechain.com API runs only when asked: `DOGE_LIVE=1` in the scheme, or `TEST_RUNNER_DOGE_LIVE=1` in front of
 `xcodebuild` (xcodebuild passes on variables prefixed with `TEST_RUNNER_`).
 
+### URLSession vs Gabriel benchmark
+
+`BenchmarkTests` compares the two clients on the same requests and prints `BENCH` lines. Run it in Release,
+so Gabriel is optimized like URLSession is:
+
+```sh
+# against dogechain.com
+TEST_RUNNER_BENCH_REMOTE=1 xcodebuild test -project DogecoinExplorer.xcodeproj -scheme DogecoinExplorer \
+  -configuration Release ENABLE_TESTABILITY=YES ONLY_ACTIVE_ARCH=YES \
+  -destination 'platform=iOS Simulator,name=iPhone 17' \
+  -only-testing:DogecoinExplorerUnitTests/BenchmarkTests/testRemote
+
+# against a local server: python3 Benchmarks/server.py, then
+TEST_RUNNER_BENCH_LOCAL=http://localhost:8099 xcodebuild test ...same options... \
+  -only-testing:DogecoinExplorerUnitTests/BenchmarkTests/testLocal
+```
+
+On a device, start the server with `python3 Benchmarks/server.py 8099 0.0.0.0` and use `http://<mac>.local:8099`.
+
 ###### Font: [Doge Sans](https://github.com/sebastiangraz/dogesans)
