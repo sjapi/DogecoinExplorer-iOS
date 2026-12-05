@@ -185,7 +185,10 @@ extension MainViewController: UITableViewDataSource {
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
         let deleteAction = UIContextualAction(style: .destructive, title: "") { [weak self] _, _, completion in
             guard let self else { return }
-            viewModel.deleteAddress(at: indexPath)
+            guard viewModel.deleteAddress(at: indexPath) else {
+                completion(false)
+                return
+            }
             tableView.deleteRows(at: [indexPath], with: .right)
             completion(true)
         }

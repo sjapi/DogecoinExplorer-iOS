@@ -6,28 +6,33 @@
 //
 
 import CoreData
+import os
 
 struct TrackedAddress: Equatable {
     let address: String
     let name: String
 }
 
-protocol StorageManager {
+/// Tracked addresses. Writes throw when they could not be saved, so callers never report a change that is lost.
+protocol StorageManager: AnyObject {
     /// Newest first.
     var trackedAddresses: [TrackedAddress] { get }
-    
-    func addNewAddress(address: String, name: String)
-    
-    func deleteAddress(_ addressToDelete: String)
-    
-    func renameAddress(_ addressToRename: String, newName: String)
+
+    func addNewAddress(address: String, name: String) throws
+
+    func deleteAddress(_ addressToDelete: String) throws
+
+    func renameAddress(_ addressToRename: String, newName: String) throws
     
     func getName(for address: String) -> String?
 }
 
-/// All work happens on the main-queue `viewContext`: a handful of rows, and the callers are on the main thread.
+/// Keeps the tracked addresses in Core Data. A handful of rows, so all work happens on the
+/// main-queue `viewContext`.
 final class CoreDataStorageManager {
     static let shared = CoreDataStorageManager(container: makeContainer())
+
+    private static let logger = Logger(subsystem: "DogecoinExplorer", category: "CoreData")
 
     /// One model for every container: Core Data cannot tell entities of two loaded copies apart.
     private static let model: NSManagedObjectModel = {
@@ -37,15 +42,15 @@ final class CoreDataStorageManager {
         }
         return model
     }()
+    
+    private let container: NSPersistentContainer
 
-    private let persistentContainer: NSPersistentContainer
-
-    private var viewContext: NSManagedObjectContext {
-        persistentContainer.viewContext
+    private var context: NSManagedObjectContext {
+        container.viewContext
     }
 
     init(container: NSPersistentContainer) {
-        self.persistentContainer = container
+        self.container = container
     }
 
     /// The app's store, or one in memory that tests can fill without touching the user's addresses.
@@ -62,22 +67,30 @@ final class CoreDataStorageManager {
         }
         return container
     }
-    
-    private func saveContext() {
-        guard viewContext.hasChanges else { return }
+
+    private func entities(for address: String) throws -> [TrackedAddressEntity] {
+        let request = TrackedAddressEntity.fetchRequest()
+        request.predicate = NSPredicate(format: "address == %@", address)
+        return try context.fetch(request)
+    }
+
+    private func save() throws {
+        guard context.hasChanges else { return }
         do {
-            try viewContext.save()
-        } catch let error as NSError {
-            print("Error: \(error), \(error.userInfo)")
+            try context.save()
+        } catch {
+            context.rollback()
+            Self.logger.error("Save failed: \(error.localizedDescription, privacy: .public)")
+            throw error
         }
     }
 }
 
-// MARK: - Address Tracking Service Methods
+// MARK: - Storage Manager
 extension CoreDataStorageManager: StorageManager {
     var trackedAddresses: [TrackedAddress] {
-        let fetchRequest = TrackedAddressEntity.fetchRequest()
-        let entities = (try? viewContext.fetch(fetchRequest)) ?? []
+        let request = TrackedAddressEntity.fetchRequest()
+        let entities = (try? context.fetch(request)) ?? []
         return entities
             .compactMap { entity in
                 guard let address = entity.address else { return nil }
@@ -85,39 +98,26 @@ extension CoreDataStorageManager: StorageManager {
             }
             .reversed()
     }
-    
-    func addNewAddress(address: String, name: String) {
-        let newAddressEntity = TrackedAddressEntity(context: viewContext)
-        newAddressEntity.address = address
-        newAddressEntity.name = name
-        
-        saveContext()
+
+    func addNewAddress(address: String, name: String) throws {
+        let entity = TrackedAddressEntity(context: context)
+        entity.address = address
+        entity.name = name
+        try save()
     }
-    
-    func deleteAddress(_ addressToDelete: String) {
-        let fetchRequest = TrackedAddressEntity.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "address == %@", addressToDelete)
-        guard let entitiesArray = try? viewContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
-        viewContext.delete(entitiesArray[0])
-        
-        saveContext()
+
+    func deleteAddress(_ addressToDelete: String) throws {
+        guard let entity = try entities(for: addressToDelete).first else { return }
+        context.delete(entity)
+        try save()
     }
-    
+
+    func renameAddress(_ addressToRename: String, newName: String) throws {
+        try entities(for: addressToRename).first?.name = newName
+        try save()
+    }
+
     func getName(for address: String) -> String? {
-        let fetchRequest = TrackedAddressEntity.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "address == %@", address)
-        guard let entitiesArray = try? viewContext.fetch(fetchRequest),
-              !entitiesArray.isEmpty,
-              let name = entitiesArray[0].name else { return nil }
-        return name
-    }
-    
-    func renameAddress(_ addressToRename: String, newName: String) {
-        let fetchRequest = TrackedAddressEntity.fetchRequest()
-        fetchRequest.predicate = NSPredicate(format: "address == %@", addressToRename)
-        guard let entitiesArray = try? viewContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
-        entitiesArray[0].name = newName
-        
-        saveContext()
+        (try? entities(for: address))?.first?.name
     }
 }

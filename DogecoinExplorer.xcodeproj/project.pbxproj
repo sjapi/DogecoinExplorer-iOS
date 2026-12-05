@@ -11,6 +11,9 @@
 		1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1047F73029F9897D00B46708 /* FormattingUnitTests.swift */; };
 		39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */; };
 		8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */; };
+		E377B00425C04C4EB7EFD754 /* MainViewModelUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */; };
+		BCD4FDA9076B4CF0B286B7EA /* AddressInfoViewModelUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */; };
+		B553A8C9485F4EA0881BA66C /* InMemoryStorageManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58FA34FC44242E3A5DB7208 /* InMemoryStorageManagerUnitTests.swift */; };
 		0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */; };
 		104F23D72A6935F500B6B303 /* AddressInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D62A6935F500B6B303 /* AddressInfoModel.swift */; };
 		104F23D92A69360900B6B303 /* NetworkError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D82A69360900B6B303 /* NetworkError.swift */; };
@@ -85,6 +88,9 @@
 		1047F73029F9897D00B46708 /* FormattingUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingUnitTests.swift; sourceTree = "<group>"; };
 		CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenchmarkTests.swift; sourceTree = "<group>"; };
 		F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManagerUnitTests.swift; sourceTree = "<group>"; };
+		893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelUnitTests.swift; sourceTree = "<group>"; };
+		C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewModelUnitTests.swift; sourceTree = "<group>"; };
+		B58FA34FC44242E3A5DB7208 /* InMemoryStorageManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryStorageManagerUnitTests.swift; sourceTree = "<group>"; };
 		1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogeChainModelsUnitTests.swift; sourceTree = "<group>"; };
 		104F23D62A6935F500B6B303 /* AddressInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoModel.swift; sourceTree = "<group>"; };
 		104F23D82A69360900B6B303 /* NetworkError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkError.swift; sourceTree = "<group>"; };
@@ -171,6 +177,9 @@
 				1047F73029F9897D00B46708 /* FormattingUnitTests.swift */,
 				CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */,
 				F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */,
+				893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */,
+				C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */,
+				B58FA34FC44242E3A5DB7208 /* InMemoryStorageManagerUnitTests.swift */,
 				1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */,
 				109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */,
 			);
@@ -473,6 +482,9 @@
 				1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */,
 				39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */,
 				8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */,
+				E377B00425C04C4EB7EFD754 /* MainViewModelUnitTests.swift in Sources */,
+				BCD4FDA9076B4CF0B286B7EA /* AddressInfoViewModelUnitTests.swift in Sources */,
+				B553A8C9485F4EA0881BA66C /* InMemoryStorageManagerUnitTests.swift in Sources */,
 				0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

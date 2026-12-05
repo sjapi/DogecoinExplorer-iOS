@@ -27,7 +27,7 @@ final class CoreDataManagerUnitTests: XCTestCase {
         let name = "Andrew"
         
         // When
-        sut.addNewAddress(address: address, name: name)
+        try sut.addNewAddress(address: address, name: name)
         let addresses = sut.trackedAddresses
         
         // Then
@@ -40,11 +40,11 @@ final class CoreDataManagerUnitTests: XCTestCase {
         // Given
         let address1 = "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa"
         let name1 = "Andrew"
-        sut.addNewAddress(address: address1, name: name1)
+        try sut.addNewAddress(address: address1, name: name1)
         
         let address2 = "9wYpKfWNaWFtZ3KCqgoZM5AyYCz7S7juLV"
         let name2 = "Pablo"
-        sut.addNewAddress(address: address2, name: name2)
+        try sut.addNewAddress(address: address2, name: name2)
         
         // When
         let addresses = sut.trackedAddresses
@@ -57,14 +57,14 @@ final class CoreDataManagerUnitTests: XCTestCase {
         // Given
         let address1 = "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa"
         let name1 = "Andrew"
-        sut.addNewAddress(address: address1, name: name1)
+        try sut.addNewAddress(address: address1, name: name1)
         
         let address2 = "9wYpKfWNaWFtZ3KCqgoZM5AyYCz7S7juLV"
         let name2 = "Pable"
-        sut.addNewAddress(address: address2, name: name2)
+        try sut.addNewAddress(address: address2, name: name2)
         
         // When
-        sut.deleteAddress(address1)
+        try sut.deleteAddress(address1)
         let addresses = sut.trackedAddresses
         
         // Then
@@ -78,10 +78,10 @@ final class CoreDataManagerUnitTests: XCTestCase {
         let address = "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa"
         let name = "Andrew"
         let newName = "Andrej"
-        sut.addNewAddress(address: address, name: name)
+        try sut.addNewAddress(address: address, name: name)
         
         // When
-        sut.renameAddress(address, newName: newName)
+        try sut.renameAddress(address, newName: newName)
         let addresses = sut.trackedAddresses
         
         // Then
@@ -94,7 +94,7 @@ final class CoreDataManagerUnitTests: XCTestCase {
         // Given
         let address = "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa"
         let name = "Andrew"
-        sut.addNewAddress(address: address, name: name)
+        try sut.addNewAddress(address: address, name: name)
         
         // When
         let trackingName = sut.getName(for: address)

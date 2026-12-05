@@ -31,19 +31,27 @@ final class MainViewModelImpl: MainViewModel {
         
     }
     
-    func deleteAddress(at indexPath: IndexPath) {
+    func deleteAddress(at indexPath: IndexPath) -> Bool {
         let addressToDelete = storageManager.trackedAddresses[indexPath.row].address
-        storageManager.deleteAddress(addressToDelete)
-        
+        do {
+            try storageManager.deleteAddress(addressToDelete)
+        } catch {
+            observableViewState.value = .message(text: "Could not save the change")
+            return false
+        }
         observableViewState.value = .message(text: "The address was successfully deleted")
+        return true
     }
     
     func renameAddress(at indexPath: IndexPath, newName: String?) {
         guard let newName, !newName.isEmpty else { return }
         let addressToRename = storageManager.trackedAddresses[indexPath.row].address
-        storageManager.renameAddress(addressToRename, newName: newName)
-        
-        observableViewState.value = .message(text: "The address was successfully renamed")
+        do {
+            try storageManager.renameAddress(addressToRename, newName: newName)
+            observableViewState.value = .message(text: "The address was successfully renamed")
+        } catch {
+            observableViewState.value = .message(text: "Could not save the change")
+        }
     }
     
     func didTapSearchButton(text: String?) {

@@ -12,7 +12,8 @@ protocol MainViewModel {
     
     var trackedAddresses: [(address: String, name: String)] { get }
     
-    func deleteAddress(at indexPath: IndexPath)
+    /// False when the address could not be deleted: the row stays.
+    func deleteAddress(at indexPath: IndexPath) -> Bool
     
     func renameAddress(at indexPath: IndexPath, newName: String?)
     

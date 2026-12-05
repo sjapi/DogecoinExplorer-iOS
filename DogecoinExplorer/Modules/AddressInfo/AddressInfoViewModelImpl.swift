@@ -67,16 +67,24 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
             name = "No name"
         }
 
-        storageManager.addNewAddress(address: address, name: name)
-        
+        do {
+            try storageManager.addNewAddress(address: address, name: name)
+        } catch {
+            observableViewState.value = .message(text: "Could not save the change")
+            return
+        }
         observableViewState.value = .becomeTracked(name: name)
         observableViewState.value = .message(text: "The address was successfully added to the tracked")
     }
     
     func rename(newName: String?) {
         guard let newName, !newName.isEmpty else { return }
-        storageManager.renameAddress(address, newName: newName)
-        
+        do {
+            try storageManager.renameAddress(address, newName: newName)
+        } catch {
+            observableViewState.value = .message(text: "Could not save the change")
+            return
+        }
         observableViewState.value = .becomeTracked(name: newName)
         observableViewState.value = .message(text: "The address was successfully renamed")
     }
@@ -151,7 +159,12 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     }
     
     func deleteTracking() {
-        storageManager.deleteAddress(address)
+        do {
+            try storageManager.deleteAddress(address)
+        } catch {
+            observableViewState.value = .message(text: "Could not save the change")
+            return
+        }
         observableViewState.value = .becomeUntracked
         observableViewState.value = .message(text: "The address was successfully deleted")
     }
