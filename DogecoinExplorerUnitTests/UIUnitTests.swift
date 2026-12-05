@@ -304,3 +304,10 @@ final class UIUnitTests: XCTestCase {
         XCTAssertEqual(labels(in: header).first?.text, "Transactions")
     }
 }
+
+@MainActor
+final class TransactionInfoViewModelUnitTests: XCTestCase {
+    func testSupportLinkPointsToTheCurrentRepository() {
+        XCTAssertEqual(TransactionInfoViewModelImpl.supportURL.absoluteString, "https://github.com/sjapi/DogecoinExplorer-iOS")
+    }
+}
