@@ -191,7 +191,8 @@ extension AddressInfoViewController: UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return TitleView(title: "Transactions", height: 20)
+        let title = viewModel.numberOfLoadedTransactions == 0 ? "No transactions yet" : "Transactions"
+        return TitleView(title: title, height: 20)
     }
 }
 

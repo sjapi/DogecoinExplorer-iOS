@@ -282,4 +282,25 @@ final class UIUnitTests: XCTestCase {
         let trackedTransformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
         XCTAssertTrue(isDogeSans(trackedTransformer.transform(AttributeContainer()).uiKit.font))
     }
+
+    // MARK: 11. Empty state
+    func testAddressInfoShowsEmptyMessageWithoutTransactions() throws {
+        let viewModel = AddressInfoViewModelMock()
+        viewModel.numberOfLoadedTransactions = 0
+        let viewController = AddressInfoViewController(viewModel: viewModel)
+        viewController.loadViewIfNeeded()
+
+        let header = try XCTUnwrap(viewController.tableView(UITableView(), viewForHeaderInSection: 0))
+        XCTAssertEqual(labels(in: header).first?.text, "No transactions yet")
+    }
+
+    func testAddressInfoShowsTransactionsHeaderWithTransactions() throws {
+        let viewModel = AddressInfoViewModelMock()
+        viewModel.numberOfLoadedTransactions = 3
+        let viewController = AddressInfoViewController(viewModel: viewModel)
+        viewController.loadViewIfNeeded()
+
+        let header = try XCTUnwrap(viewController.tableView(UITableView(), viewForHeaderInSection: 0))
+        XCTAssertEqual(labels(in: header).first?.text, "Transactions")
+    }
 }
