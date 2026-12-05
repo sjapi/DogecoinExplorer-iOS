@@ -8,7 +8,7 @@
 import XCTest
 @testable import DogecoinExplorer
 
-final class DogeExplorerAppUnitTests: XCTestCase {
+final class FormattingUnitTests: XCTestCase {
     // MARK: - Extensions Tests
     func testShortenAddress() throws {
         // Given
@@ -47,37 +47,22 @@ final class DogeExplorerAppUnitTests: XCTestCase {
     }
     
     func testUnixTimeShortenFormatting() throws {
-        // Given
-        let givenTime1: Int = 1386273600
-        let givenTime2: Int = 1554197040
+        // 1386273600 is 2013-12-05 20:00 UTC: the day depends on the time zone, never on the machine
+        let utc = TimeZone(identifier: "UTC")!
+        let bangkok = TimeZone(identifier: "Asia/Bangkok")!
         
-        let expectedResult1 = "6 Dec 2013"
-        let expectedResult2 = "2 Apr 2019"
-        
-        // When
-        let result1 = givenTime1.formatUnixTime(style: .shorten)
-        let result2 = givenTime2.formatUnixTime(style: .shorten)
-        
-        // Then
-        XCTAssertEqual(result1, expectedResult1)
-        XCTAssertEqual(result2, expectedResult2)
+        XCTAssertEqual(1386273600.formatUnixTime(style: .shorten, timeZone: utc), "5 Dec 2013")
+        XCTAssertEqual(1386273600.formatUnixTime(style: .shorten, timeZone: bangkok), "6 Dec 2013")
+        XCTAssertEqual(1554197040.formatUnixTime(style: .shorten, timeZone: utc), "2 Apr 2019")
     }
     
     func testUnixTimeDetailedFormatting() throws {
-        // Given
-        let givenTime1: Int = 1386273600
-        let givenTime2: Int = 1554197040
-        
-        let expectedResult1 = "2013-12-06 12:00:00 +0400"
-        let expectedResult2 = "2019-04-02 12:24:00 +0300"
-        
-        // When
         let moscow = TimeZone(identifier: "Europe/Moscow")!
-        let result1 = givenTime1.formatUnixTime(style: .detailed, timeZone: moscow)
-        let result2 = givenTime2.formatUnixTime(style: .detailed, timeZone: moscow)
         
-        // Then
-        XCTAssertEqual(result1, expectedResult1)
-        XCTAssertEqual(result2, expectedResult2)
+        // midnight is 00, not 12
+        XCTAssertEqual(1386273600.formatUnixTime(style: .detailed, timeZone: moscow), "2013-12-06 00:00:00 +0400")
+        XCTAssertEqual(1554197040.formatUnixTime(style: .detailed, timeZone: moscow), "2019-04-02 12:24:00 +0300")
+        // an afternoon time keeps its 24-hour value: no AM/PM marker is shown
+        XCTAssertEqual((1554197040 + 4 * 3600).formatUnixTime(style: .detailed, timeZone: moscow), "2019-04-02 16:24:00 +0300")
     }
 }
