@@ -150,7 +150,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 // MARK: - Private Methods & Properties
 private extension AddressInfoViewModelImpl {
     static func text(for error: Error) -> String {
-        (error as? NetworkError)?.localizedDescription ?? "Something went wrong :/"
+        (error as? NetworkError)?.description ?? "Something went wrong :/"
     }
 
     /// Starts over from the first page of `model`.

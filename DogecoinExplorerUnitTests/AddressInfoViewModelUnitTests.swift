@@ -228,6 +228,18 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         await waitUntil { weakViewModel == nil && cancelled.isSet }
     }
 
+    func testFailedLoadShowsTheNetworkErrorText() async {
+        let sut = makeViewModel(total: 30, firstPage: TestData.transactions(0..<10))
+        let recorder = StateRecorder(sut.observableViewState)
+        sut.viewDidLoad()
+        network.page = { _, _ in throw NetworkError.httpError(statusCode: 500) }
+
+        sut.loadMoreTransactions()
+        await waitUntil { self.finished(recorder) == 1 }
+
+        XCTAssertEqual(messages(recorder), ["Http error status code: 500"])
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])
