@@ -79,6 +79,13 @@ final class MainViewModelUnitTests: XCTestCase {
     }
 
     // MARK: - Search
+    func testPastedAddressWithNewlineIsAccepted() async {
+        sut.didTapSearchButton(text: " \(TestData.address)\n")
+
+        await waitUntil { self.loaderFinished }
+        XCTAssertTrue(pushed, "\(messages)")
+    }
+
     func testAllThreeRequestsRunTogether() async {
         let timeline = Timeline()
         network.balance = { _ in
