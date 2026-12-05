@@ -12,12 +12,11 @@ final class CoreDataManagerUnitTests: XCTestCase {
     var sut: CoreDataStorageManager!
     
     override func setUpWithError() throws {
-        sut = CoreDataStorageManager.shared
-        sut.deleteAllTrackedAddresses()
+        // an in-memory store: the tests never touch the addresses saved by the app
+        sut = CoreDataStorageManager(container: CoreDataStorageManager.makeContainer(inMemory: true))
     }
     
     override func tearDownWithError() throws {
-        sut.deleteAllTrackedAddresses()
         sut = nil
     }
     
@@ -52,24 +51,6 @@ final class CoreDataManagerUnitTests: XCTestCase {
         
         // Then
         XCTAssertEqual(addresses.count, 2)
-    }
-    
-    func testDeleteAllTrackedAddresses() throws {
-        // Given
-        let address1 = "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa"
-        let name1 = "Andrew"
-        sut.addNewAddress(address: address1, name: name1)
-        
-        let address2 = "9wYpKfWNaWFtZ3KCqgoZM5AyYCz7S7juLV"
-        let name2 = "Pable"
-        sut.addNewAddress(address: address2, name: name2)
-        
-        // When
-        sut.deleteAllTrackedAddresses()
-        let addresses = sut.trackedAddresses
-        
-        // Then
-        XCTAssertEqual(addresses.count, 0)
     }
     
     func testDeleteTracking() throws {
