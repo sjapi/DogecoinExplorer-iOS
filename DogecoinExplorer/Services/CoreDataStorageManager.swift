@@ -18,6 +18,7 @@ protocol StorageManager: AnyObject {
     /// Newest first.
     var trackedAddresses: [TrackedAddress] { get }
 
+    /// Adds the address, or renames it if it is already tracked.
     func addNewAddress(address: String, name: String) throws
 
     func deleteAddress(_ addressToDelete: String) throws
@@ -100,20 +101,21 @@ extension CoreDataStorageManager: StorageManager {
     }
 
     func addNewAddress(address: String, name: String) throws {
-        let entity = TrackedAddressEntity(context: context)
+        let existing = try entities(for: address)
+        let entity = existing.first ?? TrackedAddressEntity(context: context)
+        existing.dropFirst().forEach(context.delete)
         entity.address = address
         entity.name = name
         try save()
     }
 
     func deleteAddress(_ addressToDelete: String) throws {
-        guard let entity = try entities(for: addressToDelete).first else { return }
-        context.delete(entity)
+        try entities(for: addressToDelete).forEach(context.delete)
         try save()
     }
 
     func renameAddress(_ addressToRename: String, newName: String) throws {
-        try entities(for: addressToRename).first?.name = newName
+        try entities(for: addressToRename).forEach { $0.name = newName }
         try save()
     }
 

@@ -48,6 +48,14 @@ final class FakeStorageManager: StorageManager {
 final class InMemoryStorageManagerUnitTests: XCTestCase {
     private let saved = TrackedAddress(address: "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa", name: "Andrew")
 
+    func testAddingAnAddressTwiceKeepsOneEntry() throws {
+        let sut = InMemoryStorageManager(storageManager: FakeStorageManager([saved]))
+
+        try sut.addNewAddress(address: saved.address, name: "Andrej")
+
+        XCTAssertEqual(sut.trackedAddresses, [TrackedAddress(address: saved.address, name: "Andrej")])
+    }
+
     func testFailedAddLeavesTheCacheUnchanged() {
         let storage = FakeStorageManager([saved])
         let sut = InMemoryStorageManager(storageManager: storage)

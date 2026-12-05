@@ -33,6 +33,7 @@ final class InMemoryStorageManager: StorageManager {
     
     func addNewAddress(address: String, name: String) throws {
         try storageManager.addNewAddress(address: address, name: name)
+        inMemoryStorage.removeAll { $0.address == address }
         inMemoryStorage.insert(TrackedAddress(address: address, name: name), at: 0)
     }
     

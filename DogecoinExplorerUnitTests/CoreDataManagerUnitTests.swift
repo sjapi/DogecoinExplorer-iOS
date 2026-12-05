@@ -102,4 +102,13 @@ final class CoreDataManagerUnitTests: XCTestCase {
         // Then
         XCTAssertEqual(name, trackingName)
     }
+    
+    // MARK: - Duplicates
+    func testAddingTheSameAddressTwiceKeepsOneEntry() throws {
+        let address = "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa"
+        try sut.addNewAddress(address: address, name: "Andrew")
+        try sut.addNewAddress(address: address, name: "Andrej")
+        
+        XCTAssertEqual(sut.trackedAddresses, [TrackedAddress(address: address, name: "Andrej")])
+    }
 }
