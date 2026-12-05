@@ -7,8 +7,10 @@
 
 import Foundation
 
-enum NetworkError: Error {
+enum NetworkError: Error, Equatable {
     case invalidURL
+    case noConnection
+    case timeout
     case httpError(statusCode: Int)
     case decodeError
     case badServerResponse
@@ -19,6 +21,10 @@ enum NetworkError: Error {
             return "Invalid URL :/"
         case .httpError(let statusCode):
             return statusCode == 404 ? "Address not found" : "Http error status code: \(statusCode)"
+        case .noConnection:
+            return "No internet connection"
+        case .timeout:
+            return "The server takes too long to answer"
         case .decodeError:
             fallthrough
         case .badServerResponse:

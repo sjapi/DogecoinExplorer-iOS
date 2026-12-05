@@ -121,4 +121,13 @@ final class MainViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(Set(timeline.all.prefix(3)), ["start balance", "start count", "start page"])
     }
+
+    func testOfflineSearchSaysSo() async {
+        network.balance = { _ in throw NetworkError.noConnection }
+
+        sut.didTapSearchButton(text: TestData.address)
+        await waitUntil { self.loaderFinished }
+
+        XCTAssertEqual(messages, ["No internet connection"])
+    }
 }

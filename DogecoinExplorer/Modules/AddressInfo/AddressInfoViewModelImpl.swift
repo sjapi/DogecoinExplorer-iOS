@@ -11,7 +11,6 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     /// Transactions on one page of the API.
     private static let pageSize = 10
 
-    private let internetConnectionObserver = InternetConnectionObserver.shared
     private let networkManager: NetworkManager
     private let storageManager: StorageManager
 
@@ -109,10 +108,6 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     func loadMoreTransactions() {
         // one page at a time; a tap while it loads does nothing
         guard loadTask == nil, refreshTask == nil, !allTransactionsLoaded else { return }
-        guard internetConnectionObserver.isReachable else {
-            observableViewState.value = .message(text: "No internet connection")
-            return
-        }
 
         observableViewState.value = .startLoadTransactions
 

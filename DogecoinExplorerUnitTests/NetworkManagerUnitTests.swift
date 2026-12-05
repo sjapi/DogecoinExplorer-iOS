@@ -55,6 +55,18 @@ final class NetworkManagerUnitTests: XCTestCase {
         #"{"data":{"transaction":{"hash":"\#(hash)","time":1700000000,"inputs":[],"outputs":[]}},"status":"success"}"#
     }
 
+    private func expectError(_ expected: NetworkError, file: StaticString = #filePath, line: UInt = #line,
+                             _ call: () async throws -> Void) async {
+        do {
+            try await call()
+            XCTFail("expected \(expected)", file: file, line: line)
+        } catch let error as NetworkError {
+            XCTAssertEqual(error, expected, file: file, line: line)
+        } catch {
+            XCTFail("unexpected \(error)", file: file, line: line)
+        }
+    }
+
     func testLoadsBalance() async throws {
         let seen = Paths()
         let balance = try await manager(seen: seen, routes: [
@@ -141,6 +153,22 @@ final class NetworkManagerUnitTests: XCTestCase {
         
         XCTAssertEqual(loaded.count, 10)
         XCTAssertLessThanOrEqual(gauge.peak, 4)
+    }
+    
+    // MARK: - Errors
+    func testNoConnectionIsReportedAsSuch() async {
+        for kind in [Gabriel.Error.Kind.connect, .resolve] {
+            await expectError(.noConnection) {
+                _ = try await self.manager { _ in throw Gabriel.Error(kind) }.loadBalance(for: self.address)
+            }
+        }
+        XCTAssertEqual(NetworkError.noConnection.description, "No internet connection")
+    }
+    
+    func testTimeoutIsReportedAsSuch() async {
+        await expectError(.timeout) {
+            _ = try await self.manager { _ in throw Gabriel.Error(.timeout) }.loadBalance(for: self.address)
+        }
     }
     
     /// The real dogechain.com API through Gabriel. Set DOGE_OFFLINE=1 to skip.

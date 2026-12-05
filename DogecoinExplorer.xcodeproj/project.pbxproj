@@ -56,7 +56,6 @@
 		10A42D6C29E9B9E400BE04B9 /* Assembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D6B29E9B9E400BE04B9 /* Assembly.swift */; };
 		10A42D7229EB1D5300BE04B9 /* String+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D7129EB1D5300BE04B9 /* String+Ext.swift */; };
 		10A42D7829EB532A00BE04B9 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D7729EB532A00BE04B9 /* NetworkManager.swift */; };
-		10BA60EC29EC63E5005FCE80 /* InternetConnectionObserver.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BA60EB29EC63E5005FCE80 /* InternetConnectionObserver.swift */; };
 		10BA60EE29EDF98E005FCE80 /* Int+UnixTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BA60ED29EDF98E005FCE80 /* Int+UnixTime.swift */; };
 		10BAD4122A14280700D4BAAF /* UIStackView+Separators.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BAD4112A14280700D4BAAF /* UIStackView+Separators.swift */; };
 		10BC29AA2A7319D000D5746E /* TransactionCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BC29A92A7319D000D5746E /* TransactionCellViewModel.swift */; };
@@ -137,7 +136,6 @@
 		10A42D6B29E9B9E400BE04B9 /* Assembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Assembly.swift; sourceTree = "<group>"; };
 		10A42D7129EB1D5300BE04B9 /* String+Ext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Ext.swift"; sourceTree = "<group>"; };
 		10A42D7729EB532A00BE04B9 /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
-		10BA60EB29EC63E5005FCE80 /* InternetConnectionObserver.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InternetConnectionObserver.swift; sourceTree = "<group>"; };
 		10BA60ED29EDF98E005FCE80 /* Int+UnixTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Int+UnixTime.swift"; sourceTree = "<group>"; };
 		10BAD4112A14280700D4BAAF /* UIStackView+Separators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIStackView+Separators.swift"; sourceTree = "<group>"; };
 		10BC29A92A7319D000D5746E /* TransactionCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionCellViewModel.swift; sourceTree = "<group>"; };
@@ -269,7 +267,6 @@
 				10ED216B29F40AFF008302EA /* CoreDataStorageManager.swift */,
 				104F23E42A6A885000B6B303 /* InMemoryStorageManager.swift */,
 				10A42D7729EB532A00BE04B9 /* NetworkManager.swift */,
-				10BA60EB29EC63E5005FCE80 /* InternetConnectionObserver.swift */,
 			);
 			path = Services;
 			sourceTree = "<group>";
@@ -530,7 +527,6 @@
 				104F23DB2A698BBF00B6B303 /* InformationSectionView.swift in Sources */,
 				104F23F22A6AED1500B6B303 /* TransactionsListModel.swift in Sources */,
 				108CA9FC29F6B92B003582B6 /* InformationCardView.swift in Sources */,
-				10BA60EC29EC63E5005FCE80 /* InternetConnectionObserver.swift in Sources */,
 				10ED211B29F332D5008302EA /* TransactionInfoModel.swift in Sources */,
 				10A42D6729E9B2E800BE04B9 /* AddressInfoViewController.swift in Sources */,
 				10CF630F2A16415E003C124E /* UIColor+RGB.swift in Sources */,

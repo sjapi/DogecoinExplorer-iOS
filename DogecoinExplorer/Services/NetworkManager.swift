@@ -91,6 +91,8 @@ private extension GabrielNetworkManager {
         } catch let error as Gabriel.Error {
             switch error.kind {
             case .http: throw NetworkError.httpError(statusCode: error.status ?? 0)
+            case .connect, .resolve: throw NetworkError.noConnection
+            case .timeout: throw NetworkError.timeout
             case .invalidArgument: throw NetworkError.invalidURL
             default: throw NetworkError.badServerResponse
             }
