@@ -44,8 +44,12 @@ final class LoaderButton: UIButton {
         configuration?.baseForegroundColor = .white
         configuration?.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
         configuration?.background.cornerRadius = 20
-        setTitle("Load more", for: .normal)
-        titleLabel?.font = .dogeSans(style: .body)
+        configuration?.title = "Load more"
+        configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .dogeSans(style: .body)
+            return outgoing
+        }
     }
     
     private func configureLoader() {

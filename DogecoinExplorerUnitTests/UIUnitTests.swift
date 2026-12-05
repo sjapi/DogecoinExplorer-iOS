@@ -259,4 +259,27 @@ final class UIUnitTests: XCTestCase {
         XCTAssertEqual(heightConstraint.relation, .greaterThanOrEqual)
         XCTAssertEqual(heightConstraint.constant, 20)
     }
+
+    // MARK: 10. Buttons use configuration for title and font
+    func testLoaderButtonConfigurationTitleAndFont() throws {
+        let button = LoaderButton()
+        let configuration = try XCTUnwrap(button.configuration)
+        XCTAssertEqual(configuration.title, "Load more")
+        let transformer = try XCTUnwrap(configuration.titleTextAttributesTransformer)
+        XCTAssertTrue(isDogeSans(transformer.transform(AttributeContainer()).uiKit.font))
+    }
+
+    func testTrackingStateButtonConfigurationTitleAndFont() throws {
+        let button = TrackingStateButton()
+        XCTAssertEqual(button.configuration?.title, "Add tracking")
+        XCTAssertNotNil(button.configuration?.image)
+        let transformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
+        XCTAssertTrue(isDogeSans(transformer.transform(AttributeContainer()).uiKit.font))
+
+        button.isTracked = true
+        XCTAssertEqual(button.configuration?.title, "Delete tracking")
+        XCTAssertNotNil(button.configuration?.image)
+        let trackedTransformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
+        XCTAssertTrue(isDogeSans(trackedTransformer.transform(AttributeContainer()).uiKit.font))
+    }
 }

@@ -33,26 +33,23 @@ final class TrackingStateButton: UIButton {
         configuration?.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
         configuration?.background.cornerRadius = 20
         configuration?.imagePadding = 5
+        configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
+            var outgoing = incoming
+            outgoing.font = .dogeSans(style: .body)
+            return outgoing
+        }
     }
     
     private func setTrackingState() {
-        setTitle("Delete tracking", for: .normal)
-        setImage(UIImage(systemName: "eye.slash.fill"), for: .normal)
-        
-        setTitleColor(.white, for: .normal)
-        tintColor = .white
-        
+        configuration?.title = "Delete tracking"
+        configuration?.image = UIImage(systemName: "eye.slash.fill")
         configuration?.baseBackgroundColor = R.Colors.elementBackground
         configuration?.baseForegroundColor = .white
     }
     
     private func setNonTrackingState() {
-        setTitle("Add tracking", for: .normal)
-        setImage(UIImage(systemName: "eye.fill"), for: .normal)
-        
-        setTitleColor(.black, for: .normal)
-        tintColor = .black
-        
+        configuration?.title = "Add tracking"
+        configuration?.image = UIImage(systemName: "eye.fill")
         configuration?.baseBackgroundColor = R.Colors.accent
         configuration?.baseForegroundColor = .black
     }
