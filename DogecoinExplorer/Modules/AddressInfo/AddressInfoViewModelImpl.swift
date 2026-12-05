@@ -22,6 +22,8 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     private var nextPage = 2
     private(set) var allTransactionsLoaded = false
 
+    private var loadTask: Task<Void, Never>?
+
     // MARK: - Init
     init(
         networkManager: NetworkManager,
@@ -102,6 +104,8 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     }
 
     func loadMoreTransactions() {
+        // one page at a time; a tap while it loads does nothing
+        guard loadTask == nil, !allTransactionsLoaded else { return }
         guard internetConnectionObserver.isReachable else {
             observableViewState.value = .message(text: "No internet connection")
             return
@@ -110,13 +114,14 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
         observableViewState.value = .startLoadTransactions
 
         let page = nextPage
-        Task { @MainActor in
+        loadTask = Task { @MainActor in
             let result: Result<[TransactionInfoModel], Error>
             do {
                 result = .success(try await networkManager.loadDetailedTransactionsPage(for: address, page: page))
             } catch {
                 result = .failure(error)
             }
+            loadTask = nil
             finishLoading(page: page, result: result)
         }
     }

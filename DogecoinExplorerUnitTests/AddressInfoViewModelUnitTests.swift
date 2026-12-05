@@ -187,6 +187,24 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         XCTAssertTrue(allLoaded(recorder))
     }
 
+    func testSecondTapWhileLoadingIsIgnored() async {
+        let sut = makeViewModel(total: 30, firstPage: TestData.transactions(0..<10))
+        let recorder = StateRecorder(sut.observableViewState)
+        sut.viewDidLoad()
+        network.page = { _, _ in
+            try await Task.sleep(nanoseconds: 100_000_000)
+            return TestData.transactions(10..<20)
+        }
+
+        sut.loadMoreTransactions()
+        sut.loadMoreTransactions()
+        await waitUntil { self.finished(recorder) >= 1 }
+        try? await Task.sleep(nanoseconds: 200_000_000)
+
+        XCTAssertEqual(network.requestedPages, [2])
+        XCTAssertEqual(sut.numberOfLoadedTransactions, 20)
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])
