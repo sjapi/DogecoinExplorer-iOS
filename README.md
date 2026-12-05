@@ -18,11 +18,15 @@ In December 2026 it got a second life:
 - all network calls go through [Gabriel](https://github.com/sjapi/Gabriel), my open source HTTP client on curl and OpenSSL, instead of URLSession
 - the unit tests run again, with new tests for the network layer and a live test against the real API
 - the minimum version is iOS 17
+- a review of the 2023 code and its fixes, each one test first: Swift 6 with strict concurrency, Core Data on the
+  main queue with a migrated model, exact amounts with `Decimal`, paging without duplicates, requests cancelled
+  when a screen closes, Base58Check address validation, and tests for the view models
 
 ## Features
 
 - MVVM architecture
-- Parallel network calls with Swift concurrency
+- Swift 6 with strict concurrency
+- Parallel network calls with Swift concurrency, a few at a time
 - Networking with [Gabriel](https://github.com/sjapi/Gabriel): open source from the request down to the TLS handshake
 - CoreData
 - No storyboards
