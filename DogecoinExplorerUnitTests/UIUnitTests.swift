@@ -126,4 +126,34 @@ final class UIUnitTests: XCTestCase {
 
         XCTAssertEqual(announced, ["Hello"])
     }
+
+    // MARK: 4. Loader race
+    func testLoaderStartedAgainIsNotRemovedByPreviousStop() {
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        let loader = LoaderView()
+
+        loader.startLoading(on: container)
+        loader.stopLoading()
+        loader.startLoading(on: container)
+
+        let expectation = expectation(description: "stop animation finished")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { expectation.fulfill() }
+        wait(for: [expectation], timeout: 2)
+
+        XCTAssertTrue(loader.superview === container)
+    }
+
+    func testLoaderIsRemovedAfterStop() {
+        let container = UIView(frame: CGRect(x: 0, y: 0, width: 300, height: 300))
+        let loader = LoaderView()
+
+        loader.startLoading(on: container)
+        loader.stopLoading()
+
+        let expectation = expectation(description: "stop animation finished")
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { expectation.fulfill() }
+        wait(for: [expectation], timeout: 2)
+
+        XCTAssertNil(loader.superview)
+    }
 }
