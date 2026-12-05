@@ -54,11 +54,7 @@ private extension TransactionInfoViewController {
             case .initial:
                 break
             case .copyAddress(let address):
-                let generator = UIImpactFeedbackGenerator()
-                generator.impactOccurred()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    generator.impactOccurred(intensity: .greatestFiniteMagnitude)
-                }
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
                 
                 UIPasteboard.general.string = address
                 
