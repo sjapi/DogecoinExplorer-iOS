@@ -8,11 +8,11 @@
 import Foundation
 import GabrielNet
 
-protocol NetworkManager {
+protocol NetworkManager: Sendable {
     func loadBalance(for address: String) async throws -> BalanceModel
-    
+
     func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel
-    
+
     /// The transactions of one page of the address's history, in the order the API lists them.
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel]
 }
@@ -58,11 +58,11 @@ final class GabrielNetworkManager: NetworkManager {
     func loadBalance(for address: String) async throws -> BalanceModel {
         try await request("v1/address/balance/\(address)")
     }
-    
+
     func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel {
         try await request("v1/address/transaction_count/\(address)")
     }
-    
+
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel] {
         let transactionPage: TransactionsPageModel = try await request("v1/address/transactions/\(address)/\(page)")
         let hashes = transactionPage.transactions.map(\.hash)

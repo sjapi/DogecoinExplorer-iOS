@@ -71,7 +71,7 @@ private final class Sampler: @unchecked Sendable {
 
 // MARK: - The two clients behind one interface
 
-private protocol Client: AnyObject {
+private protocol Client: AnyObject, Sendable {
     var name: String { get }
     func get(_ url: URL) async throws -> (bytes: Int, proto: String)
     func close()
@@ -204,7 +204,8 @@ final class BenchmarkTests: XCTestCase {
     func testRemote() async throws {
         try XCTSkipUnless(env["BENCH_REMOTE"] != nil, "set BENCH_REMOTE=1")
         let url = URL(string: env["BENCH_URL"] ?? "https://dogechain.com/api/v1/address/balance/DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L")!
-        print("BENCH device \(UIDevice.current.model) iOS \(UIDevice.current.systemVersion) thermal \(ProcessInfo.processInfo.thermalState.rawValue)")
+        let (model, version) = await MainActor.run { (UIDevice.current.model, UIDevice.current.systemVersion) }
+        print("BENCH device \(model) iOS \(version) thermal \(ProcessInfo.processInfo.thermalState.rawValue)")
         await compare("remote cold x1", .cold(url), iterations: 15)
         await compare("remote warm x10", .warm(url, count: 10), iterations: 8)
         await compare("remote parallel x20", .parallel(url, count: 20), iterations: 8)
