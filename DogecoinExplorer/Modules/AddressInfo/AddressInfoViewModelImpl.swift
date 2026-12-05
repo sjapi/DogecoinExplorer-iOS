@@ -97,7 +97,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
         let currentTransaction = addressInfoModel.loadedTransactions[indexPath.row].transaction
         
-        let date = currentTransaction.time?.formatUnixTime(style: .shorten) ?? "01.01.0001"
+        let date = currentTransaction.time?.formatUnixTime(style: .shorten) ?? "Unconfirmed"
         let hash = currentTransaction.hash?.shorten(prefix: 6, suffix: 6) ?? "hash"
         
         let balanceChange = addressInfoModel.loadedTransactions[indexPath.row].balanceChange(for: address)
@@ -162,7 +162,15 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
 // MARK: - Private Methods & Properties
 private extension AddressInfoViewModelImpl {
+    /// Newest first; unconfirmed transactions have no time yet and are the newest.
     func sortLoadedTransactions() {
-        addressInfoModel.loadedTransactions.sort { $0.transaction.time ?? 0 >= $1.transaction.time ?? 0 }
+        addressInfoModel.loadedTransactions.sort { lhs, rhs in
+            let lhsTime = lhs.transaction.time ?? .max
+            let rhsTime = rhs.transaction.time ?? .max
+            if lhsTime != rhsTime {
+                return lhsTime > rhsTime
+            }
+            return (lhs.transaction.hash ?? "") < (rhs.transaction.hash ?? "")
+        }
     }
 }

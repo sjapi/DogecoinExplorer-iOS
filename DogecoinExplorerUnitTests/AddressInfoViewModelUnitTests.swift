@@ -139,6 +139,20 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         XCTAssertEqual(cell.value, "-100,00 DOGE")
     }
 
+    // MARK: - Order
+    func testNewestFirstAndUnconfirmedOnTop() {
+        let sut = makeViewModel(total: 3, firstPage: [
+            TestData.transaction("old", time: 100),
+            TestData.transaction("unconfirmed", time: nil),
+            TestData.transaction("new", time: 200),
+        ])
+        sut.viewDidLoad()
+
+        let hashes = (0..<3).map { sut.getViewModelForTransaction(at: IndexPath(row: $0, section: 0)).hash }
+
+        XCTAssertEqual(hashes, ["unconfirmed".shorten(prefix: 6, suffix: 6), "new".shorten(prefix: 6, suffix: 6), "old".shorten(prefix: 6, suffix: 6)])
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])
