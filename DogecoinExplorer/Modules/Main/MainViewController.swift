@@ -135,6 +135,8 @@ private extension MainViewController {
     
     func showEmptyView() {
         trackedAddressesTableView.isHidden = true
+        // shown already: every viewWillAppear says the list is empty again
+        guard emptyView.superview == nil else { return }
         
         emptyView.alpha = 0
         emptyView.transform = .init(scaleX: 0.8, y: 0.8)

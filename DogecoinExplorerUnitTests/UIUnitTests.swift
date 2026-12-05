@@ -169,4 +169,20 @@ final class UIUnitTests: XCTestCase {
         XCTAssertEqual(searchBar.searchTextField.spellCheckingType, .no)
         XCTAssertEqual(tableView.keyboardDismissMode, .onDrag)
     }
+
+    // MARK: Empty list
+    func testEmptyListShownAgainDoesNotStackConstraints() {
+        let viewModel = MainViewModelMock()
+        let viewController = MainViewController(viewModel: viewModel)
+        viewController.loadViewIfNeeded()
+        
+        viewModel.observableViewState.value = .emptyList
+        let constraintsAfterFirst = viewController.view.constraints.count
+        viewModel.observableViewState.value = .emptyList
+        viewModel.observableViewState.value = .emptyList
+        
+        XCTAssertEqual(viewController.view.constraints.count, constraintsAfterFirst)
+        XCTAssertEqual(viewController.view.subviews.filter { $0 is EmptyView }.count, 1)
+    }
+    
 }
