@@ -153,6 +153,40 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         XCTAssertEqual(hashes, ["unconfirmed".shorten(prefix: 6, suffix: 6), "new".shorten(prefix: 6, suffix: 6), "old".shorten(prefix: 6, suffix: 6)])
     }
 
+    // MARK: - Pages
+    func testNextPageSkipsTransactionsAlreadyShown() async {
+        let sut = makeViewModel(total: 30, firstPage: TestData.transactions(0..<10))
+        let recorder = StateRecorder(sut.observableViewState)
+        sut.viewDidLoad()
+        // a new transaction arrived: page 2 now starts with the last one of page 1
+        network.page = { _, _ in TestData.transactions(9..<19) }
+
+        sut.loadMoreTransactions()
+        await waitUntil { self.finished(recorder) == 1 }
+
+        XCTAssertEqual(network.requestedPages, [2])
+        XCTAssertEqual(sut.numberOfLoadedTransactions, 19)
+
+        network.page = { _, _ in TestData.transactions(19..<29) }
+        sut.loadMoreTransactions()
+        await waitUntil { self.finished(recorder) == 2 }
+
+        XCTAssertEqual(network.requestedPages, [2, 3])
+        XCTAssertEqual(sut.numberOfLoadedTransactions, 29)
+    }
+
+    func testEmptyPageMeansEverythingIsLoaded() async {
+        let sut = makeViewModel(total: 100, firstPage: TestData.transactions(0..<10))
+        let recorder = StateRecorder(sut.observableViewState)
+        sut.viewDidLoad()
+        network.page = { _, _ in [] }
+
+        sut.loadMoreTransactions()
+        await waitUntil { self.finished(recorder) == 1 }
+
+        XCTAssertTrue(allLoaded(recorder))
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])
