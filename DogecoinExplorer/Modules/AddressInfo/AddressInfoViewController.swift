@@ -149,8 +149,8 @@ private extension AddressInfoViewController {
         if viewModel.isTracked {
             viewModel.deleteTracking()
         } else {
-            presentTextFieldAlert(title: "Add name to the address", placeHolder: "Enter name") { text in
-                self.viewModel.startTracking(name: text)
+            presentTextFieldAlert(title: "Add name to the address", placeHolder: "Enter name") { [weak self] text in
+                self?.viewModel.startTracking(name: text)
             }
         }
     }
@@ -160,8 +160,8 @@ private extension AddressInfoViewController {
     }
     
     func renameButtonDidTap() {
-        presentTextFieldAlert(title: "Enter a new name", placeHolder: "New name", textFieldText: title) { text in
-            self.viewModel.rename(newName: text)
+        presentTextFieldAlert(title: "Enter a new name", placeHolder: "New name", textFieldText: title) { [weak self] text in
+            self?.viewModel.rename(newName: text)
         }
     }
     

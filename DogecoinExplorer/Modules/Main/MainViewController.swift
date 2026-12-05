@@ -202,9 +202,9 @@ extension MainViewController: UITableViewDataSource {
             self.presentTextFieldAlert(
                 title: "Enter a new name",
                 placeHolder: "New name",
-                textFieldText: oldName) { text in
-                self.viewModel.renameAddress(at: indexPath, newName: text)
-                tableView.reloadData()
+                textFieldText: oldName) { [weak self, weak tableView] text in
+                self?.viewModel.renameAddress(at: indexPath, newName: text)
+                tableView?.reloadData()
             }
             completion(true)
         }
