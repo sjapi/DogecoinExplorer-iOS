@@ -27,7 +27,7 @@ private final class InFlightGauge: @unchecked Sendable {
 final class NetworkManagerUnitTests: XCTestCase {
     private let address = DogeChainFixtures.address
 
-    /// A manager whose Gabriel client answers from fixtures instead of the network.
+    /// A manager with the app's own client configuration, answering from fixtures instead of the network.
     private func manager(seen: Paths = Paths(), routes: [String: (Int, String)]) -> GabrielNetworkManager {
         manager(seen: seen) { request in
             let (status, body) = routes[request.url.path] ?? (404, #"{"error":"Not found","success":0}"#)
@@ -36,14 +36,10 @@ final class NetworkManagerUnitTests: XCTestCase {
     }
     
     private func manager(seen: Paths = Paths(), transport: @escaping Gabriel.Transport) -> GabrielNetworkManager {
-        let api = Gabriel(baseURL: URL(string: "https://dogechain.com/api")!) {
-            $0.retry = .none
-            $0.transport = { request in
-                seen.add(request.url.path)
-                return try await transport(request)
-            }
-        }
-        return GabrielNetworkManager(api: api)
+        GabrielNetworkManager(api: GabrielNetworkManager.makeAPI { request in
+            seen.add(request.url.path)
+            return try await transport(request)
+        })
     }
     
     private static func page(_ hashes: [String]) -> String {
@@ -177,6 +173,21 @@ final class NetworkManagerUnitTests: XCTestCase {
             _ = try await sut.loadBalance(for: self.address)
         }
         XCTAssertEqual(NetworkError.api(message: "Invalid address").description, "Invalid address")
+    }
+    
+    func testLongRetryAfterIsNotWaitedFor() async {
+        let seen = Paths()
+        let sut = manager(seen: seen) { _ in
+            Gabriel.Response(status: 429, headers: ["Retry-After": "30"], body: Data(#"{"error":"Too many requests","success":0}"#.utf8))
+        }
+        let started = Date()
+        
+        await expectError(.httpError(statusCode: 429)) {
+            _ = try await sut.loadBalance(for: self.address)
+        }
+        
+        XCTAssertLessThan(Date().timeIntervalSince(started), 5)
+        XCTAssertLessThanOrEqual(seen.all.count, 2)
     }
     
     /// The real dogechain.com API through Gabriel. Set DOGE_OFFLINE=1 to skip.

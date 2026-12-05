@@ -40,11 +40,21 @@ final class GabrielNetworkManager: NetworkManager {
     static let maxParallelRequests = 4
 
     private let api: Gabriel
-    
-    init(api: Gabriel = Gabriel(baseURL: URL(string: "https://dogechain.com/api")!) { $0.timeout = 20 }) {
+
+    init(api: Gabriel = makeAPI()) {
         self.api = api
     }
-    
+
+    /// The client the app uses; tests pass a transport that answers instead of the network.
+    static func makeAPI(transport: Gabriel.Transport? = nil) -> Gabriel {
+        Gabriel(baseURL: URL(string: "https://dogechain.com/api")!) {
+            $0.timeout = 20
+            // one more try for a flaky answer, and no waiting behind a long Retry-After with the spinner on
+            $0.retry = Gabriel.Retry(limit: 1, baseDelay: 0.3, maxRetryAfter: 5)
+            $0.transport = transport
+        }
+    }
+
     func loadBalance(for address: String) async throws -> BalanceModel {
         try await request("v1/address/balance/\(address)")
     }
