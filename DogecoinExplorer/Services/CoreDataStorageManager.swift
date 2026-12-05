@@ -54,13 +54,16 @@ final class CoreDataStorageManager {
         self.container = container
     }
 
-    /// The app's store, or one in memory that tests can fill without touching the user's addresses.
-    static func makeContainer(inMemory: Bool = false) -> NSPersistentContainer {
+    /// Loads the store, migrating older model versions. Tests pass a store of their own or one in memory.
+    static func makeContainer(storeURL: URL? = nil, inMemory: Bool = false) -> NSPersistentContainer {
         let container = NSPersistentContainer(name: "AddressesTrackingDataModel", managedObjectModel: model)
+        let description = container.persistentStoreDescriptions.first ?? NSPersistentStoreDescription()
         if inMemory {
-            let description = NSPersistentStoreDescription(url: URL(fileURLWithPath: "/dev/null"))
-            container.persistentStoreDescriptions = [description]
+            description.url = URL(fileURLWithPath: "/dev/null")
+        } else if let storeURL {
+            description.url = storeURL
         }
+        container.persistentStoreDescriptions = [description]
         container.loadPersistentStores { _, error in
             if let error {
                 fatalError(error.localizedDescription)
@@ -91,13 +94,13 @@ final class CoreDataStorageManager {
 extension CoreDataStorageManager: StorageManager {
     var trackedAddresses: [TrackedAddress] {
         let request = TrackedAddressEntity.fetchRequest()
+        // rows from before model version 2 have no date: they are the oldest and go last
+        request.sortDescriptors = [NSSortDescriptor(key: "createdAt", ascending: false)]
         let entities = (try? context.fetch(request)) ?? []
-        return entities
-            .compactMap { entity in
-                guard let address = entity.address else { return nil }
-                return TrackedAddress(address: address, name: entity.name ?? "")
-            }
-            .reversed()
+        return entities.compactMap { entity in
+            guard let address = entity.address else { return nil }
+            return TrackedAddress(address: address, name: entity.name ?? "")
+        }
     }
 
     func addNewAddress(address: String, name: String) throws {
@@ -106,6 +109,7 @@ extension CoreDataStorageManager: StorageManager {
         existing.dropFirst().forEach(context.delete)
         entity.address = address
         entity.name = name
+        entity.createdAt = entity.createdAt ?? Date()
         try save()
     }
 

@@ -148,6 +148,7 @@
 		10ED211829F332C1008302EA /* TransactionsPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsPageModel.swift; sourceTree = "<group>"; };
 		10ED211A29F332D5008302EA /* TransactionInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInfoModel.swift; sourceTree = "<group>"; };
 		10ED216429F40A15008302EA /* AddressesTrackingDataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = AddressesTrackingDataModel.xcdatamodel; sourceTree = "<group>"; };
+		D06E0000000000000000B002 /* AddressesTrackingDataModel 2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "AddressesTrackingDataModel 2.xcdatamodel"; sourceTree = "<group>"; };
 		10ED216629F40A64008302EA /* TrackedAddressEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedAddressEntity.swift; sourceTree = "<group>"; };
 		10ED216B29F40AFF008302EA /* CoreDataStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStorageManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -841,8 +842,9 @@
 			isa = XCVersionGroup;
 			children = (
 				10ED216429F40A15008302EA /* AddressesTrackingDataModel.xcdatamodel */,
+				D06E0000000000000000B002 /* AddressesTrackingDataModel 2.xcdatamodel */,
 			);
-			currentVersion = 10ED216429F40A15008302EA /* AddressesTrackingDataModel.xcdatamodel */;
+			currentVersion = D06E0000000000000000B002 /* AddressesTrackingDataModel 2.xcdatamodel */;
 			path = AddressesTrackingDataModel.xcdatamodeld;
 			sourceTree = "<group>";
 			versionGroupType = wrapper.xcdatamodel;
