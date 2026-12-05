@@ -156,4 +156,17 @@ final class UIUnitTests: XCTestCase {
 
         XCTAssertNil(loader.superview)
     }
+
+    // MARK: 5. Search bar
+    func testSearchBarTextInputTraits() throws {
+        let viewController = MainViewController(viewModel: MainViewModelMock())
+        viewController.loadViewIfNeeded()
+        let searchBar = try XCTUnwrap(allSubviews(of: viewController.view).compactMap { $0 as? UISearchBar }.first)
+        let tableView = try XCTUnwrap(viewController.view.subviews.compactMap { $0 as? UITableView }.first)
+
+        XCTAssertEqual(searchBar.searchTextField.autocorrectionType, .no)
+        XCTAssertEqual(searchBar.searchTextField.autocapitalizationType, UITextAutocapitalizationType.none)
+        XCTAssertEqual(searchBar.searchTextField.spellCheckingType, .no)
+        XCTAssertEqual(tableView.keyboardDismissMode, .onDrag)
+    }
 }

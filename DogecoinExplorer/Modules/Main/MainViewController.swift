@@ -16,6 +16,9 @@ final class MainViewController: UIViewController {
         bar.translatesAutoresizingMaskIntoConstraints = false
         bar.searchTextField.font = .dogeSans(style: .body)
         bar.searchTextField.backgroundColor = .clear
+        bar.searchTextField.autocorrectionType = .no
+        bar.searchTextField.autocapitalizationType = .none
+        bar.searchTextField.spellCheckingType = .no
         bar.backgroundColor = R.Colors.elementBackground
         bar.placeholder = "Enter the address to search"
         bar.backgroundImage = UIImage()
