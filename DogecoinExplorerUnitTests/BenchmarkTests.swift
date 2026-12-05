@@ -87,32 +87,34 @@ private final class GabrielClient: Client {
     func close() {}
 }
 
-private final class URLSessionClient: NSObject, Client, URLSessionTaskDelegate {
+private final class URLSessionClient: Client {
     let name = "URLSession"
-    private var session: URLSession!
-    private let lock = NSLock()
-    private var protocols: [Int: String] = [:]
+    private let session: URLSession
 
-    override init() {
-        super.init()
+    init() {
         let configuration = URLSessionConfiguration.ephemeral
         configuration.urlCache = nil
         configuration.requestCachePolicy = .reloadIgnoringLocalCacheData
         configuration.timeoutIntervalForRequest = 30
         configuration.httpMaximumConnectionsPerHost = 6   // same as Gabriel's default
-        session = URLSession(configuration: configuration, delegate: self, delegateQueue: nil)
+        session = URLSession(configuration: configuration)
     }
 
-    func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
-        lock.lock(); protocols[task.taskIdentifier] = metrics.transactionMetrics.last?.networkProtocolName ?? "?"; lock.unlock()
+    /// Collects the protocol of its own task: parallel requests each get theirs.
+    private final class Metrics: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+        private let lock = NSLock()
+        private var name = "?"
+        var proto: String { lock.withLock { name } }
+        func urlSession(_ session: URLSession, task: URLSessionTask, didFinishCollecting metrics: URLSessionTaskMetrics) {
+            lock.withLock { name = metrics.transactionMetrics.last?.networkProtocolName ?? "?" }
+        }
     }
 
     func get(_ url: URL) async throws -> (bytes: Int, proto: String) {
-        let (data, response) = try await session.data(from: url)
+        let metrics = Metrics()
+        let (data, response) = try await session.data(from: url, delegate: metrics)
         guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw URLError(.badServerResponse) }
-        // metrics arrive just before data(from:) returns; read the last protocol seen
-        lock.lock(); let proto = protocols.values.first ?? "?"; lock.unlock()
-        return (data.count, proto)
+        return (data.count, metrics.proto)
     }
 
     func close() { session.invalidateAndCancel() }
