@@ -12,15 +12,22 @@ extension String {
         return "\(self.prefix(prefix))...\(self.suffix(suffix))"
     }
     
-    func formatNumberString() -> String {
-        guard let number = Decimal(string: self) else { return self }
+    /// The app's amount format, the same for every user: "105 730 562,12 DOGE".
+    private static let amountFormatter: NumberFormatter = {
         let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .decimal
+        formatter.usesGroupingSeparator = true
         formatter.groupingSeparator = " "
         formatter.decimalSeparator = ","
-        formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 2
         formatter.maximumFractionDigits = 2
-        if let result = formatter.string(for: number) {
+        return formatter
+    }()
+    
+    func formatNumberString() -> String {
+        guard let number = Decimal(string: self, locale: Locale(identifier: "en_US_POSIX")) else { return self }
+        if let result = Self.amountFormatter.string(for: number) {
             return "\(result) DOGE"
         } else {
             return self
