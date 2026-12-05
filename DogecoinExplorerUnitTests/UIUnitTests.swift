@@ -77,4 +77,17 @@ final class UIUnitTests: XCTestCase {
         }
         XCTAssertNil(weakAlert, "UIAlertController is retained by its own Confirm action")
     }
+
+    // MARK: 2. Cells add their content to contentView
+    func testTransactionDetailCellUsesContentView() {
+        let cell = TransactionDetailCell(style: .default, reuseIdentifier: nil)
+        XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
+        XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
+    }
+
+    func testTransactionInOutputCellUsesContentView() {
+        let cell = TransactionInOutputCell(style: .default, reuseIdentifier: nil)
+        XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
+        XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
+    }
 }
