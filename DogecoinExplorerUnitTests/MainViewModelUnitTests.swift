@@ -45,6 +45,31 @@ final class MainViewModelUnitTests: XCTestCase {
     }
 
     // MARK: - List
+    func testReadingTheListChangesNothing() {
+        for _ in 0..<5 {
+            _ = sut.trackedAddresses
+        }
+
+        XCTAssertTrue(recorder.states.isEmpty)
+    }
+
+    func testAppearingTellsWhetherTheListIsEmpty() {
+        sut.viewWillAppear()
+        storage.stored = []
+        sut = MainViewModelImpl(networkManager: network, storageManager: storage)
+        recorder = StateRecorder(sut.observableViewState)
+        sut.viewWillAppear()
+
+        guard case .emptyList = recorder.states.last else { return XCTFail("\(recorder.states)") }
+    }
+
+    func testDeletingTheLastAddressShowsTheEmptyList() {
+        XCTAssertTrue(sut.deleteAddress(at: IndexPath(row: 0, section: 0)))
+        XCTAssertTrue(sut.deleteAddress(at: IndexPath(row: 0, section: 0)))
+
+        XCTAssertTrue(recorder.states.contains { if case .emptyList = $0 { return true } else { return false } })
+    }
+
     func testFailedDeleteKeepsTheRow() {
         storage.failWrites = true
 

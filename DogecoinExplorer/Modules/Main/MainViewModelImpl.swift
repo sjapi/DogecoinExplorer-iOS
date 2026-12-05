@@ -26,12 +26,11 @@ final class MainViewModelImpl: MainViewModel {
     var observableViewState: Observable<MainViewState> = .init(value: .initial)
     
     var trackedAddresses: [(address: String, name: String)] {
-        let addresses = storageManager.trackedAddresses
-        
-        observableViewState.value = addresses.count == 0 ? .emptyList : .filledList
-        
-        return addresses.map { ($0.address.shorten(prefix: 5, suffix: 5), $0.name) }
-        
+        storageManager.trackedAddresses.map { ($0.address.shorten(prefix: 5, suffix: 5), $0.name) }
+    }
+
+    func viewWillAppear() {
+        observableViewState.value = storageManager.trackedAddresses.isEmpty ? .emptyList : .filledList
     }
     
     func deleteAddress(at indexPath: IndexPath) -> Bool {
@@ -43,6 +42,9 @@ final class MainViewModelImpl: MainViewModel {
             return false
         }
         observableViewState.value = .message(text: "The address was successfully deleted")
+        if storageManager.trackedAddresses.isEmpty {
+            observableViewState.value = .emptyList
+        }
         return true
     }
     
