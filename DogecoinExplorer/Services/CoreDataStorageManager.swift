@@ -54,7 +54,9 @@ final class CoreDataStorageManager {
         self.container = container
     }
 
-    /// Loads the store, migrating older model versions. Tests pass a store of their own or one in memory.
+    /// Loads the store, migrating older model versions. A store that cannot be opened is
+    /// recreated, and if that fails too the addresses live in memory until the next launch:
+    /// the app keeps working instead of crashing on every start.
     static func makeContainer(storeURL: URL? = nil, inMemory: Bool = false) -> NSPersistentContainer {
         let container = NSPersistentContainer(name: "AddressesTrackingDataModel", managedObjectModel: model)
         let description = container.persistentStoreDescriptions.first ?? NSPersistentStoreDescription()
@@ -64,12 +66,27 @@ final class CoreDataStorageManager {
             description.url = storeURL
         }
         container.persistentStoreDescriptions = [description]
-        container.loadPersistentStores { _, error in
-            if let error {
-                fatalError(error.localizedDescription)
+        if let error = loadStores(container) {
+            logger.error("Cannot open the store, recreating it: \(error.localizedDescription, privacy: .public)")
+            if let url = description.url, !inMemory {
+                try? container.persistentStoreCoordinator.destroyPersistentStore(at: url, type: .sqlite)
+            }
+            if let error = loadStores(container) {
+                logger.error("Cannot recreate the store, using memory: \(error.localizedDescription, privacy: .public)")
+                description.url = URL(fileURLWithPath: "/dev/null")
+                container.persistentStoreDescriptions = [description]
+                _ = loadStores(container)
             }
         }
         return container
+    }
+
+    private static func loadStores(_ container: NSPersistentContainer) -> Error? {
+        var loadError: Error?
+        container.loadPersistentStores { _, error in
+            loadError = error
+        }
+        return loadError
     }
 
     private func entities(for address: String) throws -> [TrackedAddressEntity] {

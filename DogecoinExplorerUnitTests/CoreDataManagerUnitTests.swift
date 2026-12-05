@@ -99,4 +99,15 @@ final class CoreDataManagerUnitTests: XCTestCase {
         try migrated.addNewAddress(address: address2, name: "New")
         XCTAssertEqual(migrated.trackedAddresses.map(\.address), [address2, address1])
     }
+
+    func testUnreadableStoreDoesNotCrashTheApp() throws {
+        let storeURL = tempDirectory.appendingPathComponent("broken.sqlite")
+        try Data("not a database".utf8).write(to: storeURL)
+
+        let manager = CoreDataStorageManager(container: CoreDataStorageManager.makeContainer(storeURL: storeURL))
+
+        XCTAssertEqual(manager.trackedAddresses, [])
+        try manager.addNewAddress(address: address1, name: "Andrew")
+        XCTAssertEqual(manager.trackedAddresses.count, 1)
+    }
 }
