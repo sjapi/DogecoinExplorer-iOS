@@ -205,6 +205,29 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         XCTAssertEqual(sut.numberOfLoadedTransactions, 20)
     }
 
+    func testClosingTheScreenCancelsTheLoad() async {
+        let cancelled = Flag()
+        network.page = { _, _ in
+            do {
+                try await Task.sleep(nanoseconds: 5_000_000_000)
+            } catch {
+                cancelled.set()
+                throw error
+            }
+            return []
+        }
+        weak var weakViewModel: AddressInfoViewModelImpl?
+        do {
+            let sut = makeViewModel(total: 30, firstPage: TestData.transactions(0..<10))
+            weakViewModel = sut
+            sut.viewDidLoad()
+            sut.loadMoreTransactions()
+            try? await Task.sleep(nanoseconds: 50_000_000)
+        }
+
+        await waitUntil { weakViewModel == nil && cancelled.isSet }
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])

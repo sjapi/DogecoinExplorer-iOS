@@ -23,6 +23,8 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     private(set) var allTransactionsLoaded = false
 
     private var loadTask: Task<Void, Never>?
+    /// Cancels the requests when the screen is closed and the view model freed.
+    private let tasks = TaskBag()
 
     // MARK: - Init
     init(
@@ -114,16 +116,18 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
         observableViewState.value = .startLoadTransactions
 
         let page = nextPage
-        loadTask = Task { @MainActor in
+        loadTask = Task { [weak self, networkManager, address] in
             let result: Result<[TransactionInfoModel], Error>
             do {
                 result = .success(try await networkManager.loadDetailedTransactionsPage(for: address, page: page))
             } catch {
                 result = .failure(error)
             }
-            loadTask = nil
-            finishLoading(page: page, result: result)
+            guard let self, !Task.isCancelled else { return }
+            self.loadTask = nil
+            self.finishLoading(page: page, result: result)
         }
+        tasks.add(loadTask!)
     }
 
     func deleteTracking() {

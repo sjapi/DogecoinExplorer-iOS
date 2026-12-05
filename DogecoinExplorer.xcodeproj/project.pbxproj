@@ -45,6 +45,7 @@
 		108CA9FC29F6B92B003582B6 /* InformationCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108CA9FB29F6B92B003582B6 /* InformationCardView.swift */; };
 		108F6F2B2A68180E00E92AB8 /* LoaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108F6F2A2A68180E00E92AB8 /* LoaderView.swift */; };
 		108F6F322A682A2200E92AB8 /* Observable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108F6F312A682A2200E92AB8 /* Observable.swift */; };
+		441B196B27174F2B9AB4CF83 /* TaskBag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */; };
 		109CD0A929FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */; };
 		10A42D5A29E9B18C00BE04B9 /* MainViewModelImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D5929E9B18C00BE04B9 /* MainViewModelImpl.swift */; };
 		10A42D5C29E9B19F00BE04B9 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D5B29E9B19F00BE04B9 /* MainViewController.swift */; };
@@ -124,6 +125,7 @@
 		108CA9FB29F6B92B003582B6 /* InformationCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationCardView.swift; sourceTree = "<group>"; };
 		108F6F2A2A68180E00E92AB8 /* LoaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoaderView.swift; sourceTree = "<group>"; };
 		108F6F312A682A2200E92AB8 /* Observable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Observable.swift; sourceTree = "<group>"; };
+		1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskBag.swift; sourceTree = "<group>"; };
 		109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataManagerUnitTests.swift; sourceTree = "<group>"; };
 		10A42D5929E9B18C00BE04B9 /* MainViewModelImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelImpl.swift; sourceTree = "<group>"; };
 		10A42D5B29E9B19F00BE04B9 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
@@ -283,6 +285,7 @@
 				10529EE629E87CC700E73212 /* LaunchScreen.storyboard */,
 				10529EE929E87CC700E73212 /* Info.plist */,
 				108F6F312A682A2200E92AB8 /* Observable.swift */,
+				1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */,
 			);
 			path = SupportingFiles;
 			sourceTree = "<group>";
@@ -501,6 +504,7 @@
 				10A42D6529E9B2D400BE04B9 /* AddressInfoViewModelImpl.swift in Sources */,
 				104F23EA2A6AB20100B6B303 /* TransactionInfoViewModelImpl.swift in Sources */,
 				108F6F322A682A2200E92AB8 /* Observable.swift in Sources */,
+				441B196B27174F2B9AB4CF83 /* TaskBag.swift in Sources */,
 				10BAD4122A14280700D4BAAF /* UIStackView+Separators.swift in Sources */,
 				10A42D6C29E9B9E400BE04B9 /* Assembly.swift in Sources */,
 				10CF630D2A163C24003C124E /* TitleView.swift in Sources */,
