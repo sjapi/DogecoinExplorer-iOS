@@ -11,6 +11,7 @@ enum NetworkError: Error, Equatable {
     case invalidURL
     case noConnection
     case timeout
+    case api(message: String)
     case httpError(statusCode: Int)
     case decodeError
     case badServerResponse
@@ -25,6 +26,8 @@ enum NetworkError: Error, Equatable {
             return "No internet connection"
         case .timeout:
             return "The server takes too long to answer"
+        case .api(let message):
+            return message
         case .decodeError:
             fallthrough
         case .badServerResponse:

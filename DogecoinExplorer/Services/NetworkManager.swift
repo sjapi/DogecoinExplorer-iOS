@@ -85,9 +85,16 @@ final class GabrielNetworkManager: NetworkManager {
 
 // MARK: - Private Generic Request
 private extension GabrielNetworkManager {
+    /// The API answers some errors with `{"success": 0, "error": "..."}`.
+    struct APIErrorModel: Decodable {
+        let success: Int?
+        let error: String?
+    }
+
     func request<T: Decodable>(_ path: String) async throws -> T {
+        let response: Gabriel.Response
         do {
-            return try await api.get(path)
+            response = try await api.get(path)
         } catch let error as Gabriel.Error {
             switch error.kind {
             case .http: throw NetworkError.httpError(statusCode: error.status ?? 0)
@@ -96,7 +103,16 @@ private extension GabrielNetworkManager {
             case .invalidArgument: throw NetworkError.invalidURL
             default: throw NetworkError.badServerResponse
             }
-        } catch is DecodingError {
+        }
+
+        let decoder = api.configuration.decoder
+        do {
+            return try decoder.decode(T.self, from: response.body)
+        } catch {
+            if let apiError = try? decoder.decode(APIErrorModel.self, from: response.body),
+               apiError.success == 0, let message = apiError.error, !message.isEmpty {
+                throw NetworkError.api(message: message)
+            }
             throw NetworkError.decodeError
         }
     }

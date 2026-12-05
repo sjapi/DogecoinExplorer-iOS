@@ -171,6 +171,14 @@ final class NetworkManagerUnitTests: XCTestCase {
         }
     }
     
+    func testAPIErrorMessageIsShown() async {
+        let sut = manager(routes: ["/api/v1/address/balance/\(address)": (200, #"{"error":"Invalid address","success":0}"#)])
+        await expectError(.api(message: "Invalid address")) {
+            _ = try await sut.loadBalance(for: self.address)
+        }
+        XCTAssertEqual(NetworkError.api(message: "Invalid address").description, "Invalid address")
+    }
+    
     /// The real dogechain.com API through Gabriel. Set DOGE_OFFLINE=1 to skip.
     func testLiveAPI() async throws {
         try XCTSkipIf(ProcessInfo.processInfo.environment["DOGE_OFFLINE"] != nil, "offline")
