@@ -15,6 +15,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .left
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         return label
     }()
     
@@ -22,6 +23,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .right
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         return label
     }()
     
@@ -29,6 +31,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .left
         label.font = .dogeSans(style: .footnote)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         return label
     }()
@@ -37,6 +40,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .right
         label.font = .dogeSans(style: .footnote)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         return label
     }()

@@ -233,4 +233,30 @@ final class UIUnitTests: XCTestCase {
         XCTAssertTrue(cell.isAccessibilityElement)
         XCTAssertEqual(cell.accessibilityLabel, "Sent, -5,00 DOGE, 01.01.2024, abc...def")
     }
+
+    func testDogeSansLabelsAdjustToContentSizeCategory() {
+        let views: [UIView] = [
+            TransactionCell(style: .default, reuseIdentifier: nil),
+            TrackedAddressCell(style: .default, reuseIdentifier: nil),
+            TransactionDetailCell(style: .default, reuseIdentifier: nil),
+            TransactionInOutputCell(style: .default, reuseIdentifier: nil),
+            TitleView(title: "Title", height: 20),
+            ToastView(),
+            EmptyView(),
+            InformationCardView(),
+            SupportView()
+        ]
+        for view in views {
+            for label in labels(in: view) {
+                XCTAssertTrue(label.adjustsFontForContentSizeCategory, "\(type(of: view)) has a non-adjusting label")
+            }
+        }
+    }
+
+    func testTitleViewHeightIsMinimumNotFixed() throws {
+        let titleView = TitleView(title: "Title", height: 20)
+        let heightConstraint = try XCTUnwrap(titleView.constraints.first { $0.firstAttribute == .height && $0.firstItem === titleView })
+        XCTAssertEqual(heightConstraint.relation, .greaterThanOrEqual)
+        XCTAssertEqual(heightConstraint.constant, 20)
+    }
 }

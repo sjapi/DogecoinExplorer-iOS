@@ -19,6 +19,7 @@ final class ToastView: UIView {
         label.translatesAutoresizingMaskIntoConstraints = false
         label.numberOfLines = 0
         label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .left
         label.textColor = .white
         return label

@@ -13,6 +13,7 @@ final class EmptyView: UIStackView {
         let label = UILabel()
         label.textColor = R.Colors.accent
         label.font = .dogeSans(style: .largeTitle)
+        label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .center
         label.numberOfLines = 0
         return label

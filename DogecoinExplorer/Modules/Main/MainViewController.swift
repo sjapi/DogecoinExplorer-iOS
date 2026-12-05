@@ -15,6 +15,7 @@ final class MainViewController: UIViewController {
         let bar = UISearchBar()
         bar.translatesAutoresizingMaskIntoConstraints = false
         bar.searchTextField.font = .dogeSans(style: .body)
+        bar.searchTextField.adjustsFontForContentSizeCategory = true
         bar.searchTextField.backgroundColor = .clear
         bar.searchTextField.autocorrectionType = .no
         bar.searchTextField.autocapitalizationType = .none

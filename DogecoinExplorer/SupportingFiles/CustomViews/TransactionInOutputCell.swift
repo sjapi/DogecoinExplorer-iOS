@@ -63,6 +63,7 @@ final class TransactionInOutputCell: UITableViewCell {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = R.Colors.lightGray
         return label
     }
@@ -71,6 +72,7 @@ final class TransactionInOutputCell: UITableViewCell {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .white
         label.numberOfLines = 0
         return label
