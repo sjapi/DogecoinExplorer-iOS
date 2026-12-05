@@ -38,6 +38,7 @@
 		10529EE529E87CC700E73212 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 10529EE429E87CC700E73212 /* Assets.xcassets */; };
 		10529EE829E87CC700E73212 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 10529EE629E87CC700E73212 /* LaunchScreen.storyboard */; };
 		107C7CB42A13D04B004DFB06 /* DogeSansVF.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 107C7CB32A13D04B004DFB06 /* DogeSansVF.ttf */; };
+		D06E0000000000000000C002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D06E0000000000000000C001 /* PrivacyInfo.xcprivacy */; };
 		107C7CB62A13D066004DFB06 /* UIFont+DogeSans.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107C7CB52A13D066004DFB06 /* UIFont+DogeSans.swift */; };
 		107C7CB82A13D5BB004DFB06 /* TrackedAddressCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107C7CB72A13D5BB004DFB06 /* TrackedAddressCell.swift */; };
 		107C7CE42A13F81A004DFB06 /* TrackingStateButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107C7CE32A13F81A004DFB06 /* TrackingStateButton.swift */; };
@@ -120,6 +121,7 @@
 		10529EE729E87CC700E73212 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		10529EE929E87CC700E73212 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		107C7CB32A13D04B004DFB06 /* DogeSansVF.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = DogeSansVF.ttf; sourceTree = "<group>"; };
+		D06E0000000000000000C001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		107C7CB52A13D066004DFB06 /* UIFont+DogeSans.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIFont+DogeSans.swift"; sourceTree = "<group>"; };
 		107C7CB72A13D5BB004DFB06 /* TrackedAddressCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedAddressCell.swift; sourceTree = "<group>"; };
 		107C7CE32A13F81A004DFB06 /* TrackingStateButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingStateButton.swift; sourceTree = "<group>"; };
@@ -291,6 +293,7 @@
 				10529EE629E87CC700E73212 /* LaunchScreen.storyboard */,
 				10529EE929E87CC700E73212 /* Info.plist */,
 				108F6F312A682A2200E92AB8 /* Observable.swift */,
+				D06E0000000000000000C001 /* PrivacyInfo.xcprivacy */,
 				1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */,
 			);
 			path = SupportingFiles;
@@ -477,6 +480,7 @@
 			files = (
 				10529EE829E87CC700E73212 /* LaunchScreen.storyboard in Resources */,
 				107C7CB42A13D04B004DFB06 /* DogeSansVF.ttf in Resources */,
+				D06E0000000000000000C002 /* PrivacyInfo.xcprivacy in Resources */,
 				10529EE529E87CC700E73212 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
