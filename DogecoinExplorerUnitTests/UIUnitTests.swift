@@ -184,5 +184,19 @@ final class UIUnitTests: XCTestCase {
         XCTAssertEqual(viewController.view.constraints.count, constraintsAfterFirst)
         XCTAssertEqual(viewController.view.subviews.filter { $0 is EmptyView }.count, 1)
     }
-    
+
+    // MARK: 6. Back button display mode
+    func testMainBackButtonDisplayModeIsMinimal() {
+        let viewController = MainViewController(viewModel: MainViewModelMock())
+        _ = UINavigationController(rootViewController: viewController)
+        viewController.loadViewIfNeeded()
+        XCTAssertEqual(viewController.navigationItem.backButtonDisplayMode, .minimal)
+    }
+
+    func testAddressInfoBackButtonDisplayModeIsMinimal() {
+        let viewController = AddressInfoViewController(viewModel: AddressInfoViewModelMock())
+        _ = UINavigationController(rootViewController: viewController)
+        viewController.loadViewIfNeeded()
+        XCTAssertEqual(viewController.navigationItem.backButtonDisplayMode, .minimal)
+    }
 }

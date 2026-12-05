@@ -71,7 +71,7 @@ private extension AddressInfoViewController {
     func configureAppearance() {
         title = "Address"
         view.backgroundColor = R.Colors.background
-        navigationController?.navigationItem.backButtonDisplayMode = .minimal
+        navigationItem.backButtonDisplayMode = .minimal
         
         addressInformationView.address = viewModel.address
         addressInformationView.balance = viewModel.formattedBalance

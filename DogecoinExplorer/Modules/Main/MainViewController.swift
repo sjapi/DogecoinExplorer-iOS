@@ -80,7 +80,7 @@ private extension MainViewController {
     func configureAppearance() {
         title = "Dogeexplorer"
         view.backgroundColor = R.Colors.background
-        navigationController?.navigationItem.backButtonDisplayMode = .minimal
+        navigationItem.backButtonDisplayMode = .minimal
         
         navigationController?.navigationBar.prefersLargeTitles = false
         navigationController?.navigationBar.titleTextAttributes = [
