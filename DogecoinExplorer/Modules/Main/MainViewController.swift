@@ -8,7 +8,7 @@
 import UIKit
 
 final class MainViewController: UIViewController {
-    private var viewModel: MainViewModel
+    private let viewModel: MainViewModel
     
     // MARK: - UI Elements
     private lazy var searchBar: UISearchBar = {
@@ -178,7 +178,9 @@ extension MainViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: TrackedAddressCell.identifier, for: indexPath) as! TrackedAddressCell
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: TrackedAddressCell.identifier, for: indexPath) as? TrackedAddressCell else {
+            return UITableViewCell()
+        }
         let (address, name) = viewModel.trackedAddresses[indexPath.row]
         cell.configure(address: address, name: name)
         return cell

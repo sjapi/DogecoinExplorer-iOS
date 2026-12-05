@@ -8,7 +8,7 @@
 import UIKit
 
 final class AddressInfoViewController: UIViewController {
-    private var viewModel: AddressInfoViewModel
+    private let viewModel: AddressInfoViewModel
     
     // MARK: - UI Elements
     private lazy var renameButton: UIBarButtonItem = UIBarButtonItem(
@@ -163,10 +163,6 @@ private extension AddressInfoViewController {
             self?.viewModel.rename(newName: text)
         }
     }
-    
-    func popToPrevious() {
-        navigationController?.popViewController(animated: true)
-    }
 }
 
 // MARK: - UITableViewDataSource
@@ -176,7 +172,9 @@ extension AddressInfoViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: TransactionCell.identifier, for: indexPath) as! TransactionCell
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionCell.identifier, for: indexPath) as? TransactionCell else {
+            return UITableViewCell()
+        }
         let transactionCellViewModel = viewModel.getViewModelForTransaction(at: indexPath)
         cell.configure(viewModel: transactionCellViewModel)
         return cell

@@ -81,17 +81,23 @@ extension TransactionInfoViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch indexPath.section {
         case 0:
-            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionDetailCell.identifier, for: indexPath) as! TransactionDetailCell
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionDetailCell.identifier, for: indexPath) as? TransactionDetailCell else {
+                return UITableViewCell()
+            }
             let (title, value) = viewModel.configureDetailCell(at: indexPath)
             cell.configure(title: title, value: value)
             return cell
         case 1:
-            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as! TransactionInOutputCell
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as? TransactionInOutputCell else {
+                return UITableViewCell()
+            }
             let (addressFrom, amount) = viewModel.configureInputCell(at: indexPath)
             cell.configure(isOutput: false, address: addressFrom, amount: amount)
             return cell
         case 2:
-            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as! TransactionInOutputCell
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as? TransactionInOutputCell else {
+                return UITableViewCell()
+            }
             let (addressTo, amount) = viewModel.configureOutputCell(at: indexPath)
             cell.configure(isOutput: true, address: addressTo, amount: amount)
             return cell
