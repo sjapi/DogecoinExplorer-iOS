@@ -46,6 +46,16 @@ final class FormattingUnitTests: XCTestCase {
         XCTAssertEqual(result, expectedResult)
     }
     
+    func testSmallAmountsKeepTheirDecimals() {
+        // a fee of 0.00226 DOGE is not "0,00 DOGE"
+        XCTAssertEqual("0.00226".formatNumberString(), "0,00226 DOGE")
+        XCTAssertEqual("0.00000001".formatNumberString(), "0,00000001 DOGE")
+        XCTAssertEqual("-0.5".formatNumberString(), "-0,50 DOGE")
+        XCTAssertEqual("0".formatNumberString(), "0,00 DOGE")
+        // amounts of 1 DOGE and more keep two decimals
+        XCTAssertEqual("1.005".formatNumberString(), "1,00 DOGE")
+    }
+    
     func testUnixTimeShortenFormatting() throws {
         // 1386273600 is 2013-12-05 20:00 UTC: the day depends on the time zone, never on the machine
         let utc = TimeZone(identifier: "UTC")!
