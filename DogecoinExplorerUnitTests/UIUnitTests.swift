@@ -199,4 +199,12 @@ final class UIUnitTests: XCTestCase {
         viewController.loadViewIfNeeded()
         XCTAssertEqual(viewController.navigationItem.backButtonDisplayMode, .minimal)
     }
+
+    // MARK: 7. TransactionInfo table view style
+    func testTransactionInfoTableViewIsGroupedFromInit() {
+        let viewController = TransactionInfoViewController(viewModel: TransactionInfoViewModelMock())
+        // loadView() alone (without viewDidLoad) creates the table view with the init style
+        viewController.loadView()
+        XCTAssertEqual(viewController.tableView.style, .grouped)
+    }
 }

@@ -16,7 +16,7 @@ final class TransactionInfoViewController: UITableViewController {
     // MARK: - Init
     init(viewModel: TransactionInfoViewModel) {
         self.viewModel = viewModel
-        super.init(nibName: nil, bundle: nil)
+        super.init(style: .grouped)
     }
     
     required init?(coder: NSCoder) {
@@ -41,7 +41,6 @@ private extension TransactionInfoViewController {
     }
     
     func configureTableView() {
-        tableView = UITableView(frame: .zero, style: .grouped)
         tableView.backgroundColor = R.Colors.background
         tableView.showsVerticalScrollIndicator = false
         tableView.register(TransactionDetailCell.self, forCellReuseIdentifier: TransactionDetailCell.identifier)
