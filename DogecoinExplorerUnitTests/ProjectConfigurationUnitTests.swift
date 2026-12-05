@@ -23,4 +23,9 @@ final class ProjectConfigurationUnitTests: XCTestCase {
         XCTAssertEqual(manifest["NSPrivacyTracking"] as? Bool, false)
         XCTAssertNotNil(manifest["NSPrivacyAccessedAPITypes"])
     }
+    
+    /// iPhone only: no iPad orientations left over from the template.
+    func testHasNoIPadOrientations() {
+        XCTAssertNil(info["UISupportedInterfaceOrientations~ipad"])
+    }
 }
