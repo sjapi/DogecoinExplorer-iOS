@@ -50,7 +50,7 @@ final class NetworkManagerUnitTests: XCTestCase {
     private static func transaction(_ hash: String) -> String {
         #"{"data":{"transaction":{"hash":"\#(hash)","time":1700000000,"inputs":[],"outputs":[]}},"status":"success"}"#
     }
-
+    
     private func expectError(_ expected: NetworkError, file: StaticString = #filePath, line: UInt = #line,
                              _ call: () async throws -> Void) async {
         do {
@@ -190,9 +190,9 @@ final class NetworkManagerUnitTests: XCTestCase {
         XCTAssertLessThanOrEqual(seen.all.count, 2)
     }
     
-    /// The real dogechain.com API through Gabriel. Set DOGE_OFFLINE=1 to skip.
+    /// The real dogechain.com API through Gabriel. Runs only with DOGE_LIVE=1 (TEST_RUNNER_DOGE_LIVE=1 for xcodebuild).
     func testLiveAPI() async throws {
-        try XCTSkipIf(ProcessInfo.processInfo.environment["DOGE_OFFLINE"] != nil, "offline")
+        try XCTSkipUnless(ProcessInfo.processInfo.environment["DOGE_LIVE"] != nil, "set DOGE_LIVE=1 to call the real API")
         let manager = GabrielNetworkManager.shared
         let balance = try await manager.loadBalance(for: address)
         XCTAssertFalse(balance.balance.isEmpty)

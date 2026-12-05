@@ -50,6 +50,8 @@ xcodebuild test -project DogecoinExplorer.xcodeproj -scheme DogecoinExplorer \
   -destination 'platform=iOS Simulator,name=iPhone 17'
 ```
 
-Set `DOGE_OFFLINE=1` in the scheme to skip the live API test.
+The tests never touch the network or the addresses saved in the app. The one test against the real
+dogechain.com API runs only when asked: `DOGE_LIVE=1` in the scheme, or `TEST_RUNNER_DOGE_LIVE=1` in front of
+`xcodebuild` (xcodebuild passes on variables prefixed with `TEST_RUNNER_`).
 
 ###### Font: [Doge Sans](https://github.com/sebastiangraz/dogesans)
