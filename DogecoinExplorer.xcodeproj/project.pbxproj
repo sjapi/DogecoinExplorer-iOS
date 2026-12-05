@@ -17,6 +17,7 @@
 		0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */; };
 		104F23D72A6935F500B6B303 /* AddressInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D62A6935F500B6B303 /* AddressInfoModel.swift */; };
 		104F23D92A69360900B6B303 /* NetworkError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D82A69360900B6B303 /* NetworkError.swift */; };
+		867EDF03E5E34B7D83204508 /* DogecoinAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F939DCDE0ED442699356D0C /* DogecoinAddress.swift */; };
 		104F23DB2A698BBF00B6B303 /* InformationSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23DA2A698BBF00B6B303 /* InformationSectionView.swift */; };
 		104F23DD2A69E7C400B6B303 /* MainViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23DC2A69E7C300B6B303 /* MainViewState.swift */; };
 		104F23DF2A69E7DC00B6B303 /* AddressInfoViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23DE2A69E7DC00B6B303 /* AddressInfoViewState.swift */; };
@@ -95,6 +96,7 @@
 		1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogeChainModelsUnitTests.swift; sourceTree = "<group>"; };
 		104F23D62A6935F500B6B303 /* AddressInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoModel.swift; sourceTree = "<group>"; };
 		104F23D82A69360900B6B303 /* NetworkError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkError.swift; sourceTree = "<group>"; };
+		4F939DCDE0ED442699356D0C /* DogecoinAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogecoinAddress.swift; sourceTree = "<group>"; };
 		104F23DA2A698BBF00B6B303 /* InformationSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationSectionView.swift; sourceTree = "<group>"; };
 		104F23DC2A69E7C300B6B303 /* MainViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewState.swift; sourceTree = "<group>"; };
 		104F23DE2A69E7DC00B6B303 /* AddressInfoViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewState.swift; sourceTree = "<group>"; };
@@ -194,6 +196,7 @@
 			children = (
 				104F23D62A6935F500B6B303 /* AddressInfoModel.swift */,
 				104F23D82A69360900B6B303 /* NetworkError.swift */,
+				4F939DCDE0ED442699356D0C /* DogecoinAddress.swift */,
 				104F23F12A6AED1500B6B303 /* TransactionsListModel.swift */,
 				10BC29A92A7319D000D5746E /* TransactionCellViewModel.swift */,
 			);
@@ -516,6 +519,7 @@
 				10ED211929F332C1008302EA /* TransactionsPageModel.swift in Sources */,
 				10ED20AD29F1DFFD008302EA /* LoaderButton.swift in Sources */,
 				104F23D92A69360900B6B303 /* NetworkError.swift in Sources */,
+				867EDF03E5E34B7D83204508 /* DogecoinAddress.swift in Sources */,
 				10CF63112A166BCA003C124E /* EmptyView.swift in Sources */,
 				107C7CB82A13D5BB004DFB06 /* TrackedAddressCell.swift in Sources */,
 				108CA9F629F5CB86003582B6 /* TransactionCell.swift in Sources */,

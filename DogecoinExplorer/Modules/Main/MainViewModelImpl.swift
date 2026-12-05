@@ -65,7 +65,8 @@ final class MainViewModelImpl: MainViewModel {
             return
         }
         
-        guard let address = text?.trimmingCharacters(in: .whitespacesAndNewlines), address.count == 34 else {
+        guard let address = text?.trimmingCharacters(in: .whitespacesAndNewlines),
+              DogecoinAddress.isValid(address) else {
             observableViewState.value = .message(text: "Invalid address format")
             return
         }

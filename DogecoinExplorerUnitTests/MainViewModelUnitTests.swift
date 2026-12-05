@@ -86,6 +86,21 @@ final class MainViewModelUnitTests: XCTestCase {
         XCTAssertTrue(pushed, "\(messages)")
     }
 
+    func testAddressWithCharactersOutsideBase58IsRejected() {
+        // 34 characters, but 0, O, I and l are not Base58, and / would change the API path
+        for text in ["D" + String(repeating: "0", count: 33),
+                     "DH5yaieqoZN36fDVciNyRueRGvGLR3m/7L",
+                     "XH5yaieqoZN36fDVciNyRueRGvGLR3mr7L",
+                     // one mistyped character: the Base58Check checksum does not match
+                     "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7M"] {
+            XCTAssertEqual(text.count, 34)
+            sut.didTapSearchButton(text: text)
+        }
+
+        XCTAssertEqual(messages, Array(repeating: "Invalid address format", count: 4))
+        XCTAssertTrue(network.requestedPages.isEmpty)
+    }
+
     func testAllThreeRequestsRunTogether() async {
         let timeline = Timeline()
         network.balance = { _ in
