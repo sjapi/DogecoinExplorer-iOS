@@ -7,8 +7,14 @@
 
 import CoreData
 
+struct TrackedAddress: Equatable {
+    let address: String
+    let name: String
+}
+
 protocol StorageManager {
-    var trackedAddresses: [(address: String?, name: String?)] { get }
+    /// Newest first.
+    var trackedAddresses: [TrackedAddress] { get }
     
     func addNewAddress(address: String, name: String)
     
@@ -69,13 +75,14 @@ final class CoreDataStorageManager {
 
 // MARK: - Address Tracking Service Methods
 extension CoreDataStorageManager: StorageManager {
-    var trackedAddresses: [(address: String?, name: String?)] {
+    var trackedAddresses: [TrackedAddress] {
         let fetchRequest = TrackedAddressEntity.fetchRequest()
-        guard let entitiesArray = try? viewContext.fetch(fetchRequest), !entitiesArray.isEmpty else {
-            return []
-        }
-        return entitiesArray
-            .map { ($0.address, $0.name) }
+        let entities = (try? viewContext.fetch(fetchRequest)) ?? []
+        return entities
+            .compactMap { entity in
+                guard let address = entity.address else { return nil }
+                return TrackedAddress(address: address, name: entity.name ?? "")
+            }
             .reversed()
     }
     

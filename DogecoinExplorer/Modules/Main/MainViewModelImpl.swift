@@ -27,12 +27,12 @@ final class MainViewModelImpl: MainViewModel {
         
         observableViewState.value = addresses.count == 0 ? .emptyList : .filledList
         
-        return addresses.map { ($0.address?.shorten(prefix: 5, suffix: 5) ?? "...", $0.name ?? "...") }
+        return addresses.map { ($0.address.shorten(prefix: 5, suffix: 5), $0.name) }
         
     }
     
     func deleteAddress(at indexPath: IndexPath) {
-        guard let addressToDelete = storageManager.trackedAddresses[indexPath.row].address else { return }
+        let addressToDelete = storageManager.trackedAddresses[indexPath.row].address
         storageManager.deleteAddress(addressToDelete)
         
         observableViewState.value = .message(text: "The address was successfully deleted")
@@ -40,7 +40,7 @@ final class MainViewModelImpl: MainViewModel {
     
     func renameAddress(at indexPath: IndexPath, newName: String?) {
         guard let newName, !newName.isEmpty else { return }
-        guard let addressToRename = storageManager.trackedAddresses[indexPath.row].address else { return }
+        let addressToRename = storageManager.trackedAddresses[indexPath.row].address
         storageManager.renameAddress(addressToRename, newName: newName)
         
         observableViewState.value = .message(text: "The address was successfully renamed")
@@ -66,11 +66,7 @@ final class MainViewModelImpl: MainViewModel {
             return
         }
         
-        guard let address = storageManager.trackedAddresses[indexPath.row].address else {
-            observableViewState.value = .message(text: "Something went wrong :(")
-            return
-        }
-        
+        let address = storageManager.trackedAddresses[indexPath.row].address
         self.loadInfo(for: address)
     }
 }

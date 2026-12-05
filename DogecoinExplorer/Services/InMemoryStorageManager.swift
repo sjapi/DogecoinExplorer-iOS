@@ -12,7 +12,7 @@ final class InMemoryStorageManager: StorageManager {
     
     private let storageManager: StorageManager
     
-    private var inMemoryStorage: [(address: String?, name: String?)] = []
+    private var inMemoryStorage: [TrackedAddress] = []
     
     private var needUpdateInMemoryStorage: Bool = true
     
@@ -22,7 +22,7 @@ final class InMemoryStorageManager: StorageManager {
     }
     
     // MARK: - Storage Manager Protocol
-    var trackedAddresses: [(address: String?, name: String?)] {
+    var trackedAddresses: [TrackedAddress] {
         if needUpdateInMemoryStorage {
             inMemoryStorage = storageManager.trackedAddresses
             needUpdateInMemoryStorage = false
@@ -33,7 +33,7 @@ final class InMemoryStorageManager: StorageManager {
     func addNewAddress(address: String, name: String) {
         storageManager.addNewAddress(address: address, name: name)
         
-        inMemoryStorage.insert((address, name), at: 0)
+        inMemoryStorage.insert(TrackedAddress(address: address, name: name), at: 0)
     }
     
     func deleteAddress(_ addressToDelete: String) {
@@ -47,7 +47,7 @@ final class InMemoryStorageManager: StorageManager {
         
         inMemoryStorage = inMemoryStorage.map {
             if $0.address == addressToRename {
-                return ($0.address, newName)
+                return TrackedAddress(address: addressToRename, name: newName)
             } else {
                 return $0
             }
