@@ -188,7 +188,7 @@ extension MainViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
-        let deleteAction = UIContextualAction(style: .destructive, title: "") { [weak self] _, _, completion in
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             guard let self else { return }
             guard viewModel.deleteAddress(at: indexPath) else {
                 completion(false)
@@ -198,9 +198,11 @@ extension MainViewController: UITableViewDataSource {
             completion(true)
         }
         deleteAction.image = UIImage(named: "delete")
+        deleteAction.image?.accessibilityLabel = "Delete"
+        deleteAction.accessibilityLabel = "Delete"
         deleteAction.backgroundColor = R.Colors.background
         
-        let renameAction = UIContextualAction(style: .normal, title: "") { [weak self] _, _, completion in
+        let renameAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completion in
             guard let self else { return }
             let oldName = viewModel.trackedAddresses[indexPath.row].name
             self.presentTextFieldAlert(
@@ -213,6 +215,8 @@ extension MainViewController: UITableViewDataSource {
             completion(true)
         }
         renameAction.image = UIImage(named: "rename")
+        renameAction.image?.accessibilityLabel = "Rename"
+        renameAction.accessibilityLabel = "Rename"
         renameAction.backgroundColor = R.Colors.background
         
         return UISwipeActionsConfiguration(actions: [deleteAction, renameAction])

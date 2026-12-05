@@ -207,4 +207,30 @@ final class UIUnitTests: XCTestCase {
         viewController.loadView()
         XCTAssertEqual(viewController.tableView.style, .grouped)
     }
+
+    // MARK: 9. Accessibility
+    func testSwipeActionsHaveAccessibleNames() throws {
+        let viewController = MainViewController(viewModel: MainViewModelMock())
+        let configuration = try XCTUnwrap(
+            viewController.tableView(UITableView(), trailingSwipeActionsConfigurationForRowAt: IndexPath(row: 0, section: 0))
+        )
+        let names = configuration.actions.map { $0.accessibilityLabel }
+        XCTAssertEqual(names, ["Delete", "Rename"])
+        XCTAssertEqual(configuration.actions.map { $0.image?.accessibilityLabel }, ["Delete", "Rename"])
+    }
+
+    func testSupportViewLabelIsAccessibleLink() throws {
+        let supportView = SupportView()
+        let label = try XCTUnwrap(labels(in: supportView).first)
+        XCTAssertTrue(label.accessibilityTraits.contains(.link))
+        XCTAssertFalse((label.accessibilityLabel ?? "").isEmpty)
+        XCTAssertTrue(label.adjustsFontForContentSizeCategory)
+    }
+
+    func testTransactionCellIsSingleAccessibilityElement() {
+        let cell = TransactionCell(style: .default, reuseIdentifier: nil)
+        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "01.01.2024", hash: "abc...def"))
+        XCTAssertTrue(cell.isAccessibilityElement)
+        XCTAssertEqual(cell.accessibilityLabel, "Sent, -5,00 DOGE, 01.01.2024, abc...def")
+    }
 }

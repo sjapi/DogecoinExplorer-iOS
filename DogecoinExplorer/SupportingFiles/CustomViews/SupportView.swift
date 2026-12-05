@@ -14,8 +14,13 @@ final class SupportView: UIView {
         label.translatesAutoresizingMaskIntoConstraints = false
         label.isUserInteractionEnabled = true
         label.font = .dogeSans(style: .footnote)
+        label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .center
         label.textColor = .white
+        label.numberOfLines = 0
+        label.isAccessibilityElement = true
+        label.accessibilityTraits = .link
+        label.accessibilityLabel = "Made by Arseniy Zolotarev. Opens the project page on GitHub"
         return label
     }()
     
