@@ -48,6 +48,21 @@ final class FakeStorageManager: StorageManager {
 final class InMemoryStorageManagerUnitTests: XCTestCase {
     private let saved = TrackedAddress(address: "DQL55LjFkYagcCdx9HXztYAepcXY3jb6Wa", name: "Andrew")
 
+    func testReadsTheStorageOnce() {
+        let storage = FakeStorageManager([saved])
+        let sut = InMemoryStorageManager(storageManager: storage)
+
+        XCTAssertEqual(sut.trackedAddresses, [saved])
+        XCTAssertEqual(sut.trackedAddresses, [saved])
+        XCTAssertEqual(storage.reads, 1)
+    }
+
+    func testNameIsKnownBeforeTheListWasRead() {
+        let sut = InMemoryStorageManager(storageManager: FakeStorageManager([saved]))
+
+        XCTAssertEqual(sut.getName(for: saved.address), "Andrew")
+    }
+
     func testAddingAnAddressTwiceKeepsOneEntry() throws {
         let sut = InMemoryStorageManager(storageManager: FakeStorageManager([saved]))
 
@@ -80,6 +95,6 @@ final class InMemoryStorageManagerUnitTests: XCTestCase {
         storage.failWrites = true
 
         XCTAssertThrowsError(try sut.renameAddress(saved.address, newName: "Andrej"))
-        XCTAssertEqual(sut.trackedAddresses, [saved])
+        XCTAssertEqual(sut.getName(for: saved.address), "Andrew")
     }
 }
