@@ -11,6 +11,7 @@
 		1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1047F73029F9897D00B46708 /* FormattingUnitTests.swift */; };
 		39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */; };
 		8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */; };
+		2C8F270667444E1BB28A95E4 /* ProjectConfigurationUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B83C52E9E4E4F50B9060B98 /* ProjectConfigurationUnitTests.swift */; };
 		E377B00425C04C4EB7EFD754 /* MainViewModelUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */; };
 		BCD4FDA9076B4CF0B286B7EA /* AddressInfoViewModelUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */; };
 		D83EC8A6282C4BB1AA7C906F /* UIUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD945A7043584041B8333793 /* UIUnitTests.swift */; };
@@ -90,6 +91,7 @@
 		1047F73029F9897D00B46708 /* FormattingUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingUnitTests.swift; sourceTree = "<group>"; };
 		CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenchmarkTests.swift; sourceTree = "<group>"; };
 		F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManagerUnitTests.swift; sourceTree = "<group>"; };
+		2B83C52E9E4E4F50B9060B98 /* ProjectConfigurationUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectConfigurationUnitTests.swift; sourceTree = "<group>"; };
 		893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelUnitTests.swift; sourceTree = "<group>"; };
 		C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewModelUnitTests.swift; sourceTree = "<group>"; };
 		AD945A7043584041B8333793 /* UIUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIUnitTests.swift; sourceTree = "<group>"; };
@@ -182,6 +184,7 @@
 				1047F73029F9897D00B46708 /* FormattingUnitTests.swift */,
 				CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */,
 				F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */,
+				2B83C52E9E4E4F50B9060B98 /* ProjectConfigurationUnitTests.swift */,
 				893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */,
 				C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */,
 				AD945A7043584041B8333793 /* UIUnitTests.swift */,
@@ -489,6 +492,7 @@
 				1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */,
 				39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */,
 				8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */,
+				2C8F270667444E1BB28A95E4 /* ProjectConfigurationUnitTests.swift in Sources */,
 				E377B00425C04C4EB7EFD754 /* MainViewModelUnitTests.swift in Sources */,
 				BCD4FDA9076B4CF0B286B7EA /* AddressInfoViewModelUnitTests.swift in Sources */,
 				D83EC8A6282C4BB1AA7C906F /* UIUnitTests.swift in Sources */,
