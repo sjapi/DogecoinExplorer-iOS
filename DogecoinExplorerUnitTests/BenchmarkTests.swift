@@ -167,11 +167,12 @@ final class BenchmarkTests: XCTestCase {
                     for try await r in group { result.bytes = r.0; result.proto = r.1 }
                 }
             }
+            // a failed run is counted, not timed: a fast failure would pull the percentiles down
+            result.wall.append(Date().timeIntervalSince(t0) * 1000)
+            result.cpu.append((Load.cpuSeconds() - cpu0) * 1000)
         } catch {
             result.errors += 1
         }
-        result.wall.append(Date().timeIntervalSince(t0) * 1000)
-        result.cpu.append((Load.cpuSeconds() - cpu0) * 1000)
         sampler.stop()
         result.peakMB = max(result.peakMB, sampler.peakMB)
         result.peakThreads = max(result.peakThreads, sampler.peakThreads)
@@ -187,7 +188,10 @@ final class BenchmarkTests: XCTestCase {
         }
         for name in ["Gabriel", "URLSession"] {
             let r = results[name]!
-            func pct(_ a: [Double], _ p: Double) -> Double { let s = a.sorted(); return s[min(s.count - 1, Int(Double(s.count - 1) * p))] }
+            func pct(_ a: [Double], _ p: Double) -> Double {
+                guard !a.isEmpty else { return .nan }
+                let s = a.sorted(); return s[min(s.count - 1, Int(Double(s.count - 1) * p))]
+            }
             let line = String(format: "BENCH %@ | %@ | wall p50 %.1f ms p90 %.1f ms | cpu p50 %.1f ms | mem peak +%.1f MB | threads peak %d | %@ | %d B | errors %d",
                               label, name, pct(r.wall, 0.5), pct(r.wall, 0.9), pct(r.cpu, 0.5),
                               max(0, r.peakMB - baselineMB), r.peakThreads, r.proto, r.bytes, r.errors)
