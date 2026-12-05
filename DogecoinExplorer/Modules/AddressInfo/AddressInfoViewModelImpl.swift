@@ -23,6 +23,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     private(set) var allTransactionsLoaded = false
 
     private var loadTask: Task<Void, Never>?
+    private var refreshTask: Task<Void, Never>?
     /// Cancels the requests when the screen is closed and the view model freed.
     private let tasks = TaskBag()
 
@@ -107,7 +108,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
     func loadMoreTransactions() {
         // one page at a time; a tap while it loads does nothing
-        guard loadTask == nil, !allTransactionsLoaded else { return }
+        guard loadTask == nil, refreshTask == nil, !allTransactionsLoaded else { return }
         guard internetConnectionObserver.isReachable else {
             observableViewState.value = .message(text: "No internet connection")
             return
@@ -128,6 +129,36 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
             self.finishLoading(page: page, result: result)
         }
         tasks.add(loadTask!)
+    }
+
+    func refresh() {
+        guard refreshTask == nil else { return }
+        if let loadTask {
+            loadTask.cancel()
+            self.loadTask = nil
+            observableViewState.value = .finishLoadTransactions
+        }
+
+        refreshTask = Task { [weak self, networkManager, address] in
+            let result: Result<AddressInfoModel, Error>
+            do {
+                result = .success(try await networkManager.loadAddressInfo(for: address))
+            } catch {
+                result = .failure(error)
+            }
+            guard let self, !Task.isCancelled else { return }
+            self.refreshTask = nil
+            switch result {
+            case .success(let model):
+                self.addressInfoModel = model
+                self.resetTransactions(to: model)
+                self.observableViewState.value = .refreshed
+            case .failure(let error):
+                self.observableViewState.value = .message(text: Self.text(for: error))
+            }
+            self.observableViewState.value = .endRefreshing
+        }
+        tasks.add(refreshTask!)
     }
 
     func deleteTracking() {

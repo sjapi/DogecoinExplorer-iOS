@@ -240,6 +240,24 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         XCTAssertEqual(messages(recorder), ["Http error status code: 500"])
     }
 
+    // MARK: - Pull to refresh
+    func testRefreshReloadsTheAddress() async {
+        let sut = makeViewModel(total: 10, firstPage: TestData.transactions(0..<10))
+        let recorder = StateRecorder(sut.observableViewState)
+        sut.viewDidLoad()
+        network.balance = { _ in TestData.balance("25") }
+        network.count = { _ in TestData.count(11) }
+        network.page = { _, _ in TestData.transactions(0..<10) }
+
+        sut.refresh()
+        await waitUntil { recorder.states.contains { if case .refreshed = $0 { return true } else { return false } } }
+
+        XCTAssertEqual(network.requestedPages, [1])
+        XCTAssertEqual(sut.formattedBalance, "25,00 DOGE")
+        XCTAssertEqual(sut.totalTransactionsCount, "11")
+        XCTAssertFalse(sut.allTransactionsLoaded)
+    }
+
     // MARK: - Storage
     func testFailedSaveIsNotReportedAsTracked() {
         let sut = makeViewModel(total: 0, firstPage: [])

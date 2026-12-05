@@ -33,5 +33,10 @@ protocol AddressInfoViewModel {
     
     func loadMoreTransactions()
     
+    var allTransactionsLoaded: Bool { get }
+    
+    /// Reloads the balance and the first page; ends with `.refreshed` or a message, then `.endRefreshing`.
+    func refresh()
+    
     func didSelectTransaction(at indexPath: IndexPath)
 }

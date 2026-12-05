@@ -121,6 +121,13 @@ private extension AddressInfoViewController {
                 self.loadTransactionButton.stopLoading()
             case .allTransactionsLoaded:
                 self.loadTransactionButton.isHidden = true
+            case .refreshed:
+                self.addressInformationView.balance = viewModel.formattedBalance
+                self.addressInformationView.transactionsCount = viewModel.totalTransactionsCount
+                self.loadTransactionButton.isHidden = viewModel.allTransactionsLoaded
+                self.transactionsTableView.reloadData()
+            case .endRefreshing:
+                self.containerStack.refreshControl?.endRefreshing()
             case .message(let text):
                 let toastView = ToastView()
                 toastView.present(on: self.view, text: text)
@@ -135,9 +142,7 @@ private extension AddressInfoViewController {
 // MARK: - Actions
 @objc private extension AddressInfoViewController {
     func refreshUI(_ sender: UIRefreshControl) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            sender.endRefreshing()
-        }
+        viewModel.refresh()
     }
     
     func trackingButtonDidTap() {
