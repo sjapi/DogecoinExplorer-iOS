@@ -19,6 +19,7 @@ protocol StorageManager {
     func getName(for address: String) -> String?
 }
 
+/// All work happens on the main-queue `viewContext`: a handful of rows, and the callers are on the main thread.
 final class CoreDataStorageManager {
     static let shared = CoreDataStorageManager()
     private init() {}
@@ -41,11 +42,10 @@ final class CoreDataStorageManager {
         return persistentContainer.viewContext
     }()
     
-    private func saveContext(backgroundContext: NSManagedObjectContext? = nil) {
-        let context = backgroundContext ?? viewContext
-        guard context.hasChanges else { return }
+    private func saveContext() {
+        guard viewContext.hasChanges else { return }
         do {
-            try context.save()
+            try viewContext.save()
         } catch let error as NSError {
             print("Error: \(error), \(error.userInfo)")
         }
@@ -65,46 +65,38 @@ extension CoreDataStorageManager: StorageManager {
     }
     
     func addNewAddress(address: String, name: String) {
-        let backgroundContext = persistentContainer.newBackgroundContext()
-        
-        let newAddressEntity = TrackedAddressEntity(context: backgroundContext)
+        let newAddressEntity = TrackedAddressEntity(context: viewContext)
         newAddressEntity.address = address
         newAddressEntity.name = name
         
-        saveContext(backgroundContext: backgroundContext)
+        saveContext()
     }
     
     func deleteAddress(_ addressToDelete: String) {
-        let backgroundContext = persistentContainer.newBackgroundContext()
-        
         let fetchRequest = TrackedAddressEntity.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "address == %@", addressToDelete)
-        guard let entitiesArray = try? backgroundContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
-        backgroundContext.delete(entitiesArray[0])
+        guard let entitiesArray = try? viewContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
+        viewContext.delete(entitiesArray[0])
         
-        saveContext(backgroundContext: backgroundContext)
+        saveContext()
     }
     
     func getName(for address: String) -> String? {
-        let backgroundContext = persistentContainer.newBackgroundContext()
-        
         let fetchRequest = TrackedAddressEntity.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "address == %@", address)
-        guard let entitiesArray = try? backgroundContext.fetch(fetchRequest),
+        guard let entitiesArray = try? viewContext.fetch(fetchRequest),
               !entitiesArray.isEmpty,
               let name = entitiesArray[0].name else { return nil }
         return name
     }
     
     func renameAddress(_ addressToRename: String, newName: String) {
-        let backgroundContext = persistentContainer.newBackgroundContext()
-        
         let fetchRequest = TrackedAddressEntity.fetchRequest()
         fetchRequest.predicate = NSPredicate(format: "address == %@", addressToRename)
-        guard let entitiesArray = try? backgroundContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
+        guard let entitiesArray = try? viewContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
         entitiesArray[0].name = newName
         
-        saveContext(backgroundContext: backgroundContext)
+        saveContext()
     }
     
     // MARK: - Methods to delete
@@ -113,6 +105,6 @@ extension CoreDataStorageManager: StorageManager {
         guard let entitiesArray = try? viewContext.fetch(fetchRequest), !entitiesArray.isEmpty else { return }
         entitiesArray.forEach { viewContext.delete($0) }
         
-        saveContext(backgroundContext: viewContext)
+        saveContext()
     }
 }

@@ -21,6 +21,10 @@
          <BuildableReference BuildableIdentifier = "primary" BlueprintIdentifier = "10529ED729E87CC600E73212" BuildableName = "DogecoinExplorer.app" BlueprintName = "DogecoinExplorer" ReferencedContainer = "container:DogecoinExplorer.xcodeproj">
          </BuildableReference>
       </BuildableProductRunnable>
+      <CommandLineArguments>
+         <CommandLineArgument argument = "-com.apple.CoreData.ConcurrencyDebug 1" isEnabled = "YES">
+         </CommandLineArgument>
+      </CommandLineArguments>
    </LaunchAction>
    <ProfileAction buildConfiguration = "Release" shouldUseLaunchSchemeArgsEnv = "YES" savedToolIdentifier = "" useCustomWorkingDirectory = "NO" debugDocumentVersioning = "YES">
       <BuildableProductRunnable runnableDebuggingMode = "0">
