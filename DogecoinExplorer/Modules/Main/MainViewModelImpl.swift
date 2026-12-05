@@ -12,6 +12,9 @@ final class MainViewModelImpl: MainViewModel {
     private let internetConnectionObserver = InternetConnectionObserver.shared
     private let networkManager: NetworkManager
     private let storageManager: StorageManager
+
+    private var loadTask: Task<Void, Never>?
+    private let tasks = TaskBag()
     
     // MARK: - Init
     init(networkManager: NetworkManager, storageManager: StorageManager) {
@@ -82,31 +85,26 @@ final class MainViewModelImpl: MainViewModel {
 // MARK: - Private Methods
 private extension MainViewModelImpl {
     func loadInfo(for address: String) {
+        guard loadTask == nil else { return }
         observableViewState.value = .startLoader
-        Task { @MainActor in
-            defer {
-                observableViewState.value = .finishLoader
-            }
-            
+
+        loadTask = Task { [weak self, networkManager] in
+            let result: Result<AddressInfoModel, Error>
             do {
-                let balanceModel = try await networkManager.loadBalance(for: address)
-                async let transactionsCountModel = networkManager.loadTransactionsCount(for: address)
-                async let firstTransactionsPage = networkManager.loadDetailedTransactionsPage(for: address, page: 1)
-                
-                let addressInfoModel = try await AddressInfoModel(
-                    address: address,
-                    balanceModel: balanceModel,
-                    transactionsCountModel: transactionsCountModel,
-                    loadedTransactions: firstTransactionsPage
-                )
-                
-                observableViewState.value = .push(model: addressInfoModel)
-                
-            } catch let error as NetworkError {
-                observableViewState.value = .message(text: error.description)
-            } catch _ {
-                observableViewState.value = .message(text: "Something went wrong :(")
+                result = .success(try await networkManager.loadAddressInfo(for: address))
+            } catch {
+                result = .failure(error)
             }
+            guard let self else { return }
+            self.loadTask = nil
+            switch result {
+            case .success(let model):
+                self.observableViewState.value = .push(model: model)
+            case .failure(let error):
+                self.observableViewState.value = .message(text: (error as? NetworkError)?.description ?? "Something went wrong :(")
+            }
+            self.observableViewState.value = .finishLoader
         }
+        tasks.add(loadTask!)
     }
 }

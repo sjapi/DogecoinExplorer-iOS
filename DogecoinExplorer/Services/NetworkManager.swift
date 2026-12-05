@@ -16,6 +16,21 @@ protocol NetworkManager {
     func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel]
 }
 
+extension NetworkManager {
+    /// The balance, the transaction count and the first page, loaded together.
+    func loadAddressInfo(for address: String) async throws -> AddressInfoModel {
+        async let balance = loadBalance(for: address)
+        async let count = loadTransactionsCount(for: address)
+        async let firstPage = loadDetailedTransactionsPage(for: address, page: 1)
+        return try await AddressInfoModel(
+            address: address,
+            balanceModel: balance,
+            transactionsCountModel: count,
+            loadedTransactions: firstPage
+        )
+    }
+}
+
 /// Talks to the dogechain.com API through Gabriel (https://github.com/sjapi/Gabriel).
 final class GabrielNetworkManager: NetworkManager {
     static let shared = GabrielNetworkManager()
