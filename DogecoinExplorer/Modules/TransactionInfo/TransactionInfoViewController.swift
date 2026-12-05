@@ -63,8 +63,7 @@ private extension TransactionInfoViewController {
                 
                 UIPasteboard.general.string = address
                 
-                let toastView = ToastView()
-                toastView.present(on: self.view, text: "The address was successfully copied")
+                self.showToast(text: "The address was successfully copied")
             }
         }
     }

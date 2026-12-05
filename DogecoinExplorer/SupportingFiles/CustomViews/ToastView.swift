@@ -8,6 +8,12 @@
 import UIKit
 
 final class ToastView: UIView {
+    static var announce: (String) -> Void = { text in
+        UIAccessibility.post(notification: .announcement, argument: text)
+    }
+    
+    private static weak var current: ToastView?
+    
     private let messageLabel: UILabel = {
         let label = UILabel()
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -30,6 +36,9 @@ final class ToastView: UIView {
     
     // MARK: - Public Methods
     func present(on view: UIView, text: String) {
+        ToastView.current?.removeFromSuperview()
+        ToastView.current = self
+        
         messageLabel.text = text
         
         translatesAutoresizingMaskIntoConstraints = false
@@ -42,6 +51,8 @@ final class ToastView: UIView {
             self.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -15),
             self.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
+        
+        ToastView.announce(text)
         
         UIView.animate(withDuration: 0.6) {
             self.transform = .identity
@@ -74,5 +85,14 @@ final class ToastView: UIView {
         } completion: { _ in
             self.removeFromSuperview()
         }
+    }
+}
+
+// MARK: - UIViewController + Toast
+extension UIViewController {
+    /// Shows a toast above the whole screen (window), so it doesn't scroll with table views.
+    func showToast(text: String) {
+        let hostView: UIView = view.window ?? navigationController?.view ?? view
+        ToastView().present(on: hostView, text: text)
     }
 }

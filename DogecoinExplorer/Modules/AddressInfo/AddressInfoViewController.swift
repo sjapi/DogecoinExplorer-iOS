@@ -129,8 +129,7 @@ private extension AddressInfoViewController {
             case .endRefreshing:
                 self.containerStack.refreshControl?.endRefreshing()
             case .message(let text):
-                let toastView = ToastView()
-                toastView.present(on: self.view, text: text)
+                self.showToast(text: text)
             case .push(let model):
                 let transactionInfoVC = Assembly.setupTransactionInfoModule(model: model)
                 self.navigationController?.pushViewController(transactionInfoVC, animated: true)

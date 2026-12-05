@@ -90,4 +90,40 @@ final class UIUnitTests: XCTestCase {
         XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
         XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
     }
+
+    // MARK: 3. Toasts
+    func testToastIsAttachedToWindowNotToScrollingTableView() {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let viewController = TransactionInfoViewController(viewModel: TransactionInfoViewModelMock())
+        window.addSubview(viewController.view)
+
+        viewController.showToast(text: "Copied")
+
+        XCTAssertEqual(window.subviews.filter { $0 is ToastView }.count, 1)
+        XCTAssertFalse(viewController.view.subviews.contains { $0 is ToastView })
+    }
+
+    func testOnlyOneToastIsVisibleAtATime() {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let viewController = UIViewController()
+        window.addSubview(viewController.view)
+
+        viewController.showToast(text: "First")
+        viewController.showToast(text: "Second")
+
+        let toasts = allSubviews(of: window).compactMap { $0 as? ToastView }
+        XCTAssertEqual(toasts.count, 1)
+        XCTAssertEqual(toasts.first.map { labels(in: $0).first?.text }, "Second")
+    }
+
+    func testToastPostsVoiceOverAnnouncement() {
+        let originalAnnouncer = ToastView.announce
+        defer { ToastView.announce = originalAnnouncer }
+        var announced: [String] = []
+        ToastView.announce = { announced.append($0) }
+
+        UIViewController().showToast(text: "Hello")
+
+        XCTAssertEqual(announced, ["Hello"])
+    }
 }

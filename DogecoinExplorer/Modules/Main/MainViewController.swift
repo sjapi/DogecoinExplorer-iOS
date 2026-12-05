@@ -121,8 +121,7 @@ private extension MainViewController {
                 self.view.isUserInteractionEnabled = true
                 loader.stopLoading()
             case .message(let text):
-                let toastView = ToastView()
-                toastView.present(on: self.view, text: text)
+                self.showToast(text: text)
             case .push(let model):
                 searchBar.text = nil
                 let addressInfoVC = Assembly.setupAddressInfoModule(model: model)
