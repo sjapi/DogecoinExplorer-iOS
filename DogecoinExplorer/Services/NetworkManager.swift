@@ -35,7 +35,10 @@ extension NetworkManager {
 /// Talks to the dogechain.com API through Gabriel (https://github.com/sjapi/Gabriel).
 final class GabrielNetworkManager: NetworkManager {
     static let shared = GabrielNetworkManager()
-    
+
+    /// Transaction details requested at the same time: a page of 10 does not hit the API's rate limit at once.
+    static let maxParallelRequests = 4
+
     private let api: Gabriel
     
     init(api: Gabriel = Gabriel(baseURL: URL(string: "https://dogechain.com/api")!) { $0.timeout = 20 }) {
@@ -54,17 +57,26 @@ final class GabrielNetworkManager: NetworkManager {
         let transactionPage: TransactionsPageModel = try await request("v1/address/transactions/\(address)/\(page)")
         let hashes = transactionPage.transactions.map(\.hash)
 
-        // details of every transaction on the page, loaded in parallel and put back in the order of the list
+        // details of every transaction on the page, a few at a time, put back in the order of the list
         return try await withThrowingTaskGroup(of: (Int, TransactionInfoModel).self) { taskGroup in
-            for (index, hash) in hashes.enumerated() {
+            var details = [TransactionInfoModel?](repeating: nil, count: hashes.count)
+            var next = 0
+            func addTask() {
+                let index = next
+                next += 1
                 taskGroup.addTask {
-                    let response: TransactionResponseModel = try await self.request("v3/tx/\(hash)")
+                    let response: TransactionResponseModel = try await self.request("v3/tx/\(hashes[index])")
                     return (index, response.data)
                 }
             }
-            var details = [TransactionInfoModel?](repeating: nil, count: hashes.count)
-            for try await (index, transaction) in taskGroup {
+            while next < min(Self.maxParallelRequests, hashes.count) {
+                addTask()
+            }
+            while let (index, transaction) = try await taskGroup.next() {
                 details[index] = transaction
+                if next < hashes.count {
+                    addTask()
+                }
             }
             return details.compactMap { $0 }
         }

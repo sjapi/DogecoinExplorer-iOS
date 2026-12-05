@@ -15,6 +15,15 @@ private final class Paths: @unchecked Sendable {
     var all: [String] { lock.lock(); defer { lock.unlock() }; return items }
 }
 
+/// The most requests that were running at the same time.
+private final class InFlightGauge: @unchecked Sendable {
+    private let lock = NSLock()
+    private var current = 0
+    private(set) var peak = 0
+    func enter() { lock.lock(); current += 1; peak = max(peak, current); lock.unlock() }
+    func leave() { lock.lock(); current -= 1; lock.unlock() }
+}
+
 final class NetworkManagerUnitTests: XCTestCase {
     private let address = DogeChainFixtures.address
 
@@ -112,6 +121,26 @@ final class NetworkManagerUnitTests: XCTestCase {
         let loaded = try await sut.loadDetailedTransactionsPage(for: address, page: 1)
         
         XCTAssertEqual(loaded.map(\.transaction.hash), hashes)
+    }
+    
+    func testAtMostFourTransactionsAreRequestedAtOnce() async throws {
+        let hashes = (0..<10).map { "h\($0)" }
+        let gauge = InFlightGauge()
+        let sut = manager { request in
+            let path = request.url.path
+            if path.contains("/transactions/") {
+                return Gabriel.Response(body: Data(Self.page(hashes).utf8))
+            }
+            gauge.enter()
+            try await Task.sleep(nanoseconds: 20_000_000)
+            gauge.leave()
+            return Gabriel.Response(body: Data(Self.transaction(String(path.split(separator: "/").last!)).utf8))
+        }
+        
+        let loaded = try await sut.loadDetailedTransactionsPage(for: address, page: 1)
+        
+        XCTAssertEqual(loaded.count, 10)
+        XCTAssertLessThanOrEqual(gauge.peak, 4)
     }
     
     /// The real dogechain.com API through Gabriel. Set DOGE_OFFLINE=1 to skip.
