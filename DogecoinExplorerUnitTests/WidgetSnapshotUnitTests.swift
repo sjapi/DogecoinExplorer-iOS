@@ -10,10 +10,9 @@ import XCTest
 
 @MainActor
 final class WidgetSnapshotUnitTests: XCTestCase {
-    private var directory: URL!
+    private let directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
 
     override func setUpWithError() throws {
-        directory = FileManager.default.temporaryDirectory.appending(path: UUID().uuidString)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
     }
 
