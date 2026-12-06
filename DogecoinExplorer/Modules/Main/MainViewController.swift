@@ -57,7 +57,19 @@ final class MainViewController: UIViewController {
         return tableView
     }()
     
-    private let emptyView = EmptyView()
+    private lazy var emptyView: EmptyView = {
+        let view = EmptyView()
+        view.text = "No tracked addresses yet"
+        view.detail = "Search for an address, then tap Track address to follow its balance here."
+        view.addButton(title: "Scan QR", systemImage: "qrcode.viewfinder", accessibilityLabel: "Scan QR code")
+            .addTarget(self, action: #selector(scanButtonDidTap), for: .touchUpInside)
+        view.addButton(title: "Paste", systemImage: "doc.on.clipboard", accessibilityLabel: "Paste an address")
+            .addTarget(self, action: #selector(pasteButtonDidTap), for: .touchUpInside)
+        return view
+    }()
+    
+    /// What the Paste button reads; the system pasteboard unless a test says otherwise.
+    var pasteboardText: () -> String? = { UIPasteboard.general.string }
     
     private let loader = LoaderView()
     
@@ -201,11 +213,15 @@ private extension MainViewController {
         emptyView.translatesAutoresizingMaskIntoConstraints = false
         
         view.addSubview(emptyView)
+        // in the middle of what is under the search field, and never over it with large text
+        let centered = emptyView.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
+        centered.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            emptyView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            emptyView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.small),
-            emptyView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.small),
-            emptyView.heightAnchor.constraint(equalToConstant: 200)
+            centered,
+            emptyView.topAnchor.constraint(greaterThanOrEqualTo: searchBar.bottomAnchor, constant: R.Spacing.small),
+            emptyView.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -R.Spacing.small),
+            emptyView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.medium),
+            emptyView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.medium)
         ])
         
         UIView.animate(withDuration: 0.3) {
@@ -312,7 +328,7 @@ private final class PortfolioHeaderContainer: UIView {
     }
 }
 
-// MARK: - QR scanner
+// MARK: - QR scanner and paste
 @objc private extension MainViewController {
     func scanButtonDidTap() {
         let scanner = Assembly.setupQRScannerModule { [weak self] address in
@@ -321,5 +337,13 @@ private final class PortfolioHeaderContainer: UIView {
             viewModel.didTapSearchButton(text: address)
         }
         present(scanner, animated: true)
+    }
+    
+    func pasteButtonDidTap() {
+        let text = pasteboardText()
+        if let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
+            searchBar.text = trimmed
+        }
+        viewModel.didTapPaste(text: text)
     }
 }

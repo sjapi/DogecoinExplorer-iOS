@@ -138,6 +138,29 @@ final class MainViewModelUnitTests: XCTestCase {
         XCTAssertEqual(messages, ["Nothing found"])
     }
 
+    // MARK: - Paste
+    func testPastedAddressIsSearched() async {
+        sut.didTapPaste(text: " \(TestData.address)\n")
+        await waitUntil { self.loaderFinished }
+
+        XCTAssertTrue(pushed)
+        XCTAssertEqual(network.requestedPages, [1])
+    }
+
+    func testEmptyPasteboardSaysSo() {
+        sut.didTapPaste(text: nil)
+        sut.didTapPaste(text: " \n")
+
+        XCTAssertEqual(messages, ["Nothing to paste: copy an address first", "Nothing to paste: copy an address first"])
+        XCTAssertTrue(network.requestedPages.isEmpty)
+    }
+
+    func testPastedTextThatIsNothingSaysWhatTheFieldTakes() {
+        sut.didTapPaste(text: "hello")
+
+        XCTAssertEqual(messages, ["Enter an address, a transaction hash or a block height"])
+    }
+
     func testTextThatIsNothingSaysWhatTheFieldTakes() {
         sut.didTapSearchButton(text: "hello")
 

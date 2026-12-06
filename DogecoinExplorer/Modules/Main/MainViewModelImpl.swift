@@ -66,6 +66,14 @@ final class MainViewModelImpl: MainViewModel {
         }
     }
 
+    func didTapPaste(text: String?) {
+        guard let text, !text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else {
+            observableViewState.value = .message(text: "Nothing to paste: copy an address first")
+            return
+        }
+        didTapSearchButton(text: text)
+    }
+
     func didSelectAddress(at indexPath: IndexPath) {
         open(.address(storageManager.trackedAddresses[indexPath.row].address))
     }
