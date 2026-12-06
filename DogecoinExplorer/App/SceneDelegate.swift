@@ -14,10 +14,15 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         guard let windowScene = scene as? UIWindowScene else { return }
         
-        let vc = Assembly.setupMainModule()
-        
         window = UIWindow(windowScene: windowScene)
-        window?.rootViewController = UINavigationController(rootViewController: vc)
+        let root = Assembly.setupRootModule()
+        #if DEBUG
+        // screenshots of any tab without tapping: `xcrun simctl launch <device> <bundle id> -selectedTab 1`
+        if let tabBarController = root as? UITabBarController {
+            tabBarController.selectedIndex = UserDefaults.standard.integer(forKey: "selectedTab")
+        }
+        #endif
+        window?.rootViewController = root
         window?.overrideUserInterfaceStyle = .dark
         window?.makeKeyAndVisible()
     }

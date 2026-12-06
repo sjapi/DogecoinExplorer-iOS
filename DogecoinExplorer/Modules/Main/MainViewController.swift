@@ -79,7 +79,7 @@ final class MainViewController: UIViewController {
 // MARK: - Private Methods
 private extension MainViewController {
     func configureAppearance() {
-        title = "Dogeexplorer"
+        navigationItem.title = "Dogeexplorer"
         view.backgroundColor = R.Colors.background
         navigationItem.backButtonDisplayMode = .minimal
         

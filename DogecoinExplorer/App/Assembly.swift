@@ -10,6 +10,14 @@ import UIKit
 @MainActor
 final class Assembly {
     private init() {}
+
+    /// The root of the window: the Addresses and Network tabs.
+    static func setupRootModule() -> UIViewController {
+        MainTabBarController(tabs: [
+            .init(title: "Addresses", systemImage: "list.bullet.rectangle", rootViewController: setupMainModule()),
+            .init(title: "Network", systemImage: "cube", rootViewController: setupNetworkModule()),
+        ])
+    }
     
     static func setupMainModule() -> UIViewController {
         let networkManager = GabrielNetworkManager.shared
@@ -44,5 +52,16 @@ final class Assembly {
         let viewModel = TransactionInfoViewModelImpl(model: model)
         let view = TransactionInfoViewController(viewModel: viewModel)
         return view
+    }
+
+    static func setupNetworkModule() -> UIViewController {
+        let viewModel = NetworkViewModelImpl(networkManager: GabrielNetworkManager.shared)
+        return NetworkViewController(viewModel: viewModel)
+    }
+
+    /// `id`: a block height ("6000000") or hash.
+    static func setupBlockModule(id: String) -> UIViewController {
+        let viewModel = BlockViewModelImpl(blockID: id, networkManager: GabrielNetworkManager.shared)
+        return BlockViewController(viewModel: viewModel)
     }
 }
