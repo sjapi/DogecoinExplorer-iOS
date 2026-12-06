@@ -108,4 +108,40 @@ final class MainViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(messages, ["No internet connection"])
     }
+
+    func testHeightOpensTheBlock() async {
+        network.block = { _ in TestData.block(height: 6_000_000) }
+
+        sut.didTapSearchButton(text: "6000000")
+        await waitUntil { self.loaderFinished }
+
+        let heights = recorder.states.compactMap { if case .pushBlock(let block) = $0 { return block.height } else { return nil } }
+        XCTAssertEqual(heights, [6_000_000], "\(messages)")
+    }
+
+    func testTransactionHashOpensTheTransaction() async {
+        let txid = String(repeating: "ab", count: 32)
+        network.search = { _ in .transaction(txid) }
+        network.transaction = { TestData.transaction($0) }
+
+        sut.didTapSearchButton(text: txid)
+        await waitUntil { self.loaderFinished }
+
+        let hashes = recorder.states.compactMap { if case .pushTransaction(let tx) = $0 { return tx.transaction.hash } else { return nil } }
+        XCTAssertEqual(hashes, [txid], "\(messages)")
+    }
+
+    func testUnknownHashSaysNothingFound() async {
+        sut.didTapSearchButton(text: String(repeating: "0", count: 64))
+        await waitUntil { self.loaderFinished }
+
+        XCTAssertEqual(messages, ["Nothing found"])
+    }
+
+    func testTextThatIsNothingSaysWhatTheFieldTakes() {
+        sut.didTapSearchButton(text: "hello")
+
+        XCTAssertEqual(messages, ["Enter an address, a transaction hash or a block height"])
+        XCTAssertTrue(network.requestedPages.isEmpty)
+    }
 }

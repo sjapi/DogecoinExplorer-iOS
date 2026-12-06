@@ -21,4 +21,8 @@ enum MainViewState {
     case message(text: String)
     
     case push(model: AddressInfoModel)
+
+    case pushTransaction(model: TransactionInfoModel)
+
+    case pushBlock(model: BlockModel)
 }

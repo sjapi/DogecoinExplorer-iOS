@@ -58,40 +58,43 @@ final class MainViewModelImpl: MainViewModel {
     }
 
     func didTapSearchButton(text: String?) {
-        guard let address = text?.trimmingCharacters(in: .whitespacesAndNewlines),
-              DogecoinAddress.isValid(address) else {
-            observableViewState.value = .message(text: "Invalid address format")
-            return
+        switch SearchQuery.parse(text) {
+        case .success(let query):
+            open(query)
+        case .failure(let error):
+            observableViewState.value = .message(text: error.message)
         }
-
-        loadInfo(for: address)
     }
 
     func didSelectAddress(at indexPath: IndexPath) {
-        loadInfo(for: storageManager.trackedAddresses[indexPath.row].address)
+        open(.address(storageManager.trackedAddresses[indexPath.row].address))
     }
 }
 
 // MARK: - Private Methods
 private extension MainViewModelImpl {
-    func loadInfo(for address: String) {
+    func open(_ query: SearchQuery) {
         guard loadTask == nil else { return }
         observableViewState.value = .startLoader
 
         loadTask = Task { [weak self, networkManager] in
-            let result: Result<AddressInfoModel, Error>
-            do {
-                result = .success(try await networkManager.loadAddressInfo(for: address))
+            let result: Result<SearchDestination, SearchFailure>
+            do throws(SearchFailure) {
+                result = .success(try await SearchResolver(networkManager: networkManager).resolve(query))
             } catch {
                 result = .failure(error)
             }
             guard let self else { return }
             self.loadTask = nil
             switch result {
-            case .success(let model):
+            case .success(.address(let model)):
                 self.observableViewState.value = .push(model: model)
-            case .failure(let error):
-                self.observableViewState.value = .message(text: (error as? NetworkError)?.description ?? "Something went wrong :(")
+            case .success(.transaction(let model)):
+                self.observableViewState.value = .pushTransaction(model: model)
+            case .success(.block(let model)):
+                self.observableViewState.value = .pushBlock(model: model)
+            case .failure(let failure):
+                self.observableViewState.value = .message(text: failure.message)
             }
             self.observableViewState.value = .finishLoader
         }

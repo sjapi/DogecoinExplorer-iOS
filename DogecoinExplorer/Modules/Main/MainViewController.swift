@@ -22,7 +22,8 @@ final class MainViewController: UIViewController {
         bar.searchTextField.autocapitalizationType = .none
         bar.searchTextField.spellCheckingType = .no
         bar.backgroundColor = R.Colors.elementBackground
-        bar.placeholder = "Enter the address to search"
+        bar.placeholder = "Address, transaction or block"
+        bar.searchTextField.keyboardType = .asciiCapable
         bar.backgroundImage = UIImage()
         bar.layer.cornerRadius = R.Layout.cornerRadius
         bar.delegate = self
@@ -140,6 +141,12 @@ private extension MainViewController {
                 searchBar.text = nil
                 let addressInfoVC = Assembly.setupAddressInfoModule(model: model)
                 navigationController?.pushViewController(addressInfoVC, animated: true)
+            case .pushTransaction(let model):
+                searchBar.text = nil
+                navigationController?.pushViewController(Assembly.setupTransactionInfoModule(model: model), animated: true)
+            case .pushBlock(let model):
+                searchBar.text = nil
+                navigationController?.pushViewController(Assembly.setupBlockModule(id: model.hash), animated: true)
             }
         }
         
