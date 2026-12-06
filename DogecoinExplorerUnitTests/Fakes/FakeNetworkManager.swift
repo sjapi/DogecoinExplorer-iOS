@@ -20,6 +20,9 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     var networkStatus: () async throws -> NetworkStatusModel = { throw NetworkError.badServerResponse }
     var fees: () async throws -> FeesModel = { throw NetworkError.badServerResponse }
     var supply: () async throws -> SupplyModel = { throw NetworkError.badServerResponse }
+    // MARK: Blocks
+    var block: (BlockID) async throws -> BlockModel = { _ in throw NetworkError.badServerResponse }
+    var latestBlocks: () async throws -> [BlockSummaryModel] = { throw NetworkError.badServerResponse }
 
     private let lock = NSLock()
     private var _requestedPages: [Int] = []
@@ -46,6 +49,10 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     func loadFees() async throws -> FeesModel { try await fees() }
 
     func loadSupply() async throws -> SupplyModel { try await supply() }
+
+    func loadBlock(_ id: BlockID) async throws -> BlockModel { try await block(id) }
+
+    func loadLatestBlocks() async throws -> [BlockSummaryModel] { try await latestBlocks() }
 }
 
 enum TestData {

@@ -29,6 +29,13 @@ protocol NetworkManager: Sendable {
 
     /// How many DOGE exist and the yearly inflation (v3/supply).
     func loadSupply() async throws -> SupplyModel
+
+    // MARK: Blocks
+    /// A block by height, hash or `.latest`, with its transaction ids (v3/block/{id}).
+    func loadBlock(_ id: BlockID) async throws -> BlockModel
+
+    /// The 10 newest blocks, newest first (v3/blocks/latest).
+    func loadLatestBlocks() async throws -> [BlockSummaryModel]
 }
 
 extension NetworkManager {
@@ -79,6 +86,15 @@ final class GabrielNetworkManager: NetworkManager {
 
     func loadSupply() async throws -> SupplyModel {
         try await data("v3/supply")
+    }
+
+    func loadBlock(_ id: BlockID) async throws -> BlockModel {
+        try await data("v3/block/\(id.pathComponent)")
+    }
+
+    func loadLatestBlocks() async throws -> [BlockSummaryModel] {
+        let latest: LatestBlocksModel = try await data("v3/blocks/latest")
+        return latest.blocks
     }
 
     func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel {

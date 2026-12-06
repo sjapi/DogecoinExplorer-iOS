@@ -91,4 +91,88 @@ final class NetworkEndpointsUnitTests: XCTestCase {
         XCTAssertEqual(pace.perYear, 4978507603)
         XCTAssertEqual(pace.inflationNext12Months, 0.03170087001271634, accuracy: 1e-12)
     }
+
+    // MARK: - Blocks
+    func testBlockIdFromText() {
+        XCTAssertEqual(BlockID("6000000"), .height(6000000))
+        XCTAssertEqual(BlockID(" latest "), .latest)
+        XCTAssertEqual(BlockID("F635B54546AAFBDDA593856C78DBB494166EE35FDE5493774BF5BC4646300FED"),
+                       .hash("f635b54546aafbdda593856c78dbb494166ee35fde5493774bf5bc4646300fed"))
+        XCTAssertNil(BlockID("12ab"))
+        XCTAssertNil(BlockID("-1"))
+        XCTAssertNil(BlockID(""))
+        XCTAssertEqual(BlockID.height(5).pathComponent, "5")
+        XCTAssertEqual(BlockID.latest.pathComponent, "latest")
+    }
+
+    func testLatestBlock() async throws {
+        let block = try await manager(path: "/api/v3/block/latest", fixture: "v3-block-latest").loadBlock(.latest)
+
+        XCTAssertEqual(requests.all, ["/api/v3/block/latest"])
+        XCTAssertEqual(block.hash, "f635b54546aafbdda593856c78dbb494166ee35fde5493774bf5bc4646300fed")
+        XCTAssertEqual(block.height, 6487390)
+        XCTAssertEqual(block.previousBlockHash, "bcfa3f91a22f181f757004ea1abe17b0b977ba0d9ca0e8c27ac9e73af933ebef")
+        XCTAssertNil(block.nextBlockHash)
+        XCTAssertFalse(block.isOrphan)
+        XCTAssertEqual(block.difficulty, decimal("57785783.90287036"))
+        XCTAssertEqual(block.time, 1796570418)
+        XCTAssertEqual(block.confirmations, 1)
+        XCTAssertEqual(block.merkleRoot, "3fd30171401316459cd208ab76bc55232b3e3fc749c4d38f8a16d3a6ed04a239")
+        XCTAssertEqual(block.txCount, 6)
+        XCTAssertEqual(block.txs.count, 6)
+        XCTAssertEqual(block.txs.first, "0d28e265ec01e1907866c6db352b8c743f8893098263979f7c8ac834c250a80c")
+        XCTAssertEqual(block.reward, 10000)
+        XCTAssertEqual(block.fees, decimal("4.426"))
+        XCTAssertEqual(block.valueOut, decimal("2269751.16558902"))
+        XCTAssertEqual(block.version, 6422788)
+        XCTAssertEqual(block.nonce, 0)
+        XCTAssertEqual(block.bits, "194a5315")
+        XCTAssertEqual(block.size, 2628)
+        XCTAssertEqual(block.weight, 10512)
+        XCTAssertEqual(block.price, PriceModel(value: decimal("0.0481883"), currency: "USD"))
+    }
+
+    func testGenesisBlockByHeight() async throws {
+        let block = try await manager(path: "/api/v3/block/0", fixture: "v3-block-genesis").loadBlock(.height(0))
+
+        XCTAssertEqual(requests.all, ["/api/v3/block/0"])
+        XCTAssertEqual(block.height, 0)
+        XCTAssertNil(block.previousBlockHash)
+        XCTAssertEqual(block.nextBlockHash, "82bc68038f6034c0596b6e313729793a887fded6e92a31fbdf70863f89d9bea2")
+        XCTAssertEqual(block.reward, 88)
+        XCTAssertNil(block.price)
+    }
+
+    func testBlockByHash() async throws {
+        let hash = "1a91e3dace36e2be3bf030a65679fe821aa1d6ef92e7c9902eb318182c355691"
+        let block = try await manager(path: "/api/v3/block/\(hash)", fixture: "v3-block-genesis").loadBlock(.hash(hash))
+
+        XCTAssertEqual(block.hash, hash)
+    }
+
+    func testUnknownBlockSaysNotFound() async {
+        do {
+            _ = try await manager(path: "/api/v3/block/0", fixture: "v3-block-genesis").loadBlock(.height(99_999_999))
+            XCTFail("expected an error")
+        } catch {
+            XCTAssertEqual(error as? NetworkError, .api(message: "not found"))
+        }
+    }
+
+    func testLatestBlocks() async throws {
+        let blocks = try await manager(path: "/api/v3/blocks/latest", fixture: "v3-blocks-latest").loadLatestBlocks()
+
+        XCTAssertEqual(requests.all, ["/api/v3/blocks/latest"])
+        XCTAssertEqual(blocks.map(\.height), [6487390, 6487389, 6487388])
+        let newest = try XCTUnwrap(blocks.first)
+        XCTAssertEqual(newest.time, 1796570418)
+        XCTAssertEqual(newest.txCount, 6)
+        XCTAssertEqual(newest.size, 2628)
+        XCTAssertEqual(newest.weight, 10512)
+        XCTAssertEqual(newest.version, 6422788)
+        XCTAssertEqual(newest.miner, "DBfThwN6PMLrwcEfWBNqeqM1wbhdshbr5P")
+        XCTAssertEqual(newest.difficulty, decimal("57785783.90287036"))
+        XCTAssertEqual(newest.rewardAndFees, decimal("10004.426"))
+        XCTAssertEqual(newest.price?.currency, "USD")
+    }
 }
