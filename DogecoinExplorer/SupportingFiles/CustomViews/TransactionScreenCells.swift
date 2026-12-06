@@ -69,7 +69,7 @@ final class TransactionHeaderCell: TransactionCardCell {
     private let progressView: UIProgressView = {
         let view = UIProgressView(progressViewStyle: .default)
         view.progressTintColor = .white
-        view.trackTintColor = R.Colors.background
+        view.trackTintColor = R.Colors.lightGray.withAlphaComponent(0.35)
         view.isAccessibilityElement = false
         return view
     }()

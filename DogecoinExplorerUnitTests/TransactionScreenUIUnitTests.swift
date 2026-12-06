@@ -61,6 +61,19 @@ final class TransactionScreenUIUnitTests: XCTestCase {
         XCTAssertEqual(copy.accessibilityLabel, "Copy hash")
     }
 
+    func testConfirmationProgressHasATrackThatCanBeSeenOnTheCard() throws {
+        let header = TransactionHeaderCell(style: .default, reuseIdentifier: nil)
+        header.configure(header: TransactionHeader(title: "Received", amount: "+1,00 DOGE", tone: .received, status: .confirming(2),
+                                                   statusText: "2 of 6 confirmations", hash: "abc"))
+        let progress = try XCTUnwrap(subviews(of: header).compactMap { $0 as? UIProgressView }.first)
+
+        XCTAssertFalse(progress.isHidden)
+        XCTAssertEqual(progress.progress, 2.0 / 6.0, accuracy: 0.001)
+        // black on the dark card was invisible
+        XCTAssertEqual(progress.trackTintColor, R.Colors.lightGray.withAlphaComponent(0.35))
+        XCTAssertEqual(progress.progressTintColor, .white)
+    }
+
     func testViewedAddressEntryIsOutlinedAndTagged() throws {
         let viewController = try makeViewController(viewedAddress: DogeChainFixtures.address)
         let mine = cell(viewController, .outputs, row: 1)
