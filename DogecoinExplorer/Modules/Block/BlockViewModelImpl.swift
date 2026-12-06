@@ -14,6 +14,7 @@ final class BlockViewModelImpl: BlockViewModel {
     private var block: BlockModel?
     /// The pool name, or the shortened payout address; nil until the coinbase is looked up.
     private var miner: String?
+    private var minerIsAddress = false
     private var shownTransactions = 0
     private var transactionTask: Task<Void, Never>?
 
@@ -158,6 +159,7 @@ private extension BlockViewModelImpl {
               let address = transaction.transaction.outputs?.lazy.compactMap(\.address).first else { return }
         let labels = (try? await networkManager.loadLabels(for: [address])) ?? [:]
         miner = labels[address]?.label ?? address.shortAddress
+        minerIsAddress = labels[address]?.label == nil
         guard let block else { return }
         cards = makeCards(for: block)
         observableViewState.value = .loaded
@@ -185,7 +187,7 @@ private extension BlockViewModelImpl {
             .init(title: "Transactions", value: NetworkFormat.integer(block.txCount)),
         ]
         if let miner {
-            summary.append(.init(title: "Miner", value: miner))
+            summary.append(.init(title: "Miner", value: miner, isMonospaced: minerIsAddress))
         }
         if block.isOrphan {
             summary.append(.init(title: "Status", value: "Orphaned"))
@@ -199,8 +201,8 @@ private extension BlockViewModelImpl {
             amounts.append(.init(title: "DOGE price then", value: FiatFormatter.usd(price)))
         }
         let details: [NetworkCard.Row] = [
-            .init(title: "Hash", value: block.hash.shortHash),
-            .init(title: "Merkle root", value: block.merkleRoot.shortHash),
+            .init(title: "Hash", value: block.hash.shortHash, isMonospaced: true),
+            .init(title: "Merkle root", value: block.merkleRoot.shortHash, isMonospaced: true),
             .init(title: "Size", value: NetworkFormat.bytes(block.size)),
             .init(title: "Difficulty", value: NetworkFormat.integer(block.difficulty)),
             .init(title: "Version", value: "\(block.version)"),

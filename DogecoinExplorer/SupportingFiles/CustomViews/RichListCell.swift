@@ -31,6 +31,7 @@ final class RichListCell: UITableViewCell {
     func configure(with row: RichListRow) {
         rankLabel.text = row.rank
         nameLabel.text = row.name
+        nameLabel.font = row.nameIsAddress ? .monospaced(style: .headline) : .dogeSans(style: .headline)
         balanceLabel.text = row.balance
         shareLabel.text = row.share
         accessibilityLabel = row.accessibilityLabel

@@ -74,7 +74,7 @@ final class TransactionHeaderCell: TransactionCardCell {
         return view
     }()
     private let hashTitleLabel = makeLabel(style: .footnote, color: R.Colors.lightGray)
-    private let hashLabel = makeLabel(style: .footnote, color: .white)
+    private let hashLabel = WholeValueLabel(style: .footnote)
     let copyHashButton: UIButton = {
         var configuration = UIButton.Configuration.plain()
         configuration.image = UIImage(systemName: "doc.on.doc")
@@ -89,7 +89,6 @@ final class TransactionHeaderCell: TransactionCardCell {
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        hashLabel.lineBreakMode = .byCharWrapping
         hashTitleLabel.text = "Hash"
 
         let statusRow = UIStackView(arrangedSubviews: [badgeLabel, statusLabel])
@@ -290,7 +289,6 @@ final class TransactionEntryCell: TransactionCardCell {
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
-        addressLabel.lineBreakMode = .byCharWrapping
         tagLabel.configure(text: "This address", style: .outlined)
         let tagRow = UIStackView(arrangedSubviews: [tagLabel, UIView()])
         let textStack = UIStackView(arrangedSubviews: [tagRow, addressLabel, amountLabel])
@@ -309,6 +307,7 @@ final class TransactionEntryCell: TransactionCardCell {
 
     func configure(entry: TransactionEntryRow) {
         addressLabel.text = entry.addressText
+        addressLabel.font = entry.address == nil ? .dogeSans(style: .headline) : .monospaced(style: .headline)
         addressLabel.textColor = entry.address == nil ? R.Colors.lightGray : .white
         amountLabel.text = entry.amount
         amountLabel.textColor = entry.isViewedAddress ? .white : R.Colors.lightGray

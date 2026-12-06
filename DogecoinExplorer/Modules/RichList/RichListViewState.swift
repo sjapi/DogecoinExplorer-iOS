@@ -48,4 +48,6 @@ struct RichListRow: Equatable {
     let accessibilityLabel: String
     /// False for a non-standard script, which has no address to open.
     let isSelectable: Bool
+    /// The name is the shortened address: shown monospaced.
+    var nameIsAddress = false
 }

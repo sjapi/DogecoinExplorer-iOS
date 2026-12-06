@@ -9,7 +9,7 @@ import UIKit
 
 final class InformationCardView: UIView {
     // MARK: - UI Elements
-    private var addressSection = InformationSectionView(title: "Address")
+    private var addressSection = InformationSectionView(title: "Address", isWholeValue: true)
     
     private var balanceSection = InformationSectionView(title: "Balance")
     

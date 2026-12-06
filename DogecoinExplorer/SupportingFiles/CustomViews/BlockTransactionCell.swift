@@ -12,7 +12,7 @@ final class BlockTransactionCell: UITableViewCell {
     // MARK: - UI Elements
     private let hashLabel: UILabel = {
         let label = UILabel()
-        label.font = .dogeSans(style: .body)
+        label.font = .monospaced(style: .body)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .white
         label.lineBreakMode = .byTruncatingMiddle

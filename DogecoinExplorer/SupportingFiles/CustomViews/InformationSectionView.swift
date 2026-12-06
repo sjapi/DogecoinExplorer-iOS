@@ -18,16 +18,7 @@ final class InformationSectionView: UIStackView {
         return label
     }()
     
-    private let valueLabel: UILabel = {
-        let label = UILabel()
-        label.text = "..."
-        label.font = .dogeSans(style: .headline)
-        label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 0
-        label.textAlignment = .left
-        label.textColor = .black
-        return label
-    }()
+    private let valueLabel: UILabel
     
     // MARK: - Public Properties
     var value: String = "..." {
@@ -37,7 +28,18 @@ final class InformationSectionView: UIStackView {
     }
     
     // MARK: - Init
-    init(title: String) {
+    /// `isWholeValue`: the value is a whole hash or address.
+    init(title: String, isWholeValue: Bool = false) {
+        if isWholeValue {
+            valueLabel = WholeValueLabel(style: .headline, color: .black)
+        } else {
+            valueLabel = UILabel()
+            valueLabel.font = .dogeSans(style: .headline)
+            valueLabel.adjustsFontForContentSizeCategory = true
+            valueLabel.numberOfLines = 0
+            valueLabel.textColor = .black
+        }
+        valueLabel.text = "..."
         super.init(frame: .zero)
         titleLabel.text = title
         configureAppearance()

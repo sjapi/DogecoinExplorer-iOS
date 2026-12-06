@@ -31,6 +31,7 @@ final class LatestBlockCell: UITableViewCell {
         ageLabel.text = row.age
         detailsLabel.text = row.details
         minerLabel.text = row.miner
+        minerLabel.font = row.minerIsAddress ? .monospaced(style: .footnote) : .dogeSans(style: .footnote)
         minerLabel.isHidden = row.miner == nil
         accessibilityLabel = row.accessibilityLabel
     }

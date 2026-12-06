@@ -121,7 +121,8 @@ private extension RichListViewModelImpl {
             balance: balance,
             share: share,
             accessibilityLabel: spoken.joined(separator: ", "),
-            isSelectable: row.address != nil
+            isSelectable: row.address != nil,
+            nameIsAddress: row.label == nil && row.address != nil
         )
     }
 

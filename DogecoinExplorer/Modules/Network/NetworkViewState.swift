@@ -41,6 +41,8 @@ struct NetworkCard: Equatable {
     struct Row: Equatable {
         let title: String
         let value: String
+        /// The value is a hash or an address.
+        var isMonospaced = false
     }
 
     let title: String
@@ -59,4 +61,6 @@ struct LatestBlockRow: Equatable {
     /// The pool name, or the shortened payout address; nil when unknown.
     let miner: String?
     let accessibilityLabel: String
+    /// The miner is the shortened address: shown monospaced.
+    var minerIsAddress = false
 }

@@ -152,7 +152,7 @@ final class BlockUIUnitTests: XCTestCase {
         XCTAssertEqual((navigation.viewControllers.last as? BlockViewController)?.viewModel.blockID, "previoushash")
     }
 
-    func testEveryLabelOfARowUsesDogeSansAndAdjusts() {
+    func testEveryLabelOfARowAdjustsAndOnlyTheHashIsNotDogeSans() {
         let cell = BlockTransactionCell(style: .default, reuseIdentifier: nil)
         cell.configure(with: row)
         let labels = allSubviews(of: cell).compactMap { $0 as? UILabel }
@@ -160,7 +160,8 @@ final class BlockUIUnitTests: XCTestCase {
         XCTAssertEqual(labels.count, 2)
         for label in labels {
             XCTAssertTrue(label.adjustsFontForContentSizeCategory, label.text ?? "")
-            XCTAssertTrue(label.font.fontName.hasPrefix("DogeSans"), label.text ?? "")
+            // the id is monospaced, "Coinbase" is text
+            XCTAssertEqual(label.font.fontName.hasPrefix("DogeSans"), label.text == "Coinbase", label.text ?? "")
         }
     }
 

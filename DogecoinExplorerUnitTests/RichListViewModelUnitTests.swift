@@ -59,7 +59,8 @@ final class RichListViewModelUnitTests: XCTestCase {
             balance: "27 164 003 668,40 DOGE",
             share: "17,30 %",
             accessibilityLabel: "Rank 1, DEgDVFa2DoW1533dxeDVdTxQFhMzs1pMke, 27 164 003 668,40 DOGE, 17,30 % of the supply",
-            isSelectable: true
+            isSelectable: true,
+            nameIsAddress: true
         ))
     }
 

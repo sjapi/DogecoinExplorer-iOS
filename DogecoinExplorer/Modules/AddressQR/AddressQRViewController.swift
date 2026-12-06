@@ -50,13 +50,8 @@ final class AddressQRViewController: UIViewController {
     }()
 
     private let addressLabel: UILabel = {
-        let label = UILabel()
-        label.font = .dogeSans(style: .body)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .white
+        let label = WholeValueLabel(style: .body)
         label.textAlignment = .center
-        label.numberOfLines = 0
-        label.lineBreakMode = .byCharWrapping
         return label
     }()
 

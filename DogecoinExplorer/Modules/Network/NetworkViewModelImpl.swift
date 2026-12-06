@@ -239,7 +239,8 @@ private extension NetworkViewModelImpl {
         let height = NetworkFormat.integer(block.height)
         let age = NetworkFormat.age(of: block.time, now: now)
         let size = NetworkFormat.bytes(block.size)
-        let miner = block.miner.map { poolNames[$0] ?? $0.shortAddress }
+        let poolName = block.miner.flatMap { poolNames[$0] }
+        let miner = poolName ?? block.miner?.shortAddress
         let transactions = block.txCount == 1 ? "1 transaction" : "\(NetworkFormat.integer(block.txCount)) transactions"
         let spokenParts = ["Block \(height)", age, transactions, size] + (miner.map { ["mined by \($0)"] } ?? [])
         return LatestBlockRow(
@@ -247,7 +248,8 @@ private extension NetworkViewModelImpl {
             age: age,
             details: "\(NetworkFormat.integer(block.txCount)) txs · \(size)",
             miner: miner,
-            accessibilityLabel: spokenParts.joined(separator: ", ")
+            accessibilityLabel: spokenParts.joined(separator: ", "),
+            minerIsAddress: miner != nil && poolName == nil
         )
     }
 }

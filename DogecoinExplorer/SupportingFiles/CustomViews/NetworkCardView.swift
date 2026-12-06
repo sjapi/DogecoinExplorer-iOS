@@ -74,6 +74,9 @@ private extension NetworkCardView {
             titleLabel = NetworkCardView.makeLabel(style: .body, color: titleColor)
             titleLabel.text = row.title
             valueLabel = NetworkCardView.makeLabel(style: .headline, color: valueColor)
+            if row.isMonospaced {
+                valueLabel.font = .monospaced(style: .headline)
+            }
             valueLabel.text = row.value
             super.init(frame: .zero)
             // side by side the value keeps its width and the title wraps

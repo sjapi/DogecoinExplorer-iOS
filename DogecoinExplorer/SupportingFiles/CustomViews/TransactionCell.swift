@@ -40,7 +40,7 @@ final class TransactionCell: UITableViewCell {
     private let destinationLabel: UILabel = {
         let label = UILabel()
         label.textAlignment = .left
-        label.font = .dogeSans(style: .footnote)
+        label.font = .monospaced(style: .footnote)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         return label
