@@ -10,7 +10,7 @@ final class PortfolioView: UIView {
     // MARK: - UI Elements
     private let titleLabel = PortfolioView.makeLabel(style: .body, text: "Portfolio")
 
-    let dogeLabel = PortfolioView.makeLabel(style: .title1, text: "...")
+    let dogeLabel = PortfolioView.makeLabel(style: .largeTitle, text: "...")
 
     let usdLabel = PortfolioView.makeLabel(style: .body, text: nil)
 
