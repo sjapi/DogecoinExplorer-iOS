@@ -70,6 +70,8 @@ final class BlockUIUnitTests: XCTestCase {
         XCTAssertEqual(sut.view.backgroundColor, R.Colors.background)
         XCTAssertEqual(sut.navigationItem.backButtonDisplayMode, .minimal)
         XCTAssertEqual(sut.tableView.style, .grouped)
+        // a card row that stacks its value under its title at large text sizes makes its cell taller
+        XCTAssertEqual(sut.tableView.selfSizingInvalidation, .enabledIncludingConstraints)
         XCTAssertEqual(viewModel.calls, ["viewDidLoad"])
     }
 

@@ -111,6 +111,9 @@ private extension NetworkCardView {
             valueLabel.textAlignment = vertical ? .left : .right
             // side by side means it fits on one line; stacked, a value wider than the card wraps
             valueLabel.numberOfLines = vertical ? 0 : 1
+            // squeezed side by side, the title wrapped a letter a line; stacked, it gets the whole width again
+            titleLabel.preferredMaxLayoutWidth = vertical ? bounds.width : 0
+            titleLabel.invalidateIntrinsicContentSize()
         }
     }
 }

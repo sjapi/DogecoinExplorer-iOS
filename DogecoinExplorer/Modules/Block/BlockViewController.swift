@@ -27,6 +27,8 @@ final class BlockViewController: UIViewController {
         tableView.showsVerticalScrollIndicator = false
         tableView.separatorStyle = .none
         tableView.sectionHeaderTopPadding = 0
+        // a card row stacks its value under its title when large text does not fit: its cell grows
+        tableView.selfSizingInvalidation = .enabledIncludingConstraints
         tableView.isHidden = true
         tableView.dataSource = self
         tableView.delegate = self
