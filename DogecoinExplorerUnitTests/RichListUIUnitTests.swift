@@ -57,6 +57,11 @@ final class RichListUIUnitTests: XCTestCase {
         XCTAssertEqual(viewModel.calls, ["viewDidLoad"])
     }
 
+    func testHeaderAndLoadMoreScrollWithTheRows() {
+        // a plain table keeps them floating over the rows
+        XCTAssertEqual(sut.tableView.style, .grouped)
+    }
+
     func testRowsAreListedAndOpen() throws {
         load()
         let table = sut.tableView

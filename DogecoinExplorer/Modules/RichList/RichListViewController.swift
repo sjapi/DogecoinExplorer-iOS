@@ -10,7 +10,7 @@ final class RichListViewController: UIViewController {
 
     // MARK: - UI Elements
     private(set) lazy var tableView: UITableView = {
-        let tableView = UITableView(frame: .zero, style: .plain)
+        let tableView = UITableView(frame: .zero, style: .grouped)
         tableView.translatesAutoresizingMaskIntoConstraints = false
         tableView.register(RichListCell.self, forCellReuseIdentifier: RichListCell.identifier)
         tableView.backgroundColor = .clear
