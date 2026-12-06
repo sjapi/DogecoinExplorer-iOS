@@ -123,9 +123,12 @@ private extension AddressInfoViewController {
                 self.loadTransactionButton.isHidden = true
             case .refreshed:
                 self.addressInformationView.balance = viewModel.formattedBalance
+                self.addressInformationView.balanceUSD = viewModel.formattedBalanceUSD
                 self.addressInformationView.transactionsCount = viewModel.totalTransactionsCount
                 self.loadTransactionButton.isHidden = viewModel.allTransactionsLoaded
                 self.transactionsTableView.reloadData()
+            case .priceLoaded:
+                self.addressInformationView.balanceUSD = viewModel.formattedBalanceUSD
             case .endRefreshing:
                 self.containerStack.refreshControl?.endRefreshing()
             case .message(let text):

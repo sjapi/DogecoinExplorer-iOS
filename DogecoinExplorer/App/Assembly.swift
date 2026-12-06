@@ -46,7 +46,8 @@ final class Assembly {
         let viewModel = AddressInfoViewModelImpl(
             networkManager: networkManager,
             storageManager: storageMananger,
-            model: model
+            model: model,
+            priceService: CachedPriceService.shared
         )
         
         let view = AddressInfoViewController(viewModel: viewModel)

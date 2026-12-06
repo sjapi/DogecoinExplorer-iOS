@@ -34,7 +34,14 @@ final class InformationCardView: UIView {
     
     var balance: String = "..." {
         didSet {
-            balanceSection.value = balance
+            showBalance()
+        }
+    }
+    
+    /// The balance in dollars, under the DOGE amount.
+    var balanceUSD: String? {
+        didSet {
+            showBalance()
         }
     }
     
@@ -47,6 +54,10 @@ final class InformationCardView: UIView {
 
 // MARK: - Private Methods
 private extension InformationCardView {
+    func showBalance() {
+        balanceSection.value = [balance, balanceUSD].compactMap { $0 }.joined(separator: "\n")
+    }
+    
     func configureAppearance() {
         backgroundColor =  R.Colors.accent
         layer.cornerRadius = R.Layout.cornerRadius

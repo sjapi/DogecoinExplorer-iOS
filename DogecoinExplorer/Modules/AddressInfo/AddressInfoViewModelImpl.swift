@@ -13,6 +13,8 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
     private let networkManager: NetworkManager
     private let storageManager: StorageManager
+    private let priceService: PriceService?
+    private var priceUSD: Decimal?
 
     // MARK: - Address Info
     private var addressInfoModel: AddressInfoModel
@@ -30,10 +32,12 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     init(
         networkManager: NetworkManager,
         storageManager: StorageManager,
-        model: AddressInfoModel
+        model: AddressInfoModel,
+        priceService: PriceService? = nil
     ) {
         self.networkManager = networkManager
         self.storageManager = storageManager
+        self.priceService = priceService
         self.addressInfoModel = model
         resetTransactions(to: model)
     }
@@ -51,6 +55,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
         if allTransactionsLoaded {
             observableViewState.value = .allTransactionsLoaded
         }
+        loadPrice()
     }
 
     var address: String {
@@ -59,6 +64,22 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
     var formattedBalance: String {
         return "\(addressInfoModel.summary.balance)".formatNumberString()
+    }
+
+    var formattedBalanceUSD: String? {
+        priceUSD.map { "≈ " + FiatFormatter.usd(doge: addressInfoModel.summary.balance, price: $0) }
+    }
+
+    var balanceHistory: BalanceHistory {
+        BalanceHistory(
+            balance: addressInfoModel.summary.balance,
+            changes: addressInfoModel.loadedTransactions.map {
+                BalanceHistory.Change(time: $0.transaction.time, amount: $0.balanceChange(for: address))
+            },
+            totalTransactions: addressInfoModel.summary.txsTotal,
+            isComplete: allTransactionsLoaded,
+            now: Int(Date().timeIntervalSince1970)
+        )
     }
 
     var totalTransactionsCount: String {
@@ -175,6 +196,16 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
 // MARK: - Private Methods & Properties
 private extension AddressInfoViewModelImpl {
+    func loadPrice() {
+        guard let priceService else { return }
+        let task = Task { [weak self] in
+            guard let price = try? await priceService.priceUSD(), let self, !Task.isCancelled else { return }
+            self.priceUSD = price
+            self.observableViewState.value = .priceLoaded
+        }
+        tasks.add(task)
+    }
+
     static func text(for error: Error) -> String {
         (error as? NetworkError)?.description ?? "Something went wrong :/"
     }

@@ -22,6 +22,9 @@ enum AddressInfoViewState {
     
     case refreshed
     
+    /// `formattedBalanceUSD` is known.
+    case priceLoaded
+    
     case endRefreshing
     
     case message(text: String)
