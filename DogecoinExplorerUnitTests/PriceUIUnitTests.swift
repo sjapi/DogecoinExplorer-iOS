@@ -122,3 +122,104 @@ final class PortfolioUIUnitTests: XCTestCase {
         XCTAssertEqual(visibleTexts(in: second.contentView), ["Other", "DQL55...jb6Wa"])
     }
 }
+
+private final class AddressInfoViewModelStub: AddressInfoViewModel {
+    var observableViewState: Observable<AddressInfoViewState> = .init(value: .initial)
+    func viewDidLoad() {}
+    var address: String = TestData.address
+    var formattedBalance: String = "10,00 DOGE"
+    var formattedBalanceUSD: String?
+    var balanceHistory = BalanceHistory(balance: 0, changes: [], totalTransactions: 0, isComplete: true, now: 0)
+    var totalTransactionsCount: String = "2"
+    var isTracked: Bool = false
+    func startTracking(name: String?) {}
+    func rename(newName: String?) {}
+    func deleteTracking() {}
+    var numberOfLoadedTransactions: Int = 0
+    func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
+        .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc...def")
+    }
+    func loadMoreTransactions() {}
+    var allTransactionsLoaded: Bool = false
+    func refresh() {}
+    func didSelectTransaction(at indexPath: IndexPath) {}
+}
+
+@MainActor
+final class AddressBalanceUIUnitTests: XCTestCase {
+    private let history = BalanceHistory(
+        balance: 10,
+        changes: [.init(time: 1_700_000_200, amount: -3), .init(time: 1_700_000_100, amount: 13)],
+        totalTransactions: 5, isComplete: false, now: 1_700_000_300
+    )
+
+    func testCardShowsDollarsUnderTheBalance() {
+        let card = InformationCardView()
+        card.balance = "10,00 DOGE"
+
+        card.balanceUSD = "≈ 0,50 USD"
+
+        XCTAssertTrue(visibleTexts(in: card).contains("10,00 DOGE\n≈ 0,50 USD"))
+    }
+
+    func testAddressScreenShowsDollarsWhenThePriceComes() {
+        let viewModel = AddressInfoViewModelStub()
+        let viewController = AddressInfoViewController(viewModel: viewModel)
+        viewController.loadViewIfNeeded()
+
+        viewModel.formattedBalanceUSD = "≈ 0,50 USD"
+        viewModel.observableViewState.value = .priceLoaded
+
+        XCTAssertTrue(visibleTexts(in: viewController.view).contains("10,00 DOGE\n≈ 0,50 USD"))
+    }
+
+    func testChartPointsComeFromTheHistory() {
+        let data = BalanceChartCardView.chartData(for: history)
+
+        XCTAssertEqual(data.points.map(\.value), [0, 13, 10, 10])
+        XCTAssertEqual(data.points.map(\.valueText), ["0,00 DOGE", "13,00 DOGE", "10,00 DOGE", "10,00 DOGE"])
+        XCTAssertEqual(data.points.last?.dateText, "Now")
+        XCTAssertEqual(data.style, .step)
+    }
+
+    func testChartCardIsHonestAboutCoverage() {
+        let card = BalanceChartCardView()
+
+        card.configure(history: history)
+
+        XCTAssertTrue(visibleTexts(in: card).contains(history.caption))
+        XCTAssertFalse(card.isHidden)
+    }
+
+    func testChartCardIsHiddenWithoutTransactions() {
+        let card = BalanceChartCardView()
+
+        card.configure(history: BalanceHistory(balance: 0, changes: [], totalTransactions: 0, isComplete: true, now: 0))
+
+        XCTAssertTrue(card.isHidden)
+    }
+
+    func testAddressScreenShowsTheChartUnderTheCard() throws {
+        let viewModel = AddressInfoViewModelStub()
+        viewModel.balanceHistory = history
+        let viewController = AddressInfoViewController(viewModel: viewModel)
+        viewController.loadViewIfNeeded()
+
+        let chart = try XCTUnwrap(subviewsDeep(of: viewController.view).compactMap { $0 as? BalanceChartCardView }.first)
+        XCTAssertFalse(chart.isHidden)
+        XCTAssertTrue(viewController.children.contains { $0.view.isDescendant(of: chart) })
+    }
+
+    func testChartFollowsLoadedPages() throws {
+        let viewModel = AddressInfoViewModelStub()
+        let viewController = AddressInfoViewController(viewModel: viewModel)
+        viewController.loadViewIfNeeded()
+        let chart = try XCTUnwrap(subviewsDeep(of: viewController.view).compactMap { $0 as? BalanceChartCardView }.first)
+        XCTAssertTrue(chart.isHidden)
+
+        viewModel.balanceHistory = history
+        viewModel.observableViewState.value = .finishLoadTransactions
+
+        XCTAssertFalse(chart.isHidden)
+    }
+}

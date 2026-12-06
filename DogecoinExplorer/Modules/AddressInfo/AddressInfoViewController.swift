@@ -30,6 +30,8 @@ final class AddressInfoViewController: UIViewController {
     
     private let addressInformationView = InformationCardView()
     
+    private let balanceChartView = BalanceChartCardView()
+    
     private let trackingStateButton = TrackingStateButton()
     
     private lazy var transactionsTableView: SelfSizedTableView = {
@@ -94,9 +96,12 @@ private extension AddressInfoViewController {
             containerStack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         
-        [addressInformationView, trackingStateButton, transactionsTableView, loadTransactionButton].forEach {
+        [addressInformationView, balanceChartView, trackingStateButton, transactionsTableView, loadTransactionButton].forEach {
             containerStack.addArrangedSubview($0)
         }
+        addChild(balanceChartView.hostingController)
+        balanceChartView.hostingController.didMove(toParent: self)
+        balanceChartView.configure(history: viewModel.balanceHistory)
     }
     
     func bindStates() {
@@ -119,6 +124,7 @@ private extension AddressInfoViewController {
             case .finishLoadTransactions:
                 self.transactionsTableView.reloadData()
                 self.loadTransactionButton.stopLoading()
+                self.balanceChartView.configure(history: viewModel.balanceHistory)
             case .allTransactionsLoaded:
                 self.loadTransactionButton.isHidden = true
             case .refreshed:
@@ -127,6 +133,7 @@ private extension AddressInfoViewController {
                 self.addressInformationView.transactionsCount = viewModel.totalTransactionsCount
                 self.loadTransactionButton.isHidden = viewModel.allTransactionsLoaded
                 self.transactionsTableView.reloadData()
+                self.balanceChartView.configure(history: viewModel.balanceHistory)
             case .priceLoaded:
                 self.addressInformationView.balanceUSD = viewModel.formattedBalanceUSD
             case .endRefreshing:
