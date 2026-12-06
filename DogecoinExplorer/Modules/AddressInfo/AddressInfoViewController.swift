@@ -34,6 +34,8 @@ final class AddressInfoViewController: UIViewController {
     
     private let trackingStateButton = TrackingStateButton()
     
+    private let filterControl = TransactionFilterControl()
+    
     private lazy var transactionsTableView: SelfSizedTableView = {
         let tableView = SelfSizedTableView()
         tableView.register(TransactionCell.self, forCellReuseIdentifier: TransactionCell.identifier)
@@ -102,6 +104,16 @@ private extension AddressInfoViewController {
         addChild(balanceChartView.hostingController)
         balanceChartView.hostingController.didMove(toParent: self)
         balanceChartView.configure(history: viewModel.balanceHistory)
+        configureFilterControl()
+    }
+    
+    func configureFilterControl() {
+        containerStack.insertArrangedSubview(filterControl, above: transactionsTableView)
+        filterControl.selectedFilter = viewModel.selectedFilter
+        filterControl.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            viewModel.selectFilter(filterControl.selectedFilter)
+        }, for: .valueChanged)
     }
     
     func bindStates() {
@@ -136,6 +148,8 @@ private extension AddressInfoViewController {
                 self.balanceChartView.configure(history: viewModel.balanceHistory)
             case .priceLoaded:
                 self.addressInformationView.balanceUSD = viewModel.formattedBalanceUSD
+            case .filtered:
+                self.transactionsTableView.reloadData()
             case .endRefreshing:
                 self.containerStack.refreshControl?.endRefreshing()
             case .message(let text):
@@ -199,7 +213,7 @@ extension AddressInfoViewController: UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let title = viewModel.numberOfLoadedTransactions == 0 ? "No transactions yet" : "Transactions"
+        let title = viewModel.transactionsTitle
         return TitleView(title: title, height: 20)
     }
 }

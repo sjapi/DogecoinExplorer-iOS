@@ -45,6 +45,13 @@ final class TransactionCell: UITableViewCell {
         return label
     }()
     
+    private let badgeLabel: BadgeLabel = {
+        let label = BadgeLabel()
+        label.setContentHuggingPriority(.required, for: .horizontal)
+        label.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return label
+    }()
+    
     // MARK: - Init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -62,8 +69,10 @@ final class TransactionCell: UITableViewCell {
         sumLabel.text = viewModel.value
         dateLabel.text = viewModel.date
         destinationLabel.text = viewModel.hash
+        badgeLabel.configure(text: viewModel.badge ?? "", color: R.Colors.accent)
+        badgeLabel.isHidden = viewModel.badge == nil
         
-        accessibilityLabel = [stateLabel.text, sumLabel.text, dateLabel.text, destinationLabel.text]
+        accessibilityLabel = [stateLabel.text, viewModel.badge, sumLabel.text, dateLabel.text, destinationLabel.text]
             .compactMap { $0 }
             .joined(separator: ", ")
     }
@@ -104,7 +113,10 @@ private extension TransactionCell {
             containerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
-        [stateLabel, sumLabel].forEach { topStack.addArrangedSubview($0) }
+        let stateStack = UIStackView(arrangedSubviews: [stateLabel, badgeLabel])
+        stateStack.spacing = R.Spacing.small
+        stateStack.alignment = .center
+        [stateStack, sumLabel].forEach { topStack.addArrangedSubview($0) }
         
         [destinationLabel, dateLabel].forEach { bottomStack.addArrangedSubview($0) }
         

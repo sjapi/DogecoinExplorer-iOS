@@ -26,6 +26,9 @@ enum AddressInfoViewState {
     case priceLoaded
     
     case endRefreshing
+
+    /// Another filter was picked: reload the list.
+    case filtered
     
     case message(text: String)
     

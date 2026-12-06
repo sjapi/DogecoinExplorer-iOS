@@ -45,9 +45,25 @@ protocol AddressInfoViewModel {
     func refresh()
     
     func didSelectTransaction(at indexPath: IndexPath)
+
+    /// Which loaded transactions the list shows; "Load more" still pages through all of them.
+    var selectedFilter: TransactionFilter { get }
+
+    func selectFilter(_ filter: TransactionFilter)
+
+    /// "Transactions", or why the list is empty.
+    var transactionsTitle: String { get }
 }
 
 extension AddressInfoViewModel {
+    var selectedFilter: TransactionFilter { .all }
+
+    func selectFilter(_ filter: TransactionFilter) {}
+
+    var transactionsTitle: String {
+        numberOfLoadedTransactions == 0 ? TransactionFilter.all.emptyTitle : "Transactions"
+    }
+
     var formattedBalanceUSD: String? { nil }
 
     var balanceHistory: BalanceHistory {

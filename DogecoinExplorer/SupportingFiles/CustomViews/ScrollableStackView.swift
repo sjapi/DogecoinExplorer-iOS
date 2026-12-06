@@ -56,4 +56,10 @@ extension ScrollableStackView {
     public func addArrangedSubview(_ view: UIView) {
         stackView.addArrangedSubview(view)
     }
+    
+    /// Puts `view` right above `neighbour`, or at the end when `neighbour` is not in the stack.
+    public func insertArrangedSubview(_ view: UIView, above neighbour: UIView) {
+        let index = stackView.arrangedSubviews.firstIndex(of: neighbour) ?? stackView.arrangedSubviews.count
+        stackView.insertArrangedSubview(view, at: index)
+    }
 }
