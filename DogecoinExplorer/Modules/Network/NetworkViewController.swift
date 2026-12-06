@@ -144,8 +144,10 @@ private extension NetworkViewController {
                 containerStack.refreshControl?.endRefreshing()
             case .openBlock(let id):
                 navigationController?.pushViewController(Assembly.setupBlockModule(id: id), animated: true)
-            case .openRichList, .openCharts:
-                // these screens are wired in with their modules
+            case .openRichList:
+                navigationController?.pushViewController(Assembly.setupRichListModule(), animated: true)
+            case .openCharts:
+                // the charts screen is wired in with its module
                 break
             }
         }

@@ -59,6 +59,11 @@ final class Assembly {
         return NetworkViewController(viewModel: viewModel)
     }
 
+    static func setupRichListModule() -> UIViewController {
+        let viewModel = RichListViewModelImpl(networkManager: GabrielNetworkManager.shared)
+        return RichListViewController(viewModel: viewModel)
+    }
+
     /// `id`: a block height ("6000000") or hash.
     static func setupBlockModule(id: String) -> UIViewController {
         let viewModel = BlockViewModelImpl(blockID: id, networkManager: GabrielNetworkManager.shared)
