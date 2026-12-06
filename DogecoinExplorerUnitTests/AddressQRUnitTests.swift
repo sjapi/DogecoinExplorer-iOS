@@ -56,6 +56,9 @@ final class AddressQRUnitTests: XCTestCase {
         let buttons = views.compactMap { $0 as? UIButton }.compactMap(\.accessibilityLabel)
         XCTAssertTrue(buttons.contains("Copy address"))
         XCTAssertTrue(buttons.contains("Share address"))
+        // an explorer shows any address, not only one to be paid to
+        let title = try XCTUnwrap(views.compactMap { $0 as? UILabel }.first { $0.accessibilityTraits.contains(.header) })
+        XCTAssertEqual(title.text, "Address QR")
     }
 
     func testAddressScreenHasAQRButton() {
