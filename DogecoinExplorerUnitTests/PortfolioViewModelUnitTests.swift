@@ -134,7 +134,7 @@ final class PortfolioViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(loaded?.doge, "8,00 DOGE")
         XCTAssertEqual(meter.total, 8)
-        XCTAssertLessThanOrEqual(meter.peak, PortfolioViewModelImpl.maxParallelRequests)
+        XCTAssertLessThanOrEqual(meter.peak, AddressBalances.maxParallelRequests)
     }
 
     func testBalancesAreKeptForAWhile() async {

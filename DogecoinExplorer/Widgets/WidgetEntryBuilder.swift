@@ -31,4 +31,26 @@ struct WidgetEntryBuilder: Sendable {
         }
         return PriceEntry(date: date, priceUSD: price, change24h: change, points: lastDay.map(\.value))
     }
+
+    /// The balances of the shared addresses, totalled in DOGE and in USD at the v3/network price.
+    func portfolioEntry(snapshot: WidgetSnapshot?, at date: Date) async -> PortfolioEntry {
+        let addresses = snapshot?.addresses.sorted { $0.order < $1.order } ?? []
+        guard !addresses.isEmpty else { return PortfolioEntry(date: date, content: .empty) }
+
+        async let status = try? networkManager.loadNetworkStatus()
+        let balances = await AddressBalances.load(of: addresses.map(\.address), networkManager: networkManager)
+        let price = (await status)?.priceUSD
+
+        // a stable sort: equal balances keep the app's order
+        let rows = addresses
+            .compactMap { tracked in balances[tracked.address].map { PortfolioEntry.Row(address: tracked.address, name: tracked.name, balance: $0) } }
+            .enumerated().sorted { $0.element.balance != $1.element.balance ? $0.element.balance > $1.element.balance : $0.offset < $1.offset }
+            .map(\.element)
+        guard !rows.isEmpty else { return PortfolioEntry(date: date, content: .failed) }
+
+        let total = rows.map(\.balance).reduce(0, +)
+        return PortfolioEntry(date: date, content: .loaded(.init(
+            totalDoge: total, totalUSD: price.map { total * $0 }, rows: rows, missing: addresses.count - rows.count
+        )))
+    }
 }

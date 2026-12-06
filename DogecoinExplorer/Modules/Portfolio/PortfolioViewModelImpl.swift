@@ -5,12 +5,9 @@
 
 import Foundation
 
-/// One v3/address request an address (its first page has the totals), a few at a time,
-/// kept for `maxAge` seconds: coming back to the list costs no requests.
+/// The balances of the tracked addresses (`AddressBalances`), kept for `maxAge` seconds:
+/// coming back to the list costs no requests.
 final class PortfolioViewModelImpl: PortfolioViewModel {
-    /// Balances requested at the same time, to stay far from the API's rate limit.
-    nonisolated static let maxParallelRequests = 3
-
     private let networkManager: NetworkManager
     private let storageManager: StorageManager
     private let priceService: PriceService
@@ -51,7 +48,7 @@ final class PortfolioViewModelImpl: PortfolioViewModel {
 
         loadTask = Task { [weak self, networkManager, priceService] in
             async let price = try? priceService.priceUSD()
-            let loaded = await Self.loadBalances(of: missing, networkManager: networkManager)
+            let loaded = await AddressBalances.load(of: missing, networkManager: networkManager)
             let usdPrice = await price
             guard !Task.isCancelled, let self else { return }
             for (address, balance) in loaded {
@@ -88,27 +85,5 @@ private extension PortfolioViewModelImpl {
             usd: price.map { FiatFormatter.usd(doge: total, price: $0) },
             note: note
         ))
-    }
-
-    /// The balances that loaded; a failed address is left out.
-    nonisolated static func loadBalances(of addresses: [String], networkManager: NetworkManager) async -> [String: Decimal] {
-        await withTaskGroup(of: (String, Decimal?).self) { group in
-            var result: [String: Decimal] = [:]
-            var next = 0
-            func addTask() {
-                let address = addresses[next]
-                next += 1
-                group.addTask {
-                    let balance = try? await networkManager.loadAddress(address, page: 1).summary.balance
-                    return (address, balance)
-                }
-            }
-            while next < min(maxParallelRequests, addresses.count) { addTask() }
-            for await (address, balance) in group {
-                if let balance { result[address] = balance }
-                if next < addresses.count { addTask() }
-            }
-            return result
-        }
     }
 }
