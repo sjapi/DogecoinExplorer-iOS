@@ -113,6 +113,12 @@ final class AccentRuleUnitTests: XCTestCase {
         }
     }
 
+    func testChartKeepsTheAccentForItsLineOnly() {
+        XCTAssertEqual(LineChartView.lineColor, R.Colors.accent)
+        // the value read off the line is a number like any other
+        XCTAssertEqual(LineChartView.valueColor, .white)
+    }
+
     func testSheetsHaveNeutralHeadingsAndFrames() {
         let qr = Assembly.setupAddressQRModule(address: DogeChainFixtures.address)
         qr.loadViewIfNeeded()

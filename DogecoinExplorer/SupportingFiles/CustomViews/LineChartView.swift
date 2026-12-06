@@ -85,6 +85,11 @@ private struct LineChartDescriptor: AXChartDescriptorRepresentable {
 
 /// The value of the touched point (the last one otherwise) above the line.
 struct LineChartView: View {
+    /// The one accent of a chart: its line and the point on it.
+    static let lineColor = R.Colors.accent
+    /// The value read off the line is white, like every amount.
+    static let valueColor = UIColor.white
+
     let data: LineChartData
 
     @State private var selectedDate: Date?
@@ -99,7 +104,7 @@ struct LineChartView: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(shown.valueText)
                         .font(.dogeSans(.headline))
-                        .foregroundStyle(Color(R.Colors.accent))
+                        .foregroundStyle(Color(Self.valueColor))
                     Text(shown.dateText)
                         .font(.dogeSans(.footnote))
                         .foregroundStyle(Color(R.Colors.lightGray))
@@ -111,7 +116,7 @@ struct LineChartView: View {
                 ForEach(Array(data.points.enumerated()), id: \.offset) { _, point in
                     LineMark(x: .value("Date", point.date), y: .value(data.title, point.value))
                         .interpolationMethod(data.style == .step ? .stepEnd : .linear)
-                        .foregroundStyle(Color(R.Colors.accent))
+                        .foregroundStyle(Color(Self.lineColor))
                         .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                         .accessibilityLabel(point.dateText)
                         .accessibilityValue(point.valueText)
@@ -121,7 +126,7 @@ struct LineChartView: View {
                         .foregroundStyle(Color(R.Colors.lightGray).opacity(0.6))
                         .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
                     PointMark(x: .value("Date", selected.date), y: .value(data.title, selected.value))
-                        .foregroundStyle(Color(R.Colors.accent))
+                        .foregroundStyle(Color(Self.lineColor))
                         .symbolSize(70)
                 }
             }
