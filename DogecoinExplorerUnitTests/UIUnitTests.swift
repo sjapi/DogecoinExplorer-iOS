@@ -116,6 +116,25 @@ final class UIUnitTests: XCTestCase {
         XCTAssertEqual(toasts.first.map { labels(in: $0).first?.text }, "Second")
     }
 
+    func testToastSitsAboveTheTabBar() throws {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let screen = UIViewController()
+        let tabBarController = MainTabBarController(tabs: [.init(title: "Addresses", systemImage: "list.bullet.rectangle",
+                                                                 rootViewController: screen)])
+        window.rootViewController = tabBarController
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        XCTAssertNotNil(screen.view.window)
+
+        screen.showToast(text: "Block not found")
+        window.layoutIfNeeded()
+
+        let toast = try XCTUnwrap(window.subviews.compactMap { $0 as? ToastView }.first)
+        let tabBar = tabBarController.tabBar.convert(tabBarController.tabBar.bounds, to: window)
+        XCTAssertLessThanOrEqual(toast.convert(toast.bounds, to: window).maxY, tabBar.minY)
+    }
+
     func testToastPostsVoiceOverAnnouncement() {
         let originalAnnouncer = ToastView.announce
         defer { ToastView.announce = originalAnnouncer }
