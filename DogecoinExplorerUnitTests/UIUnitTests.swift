@@ -15,6 +15,7 @@ private final class MainViewModelMock: MainViewModel {
     func renameAddress(at indexPath: IndexPath, newName: String?) {}
     func didTapSearchButton(text: String?) {}
     func didSelectAddress(at indexPath: IndexPath) {}
+    func openAddress(_ address: String) {}
 }
 
 private final class AddressInfoViewModelMock: AddressInfoViewModel {

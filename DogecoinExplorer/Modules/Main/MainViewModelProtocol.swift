@@ -23,4 +23,7 @@ protocol MainViewModel {
     func didTapSearchButton(text: String?)
     
     func didSelectAddress(at indexPath: IndexPath)
+
+    /// Loads and shows an address, as a search for it would (a widget link).
+    func openAddress(_ address: String)
 }

@@ -74,6 +74,11 @@ final class MainViewController: UIViewController {
         fatalError("storyboards are incompatible with truth and beauty")
     }
     
+    /// Shows an address a widget link points to.
+    func openAddress(_ address: String) {
+        viewModel.openAddress(address)
+    }
+
     // MARK: - View Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()

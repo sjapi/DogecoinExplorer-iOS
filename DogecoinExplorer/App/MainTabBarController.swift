@@ -24,10 +24,36 @@ final class MainTabBarController: UITabBarController {
     required init?(coder: NSCoder) {
         fatalError("storyboards are incompatible with truth and beauty")
     }
+
+    /// Shows what a widget link points to: its tab at the first screen, and the address on top of it.
+    func open(_ link: DeepLink) {
+        presentedViewController?.dismiss(animated: false)
+        switch link {
+        case .price:
+            select(NetworkViewController.self)
+        case .portfolio:
+            select(MainViewController.self)
+        case .address(let address):
+            select(MainViewController.self)?.openAddress(address)
+        }
+    }
 }
 
 // MARK: - Private Methods
 private extension MainTabBarController {
+    /// Selects the tab whose first screen is a `T`, back at that screen.
+    @discardableResult
+    func select<T: UIViewController>(_: T.Type) -> T? {
+        for (index, controller) in (viewControllers ?? []).enumerated() {
+            guard let navigation = controller as? UINavigationController,
+                  let root = navigation.viewControllers.first as? T else { continue }
+            selectedIndex = index
+            navigation.popToRootViewController(animated: false)
+            return root
+        }
+        return nil
+    }
+
     /// Tab titles do not grow with Dynamic Type: the tab bar shows the large content viewer on a long press instead.
     static let tabTitleFont = UIFont(name: "DogeSans-Regular", size: 12) ?? .systemFont(ofSize: 12)
 

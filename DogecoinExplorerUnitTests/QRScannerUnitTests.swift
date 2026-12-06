@@ -153,4 +153,5 @@ private final class ScannerMainViewModelMock: MainViewModel {
     func renameAddress(at indexPath: IndexPath, newName: String?) {}
     func didTapSearchButton(text: String?) {}
     func didSelectAddress(at indexPath: IndexPath) {}
+    func openAddress(_ address: String) {}
 }

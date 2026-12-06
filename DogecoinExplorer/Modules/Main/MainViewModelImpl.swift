@@ -69,6 +69,10 @@ final class MainViewModelImpl: MainViewModel {
     func didSelectAddress(at indexPath: IndexPath) {
         open(.address(storageManager.trackedAddresses[indexPath.row].address))
     }
+
+    func openAddress(_ address: String) {
+        open(.address(address))
+    }
 }
 
 // MARK: - Private Methods

@@ -25,6 +25,17 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.rootViewController = root
         window?.overrideUserInterfaceStyle = .dark
         window?.makeKeyAndVisible()
+        connectionOptions.urlContexts.first.map { open($0.url) }
+    }
+
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        URLContexts.first.map { open($0.url) }
+    }
+
+    /// A widget tap: `dogeexplorer://…` (`DeepLink`).
+    private func open(_ url: URL) {
+        guard let link = DeepLink(url: url) else { return }
+        (window?.rootViewController as? MainTabBarController)?.open(link)
     }
 }
 
