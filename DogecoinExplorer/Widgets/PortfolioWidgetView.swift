@@ -19,7 +19,9 @@ struct PortfolioWidgetView: View {
     let family: WidgetFamily
 
     var body: some View {
-        content.widgetURL(Self.link.url)
+        content
+            .containerBackground(for: .widget) { WidgetStyle.containerBackground(for: family) }
+            .widgetURL(Self.link.url)
     }
 
     /// "152K", "1.23M": the total in the circle of the Lock Screen.

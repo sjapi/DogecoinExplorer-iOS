@@ -18,6 +18,7 @@ struct PriceWidgetView: View {
 
     var body: some View {
         content
+            .containerBackground(for: .widget) { WidgetStyle.containerBackground(for: family) }
             .widgetURL(Self.link.url)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(entry.accessibilityLabel)

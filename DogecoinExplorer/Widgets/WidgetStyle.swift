@@ -7,6 +7,7 @@
 
 import Charts
 import SwiftUI
+import WidgetKit
 
 enum WidgetStyle {
     static let background = Color(uiColor: R.Colors.background)
@@ -17,6 +18,11 @@ enum WidgetStyle {
     static let up = Color(uiColor: R.Colors.received)
     /// A fall, like an amount going out.
     static let down = Color(uiColor: R.Colors.sent)
+
+    /// Black on the Home Screen; the Lock Screen draws its own.
+    @ViewBuilder static func containerBackground(for family: WidgetFamily) -> some View {
+        if family.isAccessory { Color.clear } else { background }
+    }
 
     /// DogeSans at the app's sizes, growing with Dynamic Type.
     static func font(_ style: Font.TextStyle) -> Font {

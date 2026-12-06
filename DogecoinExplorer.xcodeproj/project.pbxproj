@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		D06E0000000000000000A003 /* GabrielNet in Frameworks */ = {isa = PBXBuildFile; productRef = D06E0000000000000000A002 /* GabrielNet */; };
+		E1D60000000000000000000D /* GabrielNet in Frameworks */ = {isa = PBXBuildFile; productRef = E1D60000000000000000000C /* GabrielNet */; };
+		E1D60000000000000000000E /* DogecoinExplorerWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = E1D600000000000000000001 /* DogecoinExplorerWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -18,20 +20,87 @@
 			remoteGlobalIDString = 10529ED729E87CC600E73212;
 			remoteInfo = DogeExplorerApp_iOS;
 		};
+		E1D600000000000000000010 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 10529ED029E87CC600E73212 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = E1D600000000000000000002;
+			remoteInfo = DogecoinExplorerWidgets;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		E1D60000000000000000000F /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				E1D60000000000000000000E /* DogecoinExplorerWidgets.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DogecoinExplorerUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		10529ED829E87CC600E73212 /* DogecoinExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DogecoinExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		E1D600000000000000000001 /* DogecoinExplorerWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DogecoinExplorerWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
 		D06E0000000000000000F003 /* Exceptions for "DogecoinExplorer" folder in "DogecoinExplorer" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
+				SupportingFiles/DogecoinExplorer.entitlements,
 				SupportingFiles/Info.plist,
 			);
 			target = 10529ED729E87CC600E73212 /* DogecoinExplorer */;
+		};
+		E1D60000000000000000000B /* Exceptions for "DogecoinExplorer" folder in "DogecoinExplorerWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Services/AddressBalances.swift,
+				Services/NetworkManager.swift,
+				SupportingFiles/DogeChainModels/AddressLabelModel.swift,
+				SupportingFiles/DogeChainModels/AddressModel.swift,
+				SupportingFiles/DogeChainModels/BlockModel.swift,
+				SupportingFiles/DogeChainModels/ChartModel.swift,
+				SupportingFiles/DogeChainModels/FeesModel.swift,
+				SupportingFiles/DogeChainModels/NetworkStatusModel.swift,
+				SupportingFiles/DogeChainModels/RichListModel.swift,
+				SupportingFiles/DogeChainModels/SearchResultModel.swift,
+				SupportingFiles/DogeChainModels/SupplyModel.swift,
+				SupportingFiles/DogeChainModels/TransactionInfoModel.swift,
+				SupportingFiles/DogeChainModels/V3Response.swift,
+				SupportingFiles/Extensions/FiatFormatter.swift,
+				SupportingFiles/Extensions/NetworkFormat.swift,
+				"SupportingFiles/Extensions/String+Ext.swift",
+				"SupportingFiles/Extensions/UIColor+RGB.swift",
+				SupportingFiles/Fonts/DogeSansVF.ttf,
+				SupportingFiles/Models/AddressInfoModel.swift,
+				SupportingFiles/Models/DogecoinAddress.swift,
+				SupportingFiles/Models/NetworkError.swift,
+				SupportingFiles/R.swift,
+				Widgets/DeepLink.swift,
+				Widgets/PortfolioEntry.swift,
+				Widgets/PortfolioWidgetView.swift,
+				Widgets/PriceEntry.swift,
+				Widgets/PriceWidgetView.swift,
+				Widgets/WidgetEntryBuilder.swift,
+				Widgets/WidgetSnapshot.swift,
+				Widgets/WidgetStyle.swift,
+			);
+			target = E1D600000000000000000002 /* DogecoinExplorerWidgets */;
+		};
+		E1D60000000000000000000A /* Exceptions for "DogecoinExplorerWidgets" folder in "DogecoinExplorerWidgets" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				DogecoinExplorerWidgets.entitlements,
+				Info.plist,
+			);
+			target = E1D600000000000000000002 /* DogecoinExplorerWidgets */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
@@ -40,6 +109,7 @@
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
 				D06E0000000000000000F003 /* Exceptions for "DogecoinExplorer" folder in "DogecoinExplorer" target */,
+				E1D60000000000000000000B /* Exceptions for "DogecoinExplorer" folder in "DogecoinExplorerWidgets" target */,
 			);
 			path = DogecoinExplorer;
 			sourceTree = "<group>";
@@ -47,6 +117,14 @@
 		D06E0000000000000000F002 /* DogecoinExplorerUnitTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = DogecoinExplorerUnitTests;
+			sourceTree = "<group>";
+		};
+		E1D600000000000000000009 /* DogecoinExplorerWidgets */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				E1D60000000000000000000A /* Exceptions for "DogecoinExplorerWidgets" folder in "DogecoinExplorerWidgets" target */,
+			);
+			path = DogecoinExplorerWidgets;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -67,6 +145,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E1D600000000000000000004 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E1D60000000000000000000D /* GabrielNet in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -75,6 +161,7 @@
 			children = (
 				D06E0000000000000000F001 /* DogecoinExplorer */,
 				D06E0000000000000000F002 /* DogecoinExplorerUnitTests */,
+				E1D600000000000000000009 /* DogecoinExplorerWidgets */,
 				10529ED929E87CC600E73212 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -84,6 +171,7 @@
 			children = (
 				10529ED829E87CC600E73212 /* DogecoinExplorer.app */,
 				1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */,
+				E1D600000000000000000001 /* DogecoinExplorerWidgets.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -119,10 +207,12 @@
 				10529ED429E87CC600E73212 /* Sources */,
 				10529ED529E87CC600E73212 /* Frameworks */,
 				10529ED629E87CC600E73212 /* Resources */,
+				E1D60000000000000000000F /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				E1D600000000000000000011 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				D06E0000000000000000F001 /* DogecoinExplorer */,
@@ -134,6 +224,29 @@
 			);
 			productReference = 10529ED829E87CC600E73212 /* DogecoinExplorer.app */;
 			productType = "com.apple.product-type.application";
+		};
+		E1D600000000000000000002 /* DogecoinExplorerWidgets */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E1D600000000000000000006 /* Build configuration list for PBXNativeTarget "DogecoinExplorerWidgets" */;
+			buildPhases = (
+				E1D600000000000000000003 /* Sources */,
+				E1D600000000000000000004 /* Frameworks */,
+				E1D600000000000000000005 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				E1D600000000000000000009 /* DogecoinExplorerWidgets */,
+			);
+			name = DogecoinExplorerWidgets;
+			packageProductDependencies = (
+				E1D60000000000000000000C /* GabrielNet */,
+			);
+			productName = DogecoinExplorerWidgets;
+			productReference = E1D600000000000000000001 /* DogecoinExplorerWidgets.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -151,6 +264,9 @@
 					};
 					10529ED729E87CC600E73212 = {
 						CreatedOnToolsVersion = 14.3;
+					};
+					E1D600000000000000000002 = {
+						CreatedOnToolsVersion = 26.3;
 					};
 				};
 			};
@@ -172,6 +288,7 @@
 			targets = (
 				10529ED729E87CC600E73212 /* DogecoinExplorer */,
 				1047F72D29F9897D00B46708 /* DogecoinExplorerUnitTests */,
+				E1D600000000000000000002 /* DogecoinExplorerWidgets */,
 			);
 		};
 /* End PBXProject section */
@@ -185,6 +302,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		10529ED629E87CC600E73212 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		E1D600000000000000000005 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -208,6 +332,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		E1D600000000000000000003 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -215,6 +346,11 @@
 			isa = PBXTargetDependency;
 			target = 10529ED729E87CC600E73212 /* DogecoinExplorer */;
 			targetProxy = 1047F73229F9897D00B46708 /* PBXContainerItemProxy */;
+		};
+		E1D600000000000000000011 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = E1D600000000000000000002 /* DogecoinExplorerWidgets */;
+			targetProxy = E1D600000000000000000010 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -376,6 +512,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DogecoinExplorer/SupportingFiles/DogecoinExplorer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -409,6 +546,7 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = DogecoinExplorer/SupportingFiles/DogecoinExplorer.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
@@ -431,6 +569,64 @@
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		E1D600000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DogecoinExplorerWidgets/DogecoinExplorerWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RYP579LK57;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DogecoinExplorerWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DogeExplorer;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "sjapi.DogeExplorerApp-iOS.Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 6.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		E1D600000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = DogecoinExplorerWidgets/DogecoinExplorerWidgets.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RYP579LK57;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DogecoinExplorerWidgets/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = DogeExplorer;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "sjapi.DogeExplorerApp-iOS.Widgets";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = 1;
@@ -467,6 +663,15 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		E1D600000000000000000006 /* Build configuration list for PBXNativeTarget "DogecoinExplorerWidgets" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				E1D600000000000000000007 /* Debug */,
+				E1D600000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
 
 /* Begin XCLocalSwiftPackageReference section */
@@ -478,6 +683,10 @@
 
 /* Begin XCSwiftPackageProductDependency section */
 		D06E0000000000000000A002 /* GabrielNet */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = GabrielNet;
+		};
+		E1D60000000000000000000C /* GabrielNet */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = GabrielNet;
 		};
