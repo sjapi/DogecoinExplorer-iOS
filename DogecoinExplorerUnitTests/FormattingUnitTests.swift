@@ -58,6 +58,18 @@ final class FormattingUnitTests: XCTestCase {
         XCTAssertEqual("1.005".formatNumberString(), "1,00 DOGE")
     }
     
+    func testWholeAmountsFromAMillionDropTheirZeroDecimals() {
+        // the rule: at least 1 000 000 and whole
+        XCTAssertEqual("5256000000".formatNumberString(), "5 256 000 000 DOGE")
+        XCTAssertEqual("1000000.00000000".formatNumberString(), "1 000 000 DOGE")
+        XCTAssertEqual("-2000000".formatNumberString(), "-2 000 000 DOGE")
+        // not whole, or below a million: two decimals as before
+        XCTAssertEqual("1000000.5".formatNumberString(), "1 000 000,50 DOGE")
+        XCTAssertEqual("27164003668.40".formatNumberString(), "27 164 003 668,40 DOGE")
+        XCTAssertEqual("999999".formatNumberString(), "999 999,00 DOGE")
+        XCTAssertEqual("10000".formatNumberString(), "10 000,00 DOGE")
+    }
+    
     func testUnixTimeShortenFormatting() throws {
         // 1386273600 is 2013-12-05 20:00 UTC: the day depends on the time zone, never on the machine
         let utc = TimeZone(identifier: "UTC")!

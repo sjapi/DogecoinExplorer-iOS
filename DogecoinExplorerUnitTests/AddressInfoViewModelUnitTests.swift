@@ -209,7 +209,7 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         let sut = makeViewModel(total: 10, firstPage: TestData.transactions(0..<10))
         let recorder = StateRecorder(sut.observableViewState)
         sut.viewDidLoad()
-        network.summary = { _ in TestData.summary(balance: "25", total: 11) }
+        network.summary = { _ in TestData.summary(balance: "25", total: 1488) }
         network.page = { _, _ in TestData.transactions(0..<10) }
 
         sut.refresh()
@@ -217,7 +217,7 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(network.requestedPages, [1])
         XCTAssertEqual(sut.formattedBalance, "25,00 DOGE")
-        XCTAssertEqual(sut.totalTransactionsCount, "11")
+        XCTAssertEqual(sut.totalTransactionsCount, "1 488")
         XCTAssertFalse(sut.allTransactionsLoaded)
     }
 

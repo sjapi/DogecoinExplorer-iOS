@@ -103,7 +103,7 @@ final class NetworkViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(value("Total supply", in: "Supply"), "157 046 402 859,07 DOGE")
         XCTAssertEqual(value("Per block", in: "Supply"), "10 000,00 DOGE")
-        XCTAssertEqual(value("Per year", in: "Supply"), "5 259 600 000,00 DOGE")
+        XCTAssertEqual(value("Per year", in: "Supply"), "5 259 600 000 DOGE")
         XCTAssertEqual(value("Inflation, next 12 months", in: "Supply"), "3,35 %")
     }
 

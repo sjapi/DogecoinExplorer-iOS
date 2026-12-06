@@ -64,8 +64,8 @@ final class TransactionInfoViewModelImpl: TransactionInfoViewModel {
     func title(for section: Int) -> String? {
         switch TransactionInfoSection(rawValue: section) {
         case .details: return "Details"
-        case .inputs: return "Inputs (\(inputs.count))"
-        case .outputs: return "Outputs (\(outputs.count))"
+        case .inputs: return "Inputs (\(NetworkFormat.integer(inputs.count)))"
+        case .outputs: return "Outputs (\(NetworkFormat.integer(outputs.count)))"
         case .header, nil: return nil
         }
     }
@@ -192,7 +192,7 @@ private extension TransactionInfoViewModelImpl {
             rows.append(.init(kind: .feeRate, title: "Fee rate", value: NetworkFormat.feeRate(koinuPerByte: koinuPerByte), isLink: false))
         }
         if let size = transaction.size {
-            rows.append(.init(kind: .size, title: "Size", value: "\(NetworkFormat.integer(size)) bytes", isLink: false))
+            rows.append(.init(kind: .size, title: "Size", value: NetworkFormat.bytes(size), isLink: false))
         }
         if let totalOut = transaction.outputsValue {
             rows.append(.init(kind: .totalOut, title: "Total out", value: totalOut.formatNumberString() + usdLine(for: totalOut), isLink: false))

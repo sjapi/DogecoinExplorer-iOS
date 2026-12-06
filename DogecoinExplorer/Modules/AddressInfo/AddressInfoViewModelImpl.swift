@@ -86,7 +86,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     }
 
     var totalTransactionsCount: String {
-        return "\(addressInfoModel.summary.txsTotal)"
+        return NetworkFormat.integer(addressInfoModel.summary.txsTotal)
     }
 
     var isTracked: Bool {

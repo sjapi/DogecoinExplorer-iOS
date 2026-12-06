@@ -54,7 +54,7 @@ final class BalanceHistoryUnitTests: XCTestCase {
                                      isComplete: false, now: time + 10)
 
         XCTAssertEqual(history.caption,
-                       "Only the last 1 of 1234 transactions, since \(time.formatUnixTime(style: .shorten)). Load more to go further back")
+                       "Only the last 1 of 1 234 transactions, since \(time.formatUnixTime(style: .shorten)). Load more to go further back")
     }
 }
 

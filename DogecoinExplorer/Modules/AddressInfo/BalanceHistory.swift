@@ -52,9 +52,11 @@ struct BalanceHistory: Equatable {
     /// Says how far back the line goes.
     var caption: String {
         if isComplete {
-            return "All \(loadedTransactions) transactions"
+            return "All \(NetworkFormat.integer(loadedTransactions)) transactions"
         }
+        let loaded = NetworkFormat.integer(loadedTransactions)
+        let total = NetworkFormat.integer(totalTransactions)
         let since = points.first.map { ($0.time + 1).formatUnixTime(style: .shorten) } ?? ""
-        return "Only the last \(loadedTransactions) of \(totalTransactions) transactions, since \(since). Load more to go further back"
+        return "Only the last \(loaded) of \(total) transactions, since \(since). Load more to go further back"
     }
 }

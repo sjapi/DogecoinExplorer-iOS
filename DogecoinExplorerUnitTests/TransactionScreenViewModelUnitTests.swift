@@ -109,7 +109,7 @@ final class TransactionScreenViewModelUnitTests: XCTestCase {
         XCTAssertEqual(detail(.fee, in: sut)?.value, "0,00226 DOGE\n≈ 0,0001 USD at the time")
         // 226 000 koinu / 225 bytes = 1 004,4 koinu a byte = 0,010044 DOGE/kB
         XCTAssertEqual(detail(.feeRate, in: sut)?.value, "0,01 DOGE/kB")
-        XCTAssertEqual(detail(.size, in: sut)?.value, "225 bytes")
+        XCTAssertEqual(detail(.size, in: sut)?.value, "225 B")
     }
 
     func testTappingTheBlockOpensIt() throws {

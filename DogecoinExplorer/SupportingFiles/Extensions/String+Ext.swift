@@ -27,22 +27,32 @@ extension String {
     private static let amountFormatter = makeAmountFormatter(maximumFractionDigits: 2)
     /// Below 1 DOGE, up to the 8 decimals of a koinu: a fee is "0,00226 DOGE", not "0,00 DOGE".
     private static let smallAmountFormatter = makeAmountFormatter(maximumFractionDigits: 8)
+    /// A whole amount of a million or more has no ",00": "5 256 000 000 DOGE".
+    private static let wholeAmountFormatter = makeAmountFormatter(minimumFractionDigits: 0, maximumFractionDigits: 0)
+    private static let wholeAmountThreshold: Decimal = 1_000_000
     
-    private static func makeAmountFormatter(maximumFractionDigits: Int) -> NumberFormatter {
+    private static func makeAmountFormatter(minimumFractionDigits: Int = 2, maximumFractionDigits: Int) -> NumberFormatter {
         let formatter = NumberFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.numberStyle = .decimal
         formatter.usesGroupingSeparator = true
         formatter.groupingSeparator = " "
         formatter.decimalSeparator = ","
-        formatter.minimumFractionDigits = 2
+        formatter.minimumFractionDigits = minimumFractionDigits
         formatter.maximumFractionDigits = maximumFractionDigits
         return formatter
     }
     
     func formatNumberString() -> String {
         guard let number = Decimal(string: self, locale: Locale(identifier: "en_US_POSIX")) else { return self }
-        let formatter = abs(number) < 1 ? Self.smallAmountFormatter : Self.amountFormatter
+        let formatter: NumberFormatter
+        if abs(number) < 1 {
+            formatter = Self.smallAmountFormatter
+        } else if abs(number) >= Self.wholeAmountThreshold, number == number.wholePart {
+            formatter = Self.wholeAmountFormatter
+        } else {
+            formatter = Self.amountFormatter
+        }
         if let result = formatter.string(for: number) {
             return "\(result) DOGE"
         } else {
@@ -52,5 +62,15 @@ extension String {
     
     func getRange(of substring: String) -> NSRange {
         return (self as NSString).range(of: substring)
+    }
+}
+
+private extension Decimal {
+    /// Without what is after the decimal point.
+    var wholePart: Decimal {
+        var value = self
+        var result = Decimal()
+        NSDecimalRound(&result, &value, 0, sign == .minus ? .up : .down)
+        return result
     }
 }
