@@ -120,7 +120,7 @@ final class TransactionScreenViewModelUnitTests: XCTestCase {
 
         let outputs = entries(.outputs, in: sut)
         XCTAssertEqual(outputs.map(\.isViewedAddress), [false, true])
-        XCTAssertEqual(outputs.map(\.canOpen), [true, false])
+        XCTAssertEqual(outputs.map(\.canOpen), [true, true])
         XCTAssertEqual(outputs[1].amount, "0,02 DOGE")
         XCTAssertEqual(entries(.inputs, in: sut).map(\.isViewedAddress), [false])
         XCTAssertEqual(sut.title(for: TransactionInfoSection.outputs.rawValue), "Outputs (2)")
@@ -143,11 +143,23 @@ final class TransactionScreenViewModelUnitTests: XCTestCase {
         XCTAssertTrue(recorder.states.contains { if case .finishLoader = $0 { true } else { false } })
     }
 
-    func testTappingTheViewedAddressCopiesIt() throws {
+    func testTappingTheViewedAddressGoesBackToItWithoutLoading() throws {
+        let sut = makeViewModel(try realTransaction(), viewedAddress: DogeChainFixtures.address)
+        let recorder = StateRecorder(sut.observableViewState)
+        var requested: [String] = []
+        network.summary = { address in requested.append(address); return TestData.summary(balance: "1", total: 0) }
+
+        sut.didTapCell(at: IndexPath(row: 1, section: TransactionInfoSection.outputs.rawValue))
+
+        guard case .returnToViewedAddress = recorder.states.last else { return XCTFail("did not go back: \(recorder.states)") }
+        XCTAssertEqual(requested, [])
+    }
+
+    func testCopyingAnAddressStaysAvailable() throws {
         let sut = makeViewModel(try realTransaction(), viewedAddress: DogeChainFixtures.address)
         let recorder = StateRecorder(sut.observableViewState)
 
-        sut.didTapCell(at: IndexPath(row: 1, section: TransactionInfoSection.outputs.rawValue))
+        sut.copyAddress(at: IndexPath(row: 1, section: TransactionInfoSection.outputs.rawValue))
 
         guard case .copy(let text, _) = recorder.states.last else { return XCTFail("not copied: \(recorder.states)") }
         XCTAssertEqual(text, DogeChainFixtures.address)

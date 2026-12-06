@@ -25,6 +25,22 @@ final class TransactionScreenUIUnitTests: XCTestCase {
         viewController.tableView(viewController.tableView, cellForRowAt: IndexPath(row: row, section: section.rawValue))
     }
 
+    func testViewedAddressLooksLikeALinkAndGoesBackToTheAddressScreen() throws {
+        let viewController = try makeViewController(viewedAddress: DogeChainFixtures.address)
+        let addressScreen = UIViewController()
+        let navigation = UINavigationController(rootViewController: addressScreen)
+        navigation.pushViewController(viewController, animated: false)
+        let indexPath = IndexPath(row: 1, section: TransactionInfoSection.outputs.rawValue)
+
+        let cell = viewController.tableView(viewController.tableView, cellForRowAt: indexPath)
+        XCTAssertTrue(cell.accessibilityTraits.contains(.button))
+        XCTAssertEqual(cell.accessibilityHint, "Goes back to the address")
+
+        viewController.tableView(viewController.tableView, didSelectRowAt: indexPath)
+
+        XCTAssertTrue(navigation.viewControllers.last === addressScreen)
+    }
+
     func testDetailsAreOneCard() throws {
         let viewController = try makeViewController(viewedAddress: nil)
         XCTAssertEqual(viewController.tableView(viewController.tableView, numberOfRowsInSection: TransactionInfoSection.details.rawValue), 1)

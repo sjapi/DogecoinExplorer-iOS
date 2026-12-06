@@ -23,6 +23,9 @@ enum TransactionInfoState {
 
     case pushAddress(model: AddressInfoModel)
 
+    /// The address the transaction was opened from was tapped: its screen is the one before this.
+    case returnToViewedAddress
+
     case message(text: String)
 }
 

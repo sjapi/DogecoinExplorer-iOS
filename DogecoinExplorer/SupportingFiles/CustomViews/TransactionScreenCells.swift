@@ -308,6 +308,6 @@ final class TransactionEntryCell: TransactionCardCell {
 
         accessibilityLabel = entry.accessibilityLabel
         accessibilityTraits = entry.canOpen ? .button : .staticText
-        accessibilityHint = entry.canOpen ? "Opens the address" : (entry.isViewedAddress ? "Copies the address" : nil)
+        accessibilityHint = entry.isViewedAddress ? "Goes back to the address" : (entry.canOpen ? "Opens the address" : nil)
     }
 }

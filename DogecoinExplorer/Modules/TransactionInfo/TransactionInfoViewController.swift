@@ -74,6 +74,8 @@ private extension TransactionInfoViewController {
                 loader.stopLoading()
             case .pushAddress(let model):
                 navigationController?.pushViewController(Assembly.setupAddressInfoModule(model: model), animated: true)
+            case .returnToViewedAddress:
+                navigationController?.popViewController(animated: true)
             case .message(let text):
                 showToast(text: text)
             }
@@ -171,9 +173,9 @@ extension TransactionInfoViewController {
                     self?.viewModel.copyAddress(at: indexPath)
                 }]
                 if entry.canOpen {
-                    actions.append(UIAction(title: "Open address", image: UIImage(systemName: "arrow.right.circle")) { _ in
-                        self?.viewModel.openAddress(at: indexPath)
-                    })
+                    actions.insert(UIAction(title: "Open address", image: UIImage(systemName: "arrow.right.circle")) { _ in
+                        self?.viewModel.didTapCell(at: indexPath)
+                    }, at: 0)
                 }
                 return UIMenu(children: actions)
             })

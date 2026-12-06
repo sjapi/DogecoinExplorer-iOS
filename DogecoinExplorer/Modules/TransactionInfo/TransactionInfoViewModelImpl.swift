@@ -87,10 +87,10 @@ final class TransactionInfoViewModelImpl: TransactionInfoViewModel {
             }
         case .inputs, .outputs:
             let entry = entryRow(at: indexPath)
-            if entry.canOpen {
+            if entry.isViewedAddress {
+                observableViewState.value = .returnToViewedAddress
+            } else if entry.canOpen {
                 openAddress(at: indexPath)
-            } else if entry.isViewedAddress {
-                copyAddress(at: indexPath)
             }
         case .header, nil:
             break
@@ -208,7 +208,7 @@ private extension TransactionInfoViewModelImpl {
             .compactMap { $0 }
             .joined(separator: ", ")
         return TransactionEntryRow(address: address, addressText: addressText, amount: amount,
-                                   isViewedAddress: isViewed, canOpen: address != nil && !isViewed,
+                                   isViewedAddress: isViewed, canOpen: address != nil,
                                    accessibilityLabel: label)
     }
 }
