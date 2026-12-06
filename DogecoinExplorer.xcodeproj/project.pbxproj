@@ -3,78 +3,11 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 56;
+	objectVersion = 77;
 	objects = {
 
 /* Begin PBXBuildFile section */
 		D06E0000000000000000A003 /* GabrielNet in Frameworks */ = {isa = PBXBuildFile; productRef = D06E0000000000000000A002 /* GabrielNet */; };
-		1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1047F73029F9897D00B46708 /* FormattingUnitTests.swift */; };
-		39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */; };
-		8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */; };
-		2C8F270667444E1BB28A95E4 /* ProjectConfigurationUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2B83C52E9E4E4F50B9060B98 /* ProjectConfigurationUnitTests.swift */; };
-		E377B00425C04C4EB7EFD754 /* MainViewModelUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */; };
-		BCD4FDA9076B4CF0B286B7EA /* AddressInfoViewModelUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */; };
-		D83EC8A6282C4BB1AA7C906F /* UIUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD945A7043584041B8333793 /* UIUnitTests.swift */; };
-		B553A8C9485F4EA0881BA66C /* InMemoryStorageManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58FA34FC44242E3A5DB7208 /* InMemoryStorageManagerUnitTests.swift */; };
-		0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */; };
-		104F23D72A6935F500B6B303 /* AddressInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D62A6935F500B6B303 /* AddressInfoModel.swift */; };
-		104F23D92A69360900B6B303 /* NetworkError.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23D82A69360900B6B303 /* NetworkError.swift */; };
-		867EDF03E5E34B7D83204508 /* DogecoinAddress.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4F939DCDE0ED442699356D0C /* DogecoinAddress.swift */; };
-		104F23DB2A698BBF00B6B303 /* InformationSectionView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23DA2A698BBF00B6B303 /* InformationSectionView.swift */; };
-		104F23DD2A69E7C400B6B303 /* MainViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23DC2A69E7C300B6B303 /* MainViewState.swift */; };
-		104F23DF2A69E7DC00B6B303 /* AddressInfoViewState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23DE2A69E7DC00B6B303 /* AddressInfoViewState.swift */; };
-		104F23E12A69ED5000B6B303 /* MainViewModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23E02A69ED5000B6B303 /* MainViewModelProtocol.swift */; };
-		104F23E32A69ED7500B6B303 /* AddressInfoViewModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23E22A69ED7500B6B303 /* AddressInfoViewModelProtocol.swift */; };
-		104F23E52A6A885000B6B303 /* InMemoryStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23E42A6A885000B6B303 /* InMemoryStorageManager.swift */; };
-		104F23E82A6AB16200B6B303 /* TransactionInfoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23E72A6AB16200B6B303 /* TransactionInfoViewController.swift */; };
-		104F23EA2A6AB20100B6B303 /* TransactionInfoViewModelImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23E92A6AB20100B6B303 /* TransactionInfoViewModelImpl.swift */; };
-		104F23EC2A6AB21A00B6B303 /* TransactionInfoViewModelProtocol.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23EB2A6AB21A00B6B303 /* TransactionInfoViewModelProtocol.swift */; };
-		104F23EE2A6AD6C400B6B303 /* TransactionDetailCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23ED2A6AD6C400B6B303 /* TransactionDetailCell.swift */; };
-		104F23F02A6AD70B00B6B303 /* TransactionInOutputCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23EF2A6AD70B00B6B303 /* TransactionInOutputCell.swift */; };
-		104F23F22A6AED1500B6B303 /* TransactionsListModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F23F12A6AED1500B6B303 /* TransactionsListModel.swift */; };
-		104F24062A6FE98E00B6B303 /* TransactionInfoState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 104F24052A6FE98E00B6B303 /* TransactionInfoState.swift */; };
-		10529EDC29E87CC600E73212 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10529EDB29E87CC600E73212 /* AppDelegate.swift */; };
-		10529EDE29E87CC600E73212 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10529EDD29E87CC600E73212 /* SceneDelegate.swift */; };
-		10529EE529E87CC700E73212 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 10529EE429E87CC700E73212 /* Assets.xcassets */; };
-		10529EE829E87CC700E73212 /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 10529EE629E87CC700E73212 /* LaunchScreen.storyboard */; };
-		107C7CB42A13D04B004DFB06 /* DogeSansVF.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 107C7CB32A13D04B004DFB06 /* DogeSansVF.ttf */; };
-		D06E0000000000000000C002 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D06E0000000000000000C001 /* PrivacyInfo.xcprivacy */; };
-		107C7CB62A13D066004DFB06 /* UIFont+DogeSans.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107C7CB52A13D066004DFB06 /* UIFont+DogeSans.swift */; };
-		107C7CB82A13D5BB004DFB06 /* TrackedAddressCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107C7CB72A13D5BB004DFB06 /* TrackedAddressCell.swift */; };
-		107C7CE42A13F81A004DFB06 /* TrackingStateButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 107C7CE32A13F81A004DFB06 /* TrackingStateButton.swift */; };
-		108193432A66DEE80030259F /* ToastView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108193422A66DEE80030259F /* ToastView.swift */; };
-		108193452A66E2D90030259F /* SupportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108193442A66E2D90030259F /* SupportView.swift */; };
-		108193472A66F03D0030259F /* UIViewController+TextFieldAlert.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108193462A66F03D0030259F /* UIViewController+TextFieldAlert.swift */; };
-		108CA9F629F5CB86003582B6 /* TransactionCell.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108CA9F529F5CB86003582B6 /* TransactionCell.swift */; };
-		108CA9FC29F6B92B003582B6 /* InformationCardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108CA9FB29F6B92B003582B6 /* InformationCardView.swift */; };
-		108F6F2B2A68180E00E92AB8 /* LoaderView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108F6F2A2A68180E00E92AB8 /* LoaderView.swift */; };
-		108F6F322A682A2200E92AB8 /* Observable.swift in Sources */ = {isa = PBXBuildFile; fileRef = 108F6F312A682A2200E92AB8 /* Observable.swift */; };
-		441B196B27174F2B9AB4CF83 /* TaskBag.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */; };
-		109CD0A929FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */; };
-		10A42D5A29E9B18C00BE04B9 /* MainViewModelImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D5929E9B18C00BE04B9 /* MainViewModelImpl.swift */; };
-		10A42D5C29E9B19F00BE04B9 /* MainViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D5B29E9B19F00BE04B9 /* MainViewController.swift */; };
-		10A42D6529E9B2D400BE04B9 /* AddressInfoViewModelImpl.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D6429E9B2D400BE04B9 /* AddressInfoViewModelImpl.swift */; };
-		10A42D6729E9B2E800BE04B9 /* AddressInfoViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D6629E9B2E800BE04B9 /* AddressInfoViewController.swift */; };
-		10A42D6929E9B76700BE04B9 /* R.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D6829E9B76700BE04B9 /* R.swift */; };
-		10A42D6C29E9B9E400BE04B9 /* Assembly.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D6B29E9B9E400BE04B9 /* Assembly.swift */; };
-		10A42D7229EB1D5300BE04B9 /* String+Ext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D7129EB1D5300BE04B9 /* String+Ext.swift */; };
-		10A42D7829EB532A00BE04B9 /* NetworkManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10A42D7729EB532A00BE04B9 /* NetworkManager.swift */; };
-		10BA60EE29EDF98E005FCE80 /* Int+UnixTime.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BA60ED29EDF98E005FCE80 /* Int+UnixTime.swift */; };
-		10BAD4122A14280700D4BAAF /* UIStackView+Separators.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BAD4112A14280700D4BAAF /* UIStackView+Separators.swift */; };
-		10BC29AA2A7319D000D5746E /* TransactionCellViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10BC29A92A7319D000D5746E /* TransactionCellViewModel.swift */; };
-		10CF63072A155F91003C124E /* ScrollableStackView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CF63062A155F91003C124E /* ScrollableStackView.swift */; };
-		10CF630B2A156A67003C124E /* SelfSizedTableView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CF630A2A156A67003C124E /* SelfSizedTableView.swift */; };
-		10CF630D2A163C24003C124E /* TitleView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CF630C2A163C24003C124E /* TitleView.swift */; };
-		10CF630F2A16415E003C124E /* UIColor+RGB.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CF630E2A16415E003C124E /* UIColor+RGB.swift */; };
-		10CF63112A166BCA003C124E /* EmptyView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10CF63102A166BCA003C124E /* EmptyView.swift */; };
-		10ED20AD29F1DFFD008302EA /* LoaderButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED20AC29F1DFFD008302EA /* LoaderButton.swift */; };
-		10ED211329F33270008302EA /* BalanceModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED211229F33270008302EA /* BalanceModel.swift */; };
-		10ED211729F332B3008302EA /* TransactionsCountModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED211629F332B3008302EA /* TransactionsCountModel.swift */; };
-		10ED211929F332C1008302EA /* TransactionsPageModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED211829F332C1008302EA /* TransactionsPageModel.swift */; };
-		10ED211B29F332D5008302EA /* TransactionInfoModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED211A29F332D5008302EA /* TransactionInfoModel.swift */; };
-		10ED216529F40A15008302EA /* AddressesTrackingDataModel.xcdatamodeld in Sources */ = {isa = PBXBuildFile; fileRef = 10ED216329F40A15008302EA /* AddressesTrackingDataModel.xcdatamodeld */; };
-		10ED216829F40A64008302EA /* TrackedAddressEntity.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED216629F40A64008302EA /* TrackedAddressEntity.swift */; };
-		10ED216C29F40AFF008302EA /* CoreDataStorageManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10ED216B29F40AFF008302EA /* CoreDataStorageManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -89,77 +22,34 @@
 
 /* Begin PBXFileReference section */
 		1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = DogecoinExplorerUnitTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		1047F73029F9897D00B46708 /* FormattingUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FormattingUnitTests.swift; sourceTree = "<group>"; };
-		CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BenchmarkTests.swift; sourceTree = "<group>"; };
-		F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManagerUnitTests.swift; sourceTree = "<group>"; };
-		2B83C52E9E4E4F50B9060B98 /* ProjectConfigurationUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProjectConfigurationUnitTests.swift; sourceTree = "<group>"; };
-		893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelUnitTests.swift; sourceTree = "<group>"; };
-		C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewModelUnitTests.swift; sourceTree = "<group>"; };
-		AD945A7043584041B8333793 /* UIUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UIUnitTests.swift; sourceTree = "<group>"; };
-		B58FA34FC44242E3A5DB7208 /* InMemoryStorageManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryStorageManagerUnitTests.swift; sourceTree = "<group>"; };
-		1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogeChainModelsUnitTests.swift; sourceTree = "<group>"; };
-		104F23D62A6935F500B6B303 /* AddressInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoModel.swift; sourceTree = "<group>"; };
-		104F23D82A69360900B6B303 /* NetworkError.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkError.swift; sourceTree = "<group>"; };
-		4F939DCDE0ED442699356D0C /* DogecoinAddress.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DogecoinAddress.swift; sourceTree = "<group>"; };
-		104F23DA2A698BBF00B6B303 /* InformationSectionView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationSectionView.swift; sourceTree = "<group>"; };
-		104F23DC2A69E7C300B6B303 /* MainViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewState.swift; sourceTree = "<group>"; };
-		104F23DE2A69E7DC00B6B303 /* AddressInfoViewState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewState.swift; sourceTree = "<group>"; };
-		104F23E02A69ED5000B6B303 /* MainViewModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelProtocol.swift; sourceTree = "<group>"; };
-		104F23E22A69ED7500B6B303 /* AddressInfoViewModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewModelProtocol.swift; sourceTree = "<group>"; };
-		104F23E42A6A885000B6B303 /* InMemoryStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InMemoryStorageManager.swift; sourceTree = "<group>"; };
-		104F23E72A6AB16200B6B303 /* TransactionInfoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInfoViewController.swift; sourceTree = "<group>"; };
-		104F23E92A6AB20100B6B303 /* TransactionInfoViewModelImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInfoViewModelImpl.swift; sourceTree = "<group>"; };
-		104F23EB2A6AB21A00B6B303 /* TransactionInfoViewModelProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInfoViewModelProtocol.swift; sourceTree = "<group>"; };
-		104F23ED2A6AD6C400B6B303 /* TransactionDetailCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionDetailCell.swift; sourceTree = "<group>"; };
-		104F23EF2A6AD70B00B6B303 /* TransactionInOutputCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInOutputCell.swift; sourceTree = "<group>"; };
-		104F23F12A6AED1500B6B303 /* TransactionsListModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsListModel.swift; sourceTree = "<group>"; };
-		104F24052A6FE98E00B6B303 /* TransactionInfoState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInfoState.swift; sourceTree = "<group>"; };
 		10529ED829E87CC600E73212 /* DogecoinExplorer.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DogecoinExplorer.app; sourceTree = BUILT_PRODUCTS_DIR; };
-		10529EDB29E87CC600E73212 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
-		10529EDD29E87CC600E73212 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		10529EE429E87CC700E73212 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
-		10529EE729E87CC700E73212 /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
-		10529EE929E87CC700E73212 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-		107C7CB32A13D04B004DFB06 /* DogeSansVF.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = DogeSansVF.ttf; sourceTree = "<group>"; };
-		D06E0000000000000000C001 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		107C7CB52A13D066004DFB06 /* UIFont+DogeSans.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIFont+DogeSans.swift"; sourceTree = "<group>"; };
-		107C7CB72A13D5BB004DFB06 /* TrackedAddressCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedAddressCell.swift; sourceTree = "<group>"; };
-		107C7CE32A13F81A004DFB06 /* TrackingStateButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackingStateButton.swift; sourceTree = "<group>"; };
-		108193422A66DEE80030259F /* ToastView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ToastView.swift; sourceTree = "<group>"; };
-		108193442A66E2D90030259F /* SupportView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SupportView.swift; sourceTree = "<group>"; };
-		108193462A66F03D0030259F /* UIViewController+TextFieldAlert.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIViewController+TextFieldAlert.swift"; sourceTree = "<group>"; };
-		108CA9F529F5CB86003582B6 /* TransactionCell.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionCell.swift; sourceTree = "<group>"; };
-		108CA9FB29F6B92B003582B6 /* InformationCardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InformationCardView.swift; sourceTree = "<group>"; };
-		108F6F2A2A68180E00E92AB8 /* LoaderView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoaderView.swift; sourceTree = "<group>"; };
-		108F6F312A682A2200E92AB8 /* Observable.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Observable.swift; sourceTree = "<group>"; };
-		1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskBag.swift; sourceTree = "<group>"; };
-		109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataManagerUnitTests.swift; sourceTree = "<group>"; };
-		10A42D5929E9B18C00BE04B9 /* MainViewModelImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewModelImpl.swift; sourceTree = "<group>"; };
-		10A42D5B29E9B19F00BE04B9 /* MainViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainViewController.swift; sourceTree = "<group>"; };
-		10A42D6429E9B2D400BE04B9 /* AddressInfoViewModelImpl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewModelImpl.swift; sourceTree = "<group>"; };
-		10A42D6629E9B2E800BE04B9 /* AddressInfoViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AddressInfoViewController.swift; sourceTree = "<group>"; };
-		10A42D6829E9B76700BE04B9 /* R.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = R.swift; sourceTree = "<group>"; };
-		10A42D6B29E9B9E400BE04B9 /* Assembly.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Assembly.swift; sourceTree = "<group>"; };
-		10A42D7129EB1D5300BE04B9 /* String+Ext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "String+Ext.swift"; sourceTree = "<group>"; };
-		10A42D7729EB532A00BE04B9 /* NetworkManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkManager.swift; sourceTree = "<group>"; };
-		10BA60ED29EDF98E005FCE80 /* Int+UnixTime.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Int+UnixTime.swift"; sourceTree = "<group>"; };
-		10BAD4112A14280700D4BAAF /* UIStackView+Separators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIStackView+Separators.swift"; sourceTree = "<group>"; };
-		10BC29A92A7319D000D5746E /* TransactionCellViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionCellViewModel.swift; sourceTree = "<group>"; };
-		10CF63062A155F91003C124E /* ScrollableStackView.swift */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.swift; path = ScrollableStackView.swift; sourceTree = "<group>"; };
-		10CF630A2A156A67003C124E /* SelfSizedTableView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SelfSizedTableView.swift; sourceTree = "<group>"; };
-		10CF630C2A163C24003C124E /* TitleView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TitleView.swift; sourceTree = "<group>"; };
-		10CF630E2A16415E003C124E /* UIColor+RGB.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "UIColor+RGB.swift"; sourceTree = "<group>"; };
-		10CF63102A166BCA003C124E /* EmptyView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = EmptyView.swift; sourceTree = "<group>"; };
-		10ED20AC29F1DFFD008302EA /* LoaderButton.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoaderButton.swift; sourceTree = "<group>"; };
-		10ED211229F33270008302EA /* BalanceModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BalanceModel.swift; sourceTree = "<group>"; };
-		10ED211629F332B3008302EA /* TransactionsCountModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsCountModel.swift; sourceTree = "<group>"; };
-		10ED211829F332C1008302EA /* TransactionsPageModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionsPageModel.swift; sourceTree = "<group>"; };
-		10ED211A29F332D5008302EA /* TransactionInfoModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TransactionInfoModel.swift; sourceTree = "<group>"; };
-		10ED216429F40A15008302EA /* AddressesTrackingDataModel.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = AddressesTrackingDataModel.xcdatamodel; sourceTree = "<group>"; };
-		D06E0000000000000000B002 /* AddressesTrackingDataModel 2.xcdatamodel */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcdatamodel; path = "AddressesTrackingDataModel 2.xcdatamodel"; sourceTree = "<group>"; };
-		10ED216629F40A64008302EA /* TrackedAddressEntity.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrackedAddressEntity.swift; sourceTree = "<group>"; };
-		10ED216B29F40AFF008302EA /* CoreDataStorageManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoreDataStorageManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		D06E0000000000000000F003 /* Exceptions for "DogecoinExplorer" folder in "DogecoinExplorer" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				SupportingFiles/Info.plist,
+			);
+			target = 10529ED729E87CC600E73212 /* DogecoinExplorer */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		D06E0000000000000000F001 /* DogecoinExplorer */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				D06E0000000000000000F003 /* Exceptions for "DogecoinExplorer" folder in "DogecoinExplorer" target */,
+			);
+			path = DogecoinExplorer;
+			sourceTree = "<group>";
+		};
+		D06E0000000000000000F002 /* DogecoinExplorerUnitTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DogecoinExplorerUnitTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		1047F72B29F9897D00B46708 /* Frameworks */ = {
@@ -180,51 +70,11 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		1047F72F29F9897D00B46708 /* DogecoinExplorerUnitTests */ = {
-			isa = PBXGroup;
-			children = (
-				1047F73029F9897D00B46708 /* FormattingUnitTests.swift */,
-				CFAA61A4BD498F60B3919F13 /* BenchmarkTests.swift */,
-				F8E7EABB03EE3DC48C4C2D16 /* NetworkManagerUnitTests.swift */,
-				2B83C52E9E4E4F50B9060B98 /* ProjectConfigurationUnitTests.swift */,
-				893DAB45B870493A9D0F09E1 /* MainViewModelUnitTests.swift */,
-				C26554EFD4594CCBBC0C6ACC /* AddressInfoViewModelUnitTests.swift */,
-				AD945A7043584041B8333793 /* UIUnitTests.swift */,
-				B58FA34FC44242E3A5DB7208 /* InMemoryStorageManagerUnitTests.swift */,
-				1FCD8767BB1946CF341EF1BA /* DogeChainModelsUnitTests.swift */,
-				109CD0A829FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift */,
-			);
-			path = DogecoinExplorerUnitTests;
-			sourceTree = "<group>";
-		};
-		104F23D52A6935E000B6B303 /* Models */ = {
-			isa = PBXGroup;
-			children = (
-				104F23D62A6935F500B6B303 /* AddressInfoModel.swift */,
-				104F23D82A69360900B6B303 /* NetworkError.swift */,
-				4F939DCDE0ED442699356D0C /* DogecoinAddress.swift */,
-				104F23F12A6AED1500B6B303 /* TransactionsListModel.swift */,
-				10BC29A92A7319D000D5746E /* TransactionCellViewModel.swift */,
-			);
-			path = Models;
-			sourceTree = "<group>";
-		};
-		104F23E62A6AB13A00B6B303 /* TransactionInfo */ = {
-			isa = PBXGroup;
-			children = (
-				104F24052A6FE98E00B6B303 /* TransactionInfoState.swift */,
-				104F23EB2A6AB21A00B6B303 /* TransactionInfoViewModelProtocol.swift */,
-				104F23E92A6AB20100B6B303 /* TransactionInfoViewModelImpl.swift */,
-				104F23E72A6AB16200B6B303 /* TransactionInfoViewController.swift */,
-			);
-			path = TransactionInfo;
-			sourceTree = "<group>";
-		};
 		10529ECF29E87CC600E73212 = {
 			isa = PBXGroup;
 			children = (
-				10529EDA29E87CC600E73212 /* DogecoinExplorer */,
-				1047F72F29F9897D00B46708 /* DogecoinExplorerUnitTests */,
+				D06E0000000000000000F001 /* DogecoinExplorer */,
+				D06E0000000000000000F002 /* DogecoinExplorerUnitTests */,
 				10529ED929E87CC600E73212 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -236,152 +86,6 @@
 				1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */,
 			);
 			name = Products;
-			sourceTree = "<group>";
-		};
-		10529EDA29E87CC600E73212 /* DogecoinExplorer */ = {
-			isa = PBXGroup;
-			children = (
-				10529EF529E8A63B00E73212 /* App */,
-				10529EF729E8A64700E73212 /* Services */,
-				10529EF629E8A64100E73212 /* Modules */,
-				10529EF829E8A65E00E73212 /* SupportingFiles */,
-			);
-			path = DogecoinExplorer;
-			sourceTree = "<group>";
-		};
-		10529EF529E8A63B00E73212 /* App */ = {
-			isa = PBXGroup;
-			children = (
-				10529EDB29E87CC600E73212 /* AppDelegate.swift */,
-				10529EDD29E87CC600E73212 /* SceneDelegate.swift */,
-				10A42D6B29E9B9E400BE04B9 /* Assembly.swift */,
-			);
-			path = App;
-			sourceTree = "<group>";
-		};
-		10529EF629E8A64100E73212 /* Modules */ = {
-			isa = PBXGroup;
-			children = (
-				10A42D5729E9B16100BE04B9 /* Main */,
-				10A42D6329E9B2AB00BE04B9 /* AddressInfo */,
-				104F23E62A6AB13A00B6B303 /* TransactionInfo */,
-			);
-			path = Modules;
-			sourceTree = "<group>";
-		};
-		10529EF729E8A64700E73212 /* Services */ = {
-			isa = PBXGroup;
-			children = (
-				10ED216B29F40AFF008302EA /* CoreDataStorageManager.swift */,
-				104F23E42A6A885000B6B303 /* InMemoryStorageManager.swift */,
-				10A42D7729EB532A00BE04B9 /* NetworkManager.swift */,
-			);
-			path = Services;
-			sourceTree = "<group>";
-		};
-		10529EF829E8A65E00E73212 /* SupportingFiles */ = {
-			isa = PBXGroup;
-			children = (
-				104F23D52A6935E000B6B303 /* Models */,
-				1081934B2A6702E30030259F /* Fonts */,
-				10ED216A29F40AE9008302EA /* CoreDataModels */,
-				10A42D6A29E9B78900BE04B9 /* Extensions */,
-				109FB83929EC270900D5929F /* DogeChainModels */,
-				10ED211129F31DF6008302EA /* CustomViews */,
-				10A42D6829E9B76700BE04B9 /* R.swift */,
-				10529EE429E87CC700E73212 /* Assets.xcassets */,
-				10529EE629E87CC700E73212 /* LaunchScreen.storyboard */,
-				10529EE929E87CC700E73212 /* Info.plist */,
-				108F6F312A682A2200E92AB8 /* Observable.swift */,
-				D06E0000000000000000C001 /* PrivacyInfo.xcprivacy */,
-				1C8C6EB4AB114FD58E9C6190 /* TaskBag.swift */,
-			);
-			path = SupportingFiles;
-			sourceTree = "<group>";
-		};
-		1081934B2A6702E30030259F /* Fonts */ = {
-			isa = PBXGroup;
-			children = (
-				107C7CB32A13D04B004DFB06 /* DogeSansVF.ttf */,
-			);
-			path = Fonts;
-			sourceTree = "<group>";
-		};
-		109FB83929EC270900D5929F /* DogeChainModels */ = {
-			isa = PBXGroup;
-			children = (
-				10ED211229F33270008302EA /* BalanceModel.swift */,
-				10ED211629F332B3008302EA /* TransactionsCountModel.swift */,
-				10ED211829F332C1008302EA /* TransactionsPageModel.swift */,
-				10ED211A29F332D5008302EA /* TransactionInfoModel.swift */,
-			);
-			path = DogeChainModels;
-			sourceTree = "<group>";
-		};
-		10A42D5729E9B16100BE04B9 /* Main */ = {
-			isa = PBXGroup;
-			children = (
-				104F23DC2A69E7C300B6B303 /* MainViewState.swift */,
-				104F23E02A69ED5000B6B303 /* MainViewModelProtocol.swift */,
-				10A42D5929E9B18C00BE04B9 /* MainViewModelImpl.swift */,
-				10A42D5B29E9B19F00BE04B9 /* MainViewController.swift */,
-			);
-			path = Main;
-			sourceTree = "<group>";
-		};
-		10A42D6329E9B2AB00BE04B9 /* AddressInfo */ = {
-			isa = PBXGroup;
-			children = (
-				104F23DE2A69E7DC00B6B303 /* AddressInfoViewState.swift */,
-				104F23E22A69ED7500B6B303 /* AddressInfoViewModelProtocol.swift */,
-				10A42D6429E9B2D400BE04B9 /* AddressInfoViewModelImpl.swift */,
-				10A42D6629E9B2E800BE04B9 /* AddressInfoViewController.swift */,
-			);
-			path = AddressInfo;
-			sourceTree = "<group>";
-		};
-		10A42D6A29E9B78900BE04B9 /* Extensions */ = {
-			isa = PBXGroup;
-			children = (
-				10A42D7129EB1D5300BE04B9 /* String+Ext.swift */,
-				10BA60ED29EDF98E005FCE80 /* Int+UnixTime.swift */,
-				107C7CB52A13D066004DFB06 /* UIFont+DogeSans.swift */,
-				10BAD4112A14280700D4BAAF /* UIStackView+Separators.swift */,
-				10CF630E2A16415E003C124E /* UIColor+RGB.swift */,
-				108193462A66F03D0030259F /* UIViewController+TextFieldAlert.swift */,
-			);
-			path = Extensions;
-			sourceTree = "<group>";
-		};
-		10ED211129F31DF6008302EA /* CustomViews */ = {
-			isa = PBXGroup;
-			children = (
-				108193422A66DEE80030259F /* ToastView.swift */,
-				108F6F2A2A68180E00E92AB8 /* LoaderView.swift */,
-				10CF630A2A156A67003C124E /* SelfSizedTableView.swift */,
-				108CA9F529F5CB86003582B6 /* TransactionCell.swift */,
-				104F23ED2A6AD6C400B6B303 /* TransactionDetailCell.swift */,
-				104F23EF2A6AD70B00B6B303 /* TransactionInOutputCell.swift */,
-				108CA9FB29F6B92B003582B6 /* InformationCardView.swift */,
-				104F23DA2A698BBF00B6B303 /* InformationSectionView.swift */,
-				107C7CE32A13F81A004DFB06 /* TrackingStateButton.swift */,
-				10CF63062A155F91003C124E /* ScrollableStackView.swift */,
-				10ED20AC29F1DFFD008302EA /* LoaderButton.swift */,
-				107C7CB72A13D5BB004DFB06 /* TrackedAddressCell.swift */,
-				108193442A66E2D90030259F /* SupportView.swift */,
-				10CF63102A166BCA003C124E /* EmptyView.swift */,
-				10CF630C2A163C24003C124E /* TitleView.swift */,
-			);
-			path = CustomViews;
-			sourceTree = "<group>";
-		};
-		10ED216A29F40AE9008302EA /* CoreDataModels */ = {
-			isa = PBXGroup;
-			children = (
-				10ED216329F40A15008302EA /* AddressesTrackingDataModel.xcdatamodeld */,
-				10ED216629F40A64008302EA /* TrackedAddressEntity.swift */,
-			);
-			path = CoreDataModels;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -400,6 +104,9 @@
 			dependencies = (
 				1047F73329F9897D00B46708 /* PBXTargetDependency */,
 			);
+			fileSystemSynchronizedGroups = (
+				D06E0000000000000000F002 /* DogecoinExplorerUnitTests */,
+			);
 			name = DogecoinExplorerUnitTests;
 			productName = DogeExplorerAppUnitTests;
 			productReference = 1047F72E29F9897D00B46708 /* DogecoinExplorerUnitTests.xctest */;
@@ -416,6 +123,9 @@
 			buildRules = (
 			);
 			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D06E0000000000000000F001 /* DogecoinExplorer */,
 			);
 			name = DogecoinExplorer;
 			productName = DogeExplorerApp_iOS;
@@ -445,7 +155,6 @@
 				};
 			};
 			buildConfigurationList = 10529ED329E87CC600E73212 /* Build configuration list for PBXProject "DogecoinExplorer" */;
-			compatibilityVersion = "Xcode 14.0";
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
@@ -456,6 +165,7 @@
 			packageReferences = (
 				D06E0000000000000000A001 /* XCLocalSwiftPackageReference "../Gabriel" */,
 			);
+			preferredProjectObjectVersion = 77;
 			productRefGroup = 10529ED929E87CC600E73212 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
@@ -478,10 +188,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				10529EE829E87CC700E73212 /* LaunchScreen.storyboard in Resources */,
-				107C7CB42A13D04B004DFB06 /* DogeSansVF.ttf in Resources */,
-				D06E0000000000000000C002 /* PrivacyInfo.xcprivacy in Resources */,
-				10529EE529E87CC700E73212 /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -492,16 +198,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				109CD0A929FAED8A005B7CC7 /* CoreDataManagerUnitTests.swift in Sources */,
-				1047F73129F9897D00B46708 /* FormattingUnitTests.swift in Sources */,
-				39623DB1BE2AB7806790A1C1 /* BenchmarkTests.swift in Sources */,
-				8796D75DD97F57025AEF7B77 /* NetworkManagerUnitTests.swift in Sources */,
-				2C8F270667444E1BB28A95E4 /* ProjectConfigurationUnitTests.swift in Sources */,
-				E377B00425C04C4EB7EFD754 /* MainViewModelUnitTests.swift in Sources */,
-				BCD4FDA9076B4CF0B286B7EA /* AddressInfoViewModelUnitTests.swift in Sources */,
-				D83EC8A6282C4BB1AA7C906F /* UIUnitTests.swift in Sources */,
-				B553A8C9485F4EA0881BA66C /* InMemoryStorageManagerUnitTests.swift in Sources */,
-				0185CF175D788EB3A585717B /* DogeChainModelsUnitTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -509,59 +205,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				107C7CE42A13F81A004DFB06 /* TrackingStateButton.swift in Sources */,
-				104F23EC2A6AB21A00B6B303 /* TransactionInfoViewModelProtocol.swift in Sources */,
-				10529EDC29E87CC600E73212 /* AppDelegate.swift in Sources */,
-				10A42D5A29E9B18C00BE04B9 /* MainViewModelImpl.swift in Sources */,
-				10A42D6529E9B2D400BE04B9 /* AddressInfoViewModelImpl.swift in Sources */,
-				104F23EA2A6AB20100B6B303 /* TransactionInfoViewModelImpl.swift in Sources */,
-				108F6F322A682A2200E92AB8 /* Observable.swift in Sources */,
-				441B196B27174F2B9AB4CF83 /* TaskBag.swift in Sources */,
-				10BAD4122A14280700D4BAAF /* UIStackView+Separators.swift in Sources */,
-				10A42D6C29E9B9E400BE04B9 /* Assembly.swift in Sources */,
-				10CF630D2A163C24003C124E /* TitleView.swift in Sources */,
-				104F23DD2A69E7C400B6B303 /* MainViewState.swift in Sources */,
-				108F6F2B2A68180E00E92AB8 /* LoaderView.swift in Sources */,
-				10CF63072A155F91003C124E /* ScrollableStackView.swift in Sources */,
-				10ED211329F33270008302EA /* BalanceModel.swift in Sources */,
-				108193472A66F03D0030259F /* UIViewController+TextFieldAlert.swift in Sources */,
-				10ED211929F332C1008302EA /* TransactionsPageModel.swift in Sources */,
-				10ED20AD29F1DFFD008302EA /* LoaderButton.swift in Sources */,
-				104F23D92A69360900B6B303 /* NetworkError.swift in Sources */,
-				867EDF03E5E34B7D83204508 /* DogecoinAddress.swift in Sources */,
-				10CF63112A166BCA003C124E /* EmptyView.swift in Sources */,
-				107C7CB82A13D5BB004DFB06 /* TrackedAddressCell.swift in Sources */,
-				108CA9F629F5CB86003582B6 /* TransactionCell.swift in Sources */,
-				10A42D6929E9B76700BE04B9 /* R.swift in Sources */,
-				104F23E12A69ED5000B6B303 /* MainViewModelProtocol.swift in Sources */,
-				10BA60EE29EDF98E005FCE80 /* Int+UnixTime.swift in Sources */,
-				104F23E82A6AB16200B6B303 /* TransactionInfoViewController.swift in Sources */,
-				104F23DB2A698BBF00B6B303 /* InformationSectionView.swift in Sources */,
-				104F23F22A6AED1500B6B303 /* TransactionsListModel.swift in Sources */,
-				108CA9FC29F6B92B003582B6 /* InformationCardView.swift in Sources */,
-				10ED211B29F332D5008302EA /* TransactionInfoModel.swift in Sources */,
-				10A42D6729E9B2E800BE04B9 /* AddressInfoViewController.swift in Sources */,
-				10CF630F2A16415E003C124E /* UIColor+RGB.swift in Sources */,
-				10ED216529F40A15008302EA /* AddressesTrackingDataModel.xcdatamodeld in Sources */,
-				108193432A66DEE80030259F /* ToastView.swift in Sources */,
-				104F23DF2A69E7DC00B6B303 /* AddressInfoViewState.swift in Sources */,
-				10A42D7229EB1D5300BE04B9 /* String+Ext.swift in Sources */,
-				10529EDE29E87CC600E73212 /* SceneDelegate.swift in Sources */,
-				10A42D5C29E9B19F00BE04B9 /* MainViewController.swift in Sources */,
-				10A42D7829EB532A00BE04B9 /* NetworkManager.swift in Sources */,
-				104F24062A6FE98E00B6B303 /* TransactionInfoState.swift in Sources */,
-				10ED216829F40A64008302EA /* TrackedAddressEntity.swift in Sources */,
-				10CF630B2A156A67003C124E /* SelfSizedTableView.swift in Sources */,
-				10BC29AA2A7319D000D5746E /* TransactionCellViewModel.swift in Sources */,
-				104F23F02A6AD70B00B6B303 /* TransactionInOutputCell.swift in Sources */,
-				108193452A66E2D90030259F /* SupportView.swift in Sources */,
-				107C7CB62A13D066004DFB06 /* UIFont+DogeSans.swift in Sources */,
-				104F23E32A69ED7500B6B303 /* AddressInfoViewModelProtocol.swift in Sources */,
-				104F23D72A6935F500B6B303 /* AddressInfoModel.swift in Sources */,
-				10ED211729F332B3008302EA /* TransactionsCountModel.swift in Sources */,
-				10ED216C29F40AFF008302EA /* CoreDataStorageManager.swift in Sources */,
-				104F23E52A6A885000B6B303 /* InMemoryStorageManager.swift in Sources */,
-				104F23EE2A6AD6C400B6B303 /* TransactionDetailCell.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -574,17 +217,6 @@
 			targetProxy = 1047F73229F9897D00B46708 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
-
-/* Begin PBXVariantGroup section */
-		10529EE629E87CC700E73212 /* LaunchScreen.storyboard */ = {
-			isa = PBXVariantGroup;
-			children = (
-				10529EE729E87CC700E73212 /* Base */,
-			);
-			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		1047F73429F9897D00B46708 /* Debug */ = {
@@ -850,20 +482,6 @@
 			productName = GabrielNet;
 		};
 /* End XCSwiftPackageProductDependency section */
-
-/* Begin XCVersionGroup section */
-		10ED216329F40A15008302EA /* AddressesTrackingDataModel.xcdatamodeld */ = {
-			isa = XCVersionGroup;
-			children = (
-				10ED216429F40A15008302EA /* AddressesTrackingDataModel.xcdatamodel */,
-				D06E0000000000000000B002 /* AddressesTrackingDataModel 2.xcdatamodel */,
-			);
-			currentVersion = D06E0000000000000000B002 /* AddressesTrackingDataModel 2.xcdatamodel */;
-			path = AddressesTrackingDataModel.xcdatamodeld;
-			sourceTree = "<group>";
-			versionGroupType = wrapper.xcdatamodel;
-		};
-/* End XCVersionGroup section */
 	};
 	rootObject = 10529ED029E87CC600E73212 /* Project object */;
 }

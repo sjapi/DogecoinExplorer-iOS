@@ -28,4 +28,15 @@ final class ProjectConfigurationUnitTests: XCTestCase {
     func testHasNoIPadOrientations() {
         XCTAssertNil(info["UISupportedInterfaceOrientations~ipad"])
     }
+    
+    /// The synchronized folders must still ship every resource, and never copy the source Info.plist.
+    func testBundlesResourcesFromSynchronizedFolders() throws {
+        XCTAssertNotNil(app.url(forResource: "DogeSansVF", withExtension: "ttf"))
+        XCTAssertNotNil(app.url(forResource: "LaunchScreen", withExtension: "storyboardc"))
+        XCTAssertNotNil(app.url(forResource: "Assets", withExtension: "car"))
+        let model = try XCTUnwrap(app.url(forResource: "AddressesTrackingDataModel", withExtension: "momd"))
+        let versions = try XCTUnwrap(NSDictionary(contentsOf: model.appendingPathComponent("VersionInfo.plist")))
+        XCTAssertEqual(versions["NSManagedObjectModel_CurrentVersionName"] as? String, "AddressesTrackingDataModel 2")
+        XCTAssertNil(app.url(forResource: "Info", withExtension: "plist", subdirectory: "SupportingFiles"))
+    }
 }
