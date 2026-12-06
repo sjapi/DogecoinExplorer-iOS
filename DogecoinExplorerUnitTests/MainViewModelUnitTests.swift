@@ -6,14 +6,6 @@
 import XCTest
 @testable import DogecoinExplorer
 
-/// The order requests started and finished in.
-private final class Timeline: @unchecked Sendable {
-    private let lock = NSLock()
-    private var items: [String] = []
-    func add(_ event: String) { lock.lock(); items.append(event); lock.unlock() }
-    var all: [String] { lock.lock(); defer { lock.unlock() }; return items }
-}
-
 @MainActor
 final class MainViewModelUnitTests: XCTestCase {
     private var network: FakeNetworkManager!
@@ -101,29 +93,15 @@ final class MainViewModelUnitTests: XCTestCase {
         XCTAssertTrue(network.requestedPages.isEmpty)
     }
 
-    func testAllThreeRequestsRunTogether() async {
-        let timeline = Timeline()
-        network.balance = { _ in
-            timeline.add("start balance"); try await Task.sleep(nanoseconds: 50_000_000); timeline.add("end balance")
-            return TestData.balance("1")
-        }
-        network.count = { _ in
-            timeline.add("start count"); try await Task.sleep(nanoseconds: 50_000_000); timeline.add("end count")
-            return TestData.count(0)
-        }
-        network.page = { _, _ in
-            timeline.add("start page"); try await Task.sleep(nanoseconds: 50_000_000); timeline.add("end page")
-            return []
-        }
-
+    func testSearchLoadsTheFirstPage() async {
         sut.didTapSearchButton(text: TestData.address)
         await waitUntil { self.loaderFinished }
 
-        XCTAssertEqual(Set(timeline.all.prefix(3)), ["start balance", "start count", "start page"])
+        XCTAssertEqual(network.requestedPages, [1])
     }
 
     func testOfflineSearchSaysSo() async {
-        network.balance = { _ in throw NetworkError.noConnection }
+        network.summary = { _ in throw NetworkError.noConnection }
 
         sut.didTapSearchButton(text: TestData.address)
         await waitUntil { self.loaderFinished }

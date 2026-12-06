@@ -58,11 +58,11 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     }
 
     var formattedBalance: String {
-        return addressInfoModel.balanceModel.balance.formatNumberString()
+        return "\(addressInfoModel.summary.balance)".formatNumberString()
     }
 
     var totalTransactionsCount: String {
-        return "\(addressInfoModel.transactionsCountModel.info.total)"
+        return "\(addressInfoModel.summary.txsTotal)"
     }
 
     var isTracked: Bool {
@@ -113,9 +113,9 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
         let page = nextPage
         loadTask = Task { [weak self, networkManager, address] in
-            let result: Result<[TransactionInfoModel], Error>
+            let result: Result<AddressInfoModel, Error>
             do {
-                result = .success(try await networkManager.loadDetailedTransactionsPage(for: address, page: page))
+                result = .success(try await networkManager.loadAddressInfo(for: address, page: page))
             } catch {
                 result = .failure(error)
             }
@@ -188,14 +188,18 @@ private extension AddressInfoViewModelImpl {
         append(page: model.loadedTransactions)
     }
 
-    func finishLoading(page: Int, result: Result<[TransactionInfoModel], Error>) {
+    func finishLoading(page: Int, result: Result<AddressInfoModel, Error>) {
         defer {
             observableViewState.value = .finishLoadTransactions
         }
         switch result {
-        case .success(let transactions):
+        case .success(let model):
             nextPage = page + 1
-            append(page: transactions)
+            append(page: model.loadedTransactions)
+            // past the last page the API answers the last page again
+            if model.page < page {
+                allTransactionsLoaded = true
+            }
             if allTransactionsLoaded {
                 observableViewState.value = .allTransactionsLoaded
                 observableViewState.value = .message(text: "All transactions are loaded")
@@ -217,7 +221,7 @@ private extension AddressInfoViewModelImpl {
 
         // a short page is the last one; the count is only a hint, it can lag behind the pages
         if transactions.count < Self.pageSize
-            || addressInfoModel.loadedTransactions.count >= addressInfoModel.transactionsCountModel.info.total {
+            || addressInfoModel.loadedTransactions.count >= addressInfoModel.summary.txsTotal {
             allTransactionsLoaded = true
         }
     }

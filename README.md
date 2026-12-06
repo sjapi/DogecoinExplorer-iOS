@@ -14,7 +14,7 @@ iOS app to look up addresses and transactions in the Dogecoin network, and to ke
 I wrote this app in 2023, and then it stopped working: the dogechain.info API moved.
 In December 2026 it got a second life:
 
-- it uses the new [dogechain.com](https://dogechain.com/developers/api) API, with the v3 endpoint for transaction details
+- it uses the new [dogechain.com](https://dogechain.com/developers/api) API, v3: one request for an address page, one per transaction for its details
 - all network calls go through [Gabriel](https://github.com/sjapi/Gabriel), my open source HTTP client on curl and OpenSSL, instead of URLSession
 - the unit tests run again, with new tests for the network layer and a live test against the real API
 - the minimum version is iOS 17

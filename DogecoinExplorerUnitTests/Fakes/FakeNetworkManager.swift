@@ -1,0 +1,66 @@
+//
+//  FakeNetworkManager.swift
+//  DogecoinExplorerUnitTests
+//
+
+import Foundation
+@testable import DogecoinExplorer
+
+/// A network whose answers each test chooses.
+final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
+    // MARK: Address
+    var summary: (String) async throws -> AddressModel.Summary = { _ in TestData.summary(balance: "1", total: 0) }
+    var page: (String, Int) async throws -> [TransactionInfoModel] = { _, _ in [] }
+    /// The page the API says it answered: it gives the last page for any page past the end.
+    var answeredPage: (Int) -> Int = { $0 }
+    var address: (String, Int) async throws -> AddressModel = { _, _ in throw NetworkError.badServerResponse }
+    var transaction: (String) async throws -> TransactionInfoModel = { _ in throw NetworkError.badServerResponse }
+
+    private let lock = NSLock()
+    private var _requestedPages: [Int] = []
+    var requestedPages: [Int] { lock.withLock { _requestedPages } }
+
+    func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel {
+        lock.withLock { _requestedPages.append(page) }
+        async let summary = self.summary(address)
+        async let transactions = self.page(address, page)
+        return try await AddressInfoModel(address: address, summary: summary, page: answeredPage(page),
+                                          loadedTransactions: transactions)
+    }
+
+    func loadAddress(_ address: String, page: Int) async throws -> AddressModel {
+        try await self.address(address, page)
+    }
+
+    func loadTransaction(hash: String) async throws -> TransactionInfoModel {
+        try await transaction(hash)
+    }
+}
+
+enum TestData {
+    static let address = "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L"
+    static let other = "D7JeqAsJ9Vie3VnpticCJ2N9s2RJQQjgiG"
+
+    static func summary(balance: String, unconfirmed: String = "0", total: Int) -> AddressModel.Summary {
+        AddressModel.Summary(
+            txsSent: 0, txsReceived: total, txsTotal: total,
+            confirmedBalance: Decimal(string: balance)!, unconfirmedBalance: Decimal(string: unconfirmed)!,
+            confirmedReceived: Decimal(string: balance)!
+        )
+    }
+
+    /// A transaction moving `inputs` from and `outputs` to the given addresses.
+    static func transaction(_ hash: String, time: Int? = 1_700_000_000,
+                            inputs: [(String, String)] = [], outputs: [(String, String)] = []) -> TransactionInfoModel {
+        let ins = inputs.map { #"{"address":"\#($0.0)","value":"\#($0.1)"}"# }.joined(separator: ",")
+        let outs = outputs.map { #"{"address":"\#($0.0)","value":"\#($0.1)"}"# }.joined(separator: ",")
+        let timeField = time.map { #""time":\#($0),"# } ?? ""
+        let json = #"{"transaction":{"hash":"\#(hash)",\#(timeField)"inputs":[\#(ins)],"outputs":[\#(outs)]}}"#
+        return try! JSONDecoder().decode(TransactionInfoModel.self, from: Data(json.utf8))
+    }
+
+    static func transactions(_ range: Range<Int>, time: (Int) -> Int = { 1_700_000_000 - $0 }) -> [TransactionInfoModel] {
+        range.map { transaction("h\($0)", time: time($0), outputs: [(address, "1")]) }
+    }
+}
+

@@ -9,26 +9,22 @@ import Foundation
 import GabrielNet
 
 protocol NetworkManager: Sendable {
-    func loadBalance(for address: String) async throws -> BalanceModel
+    // MARK: Address
+    /// One page of an address (`page` from 1): its totals and the page's transactions with every detail.
+    func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel
 
-    func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel
+    /// One page of an address as the API gives it: totals and up to 10 transactions in brief.
+    func loadAddress(_ address: String, page: Int) async throws -> AddressModel
 
-    /// The transactions of one page of the address's history, in the order the API lists them.
-    func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel]
+    // MARK: Transaction
+    /// A transaction with its inputs and outputs.
+    func loadTransaction(hash: String) async throws -> TransactionInfoModel
 }
 
 extension NetworkManager {
-    /// The balance, the transaction count and the first page, loaded together.
+    /// The totals and the first page of an address.
     func loadAddressInfo(for address: String) async throws -> AddressInfoModel {
-        async let balance = loadBalance(for: address)
-        async let count = loadTransactionsCount(for: address)
-        async let firstPage = loadDetailedTransactionsPage(for: address, page: 1)
-        return try await AddressInfoModel(
-            address: address,
-            balanceModel: balance,
-            transactionsCountModel: count,
-            loadedTransactions: firstPage
-        )
+        try await loadAddressInfo(for: address, page: 1)
     }
 }
 
@@ -55,28 +51,27 @@ final class GabrielNetworkManager: NetworkManager {
         }
     }
 
-    func loadBalance(for address: String) async throws -> BalanceModel {
-        try await request("v1/address/balance/\(address)")
+    func loadAddress(_ address: String, page: Int) async throws -> AddressModel {
+        try await data("v3/address/\(address)", query: ["page": page])
     }
 
-    func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel {
-        try await request("v1/address/transaction_count/\(address)")
+    func loadTransaction(hash: String) async throws -> TransactionInfoModel {
+        try await data("v3/tx/\(hash)")
     }
 
-    func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel] {
-        let transactionPage: TransactionsPageModel = try await request("v1/address/transactions/\(address)/\(page)")
-        let hashes = transactionPage.transactions.map(\.hash)
+    func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel {
+        let addressPage = try await loadAddress(address, page: page)
+        let hashes = addressPage.transactions.map(\.hash)
 
-        // details of every transaction on the page, a few at a time, put back in the order of the list
-        return try await withThrowingTaskGroup(of: (Int, TransactionInfoModel).self) { taskGroup in
+        // the brief list has no inputs and outputs: details of every transaction, a few at a time, in the order of the list
+        let details = try await withThrowingTaskGroup(of: (Int, TransactionInfoModel).self) { taskGroup in
             var details = [TransactionInfoModel?](repeating: nil, count: hashes.count)
             var next = 0
             func addTask() {
                 let index = next
                 next += 1
                 taskGroup.addTask {
-                    let response: TransactionResponseModel = try await self.request("v3/tx/\(hashes[index])")
-                    return (index, response.data)
+                    (index, try await self.loadTransaction(hash: hashes[index]))
                 }
             }
             while next < min(Self.maxParallelRequests, hashes.count) {
@@ -90,6 +85,8 @@ final class GabrielNetworkManager: NetworkManager {
             }
             return details.compactMap { $0 }
         }
+        return AddressInfoModel(address: address, summary: addressPage.summary, page: addressPage.page,
+                                loadedTransactions: details)
     }
 }
 
@@ -101,13 +98,26 @@ private extension GabrielNetworkManager {
         let error: String?
     }
 
-    func request<T: Decodable>(_ path: String) async throws -> T {
+    /// The `data` of a v3 answer.
+    func data<T: Decodable & Sendable>(_ path: String, query: Gabriel.Query = [:]) async throws -> T {
+        let response: V3Response<T> = try await request(path, query: query)
+        return response.data
+    }
+
+    func request<T: Decodable>(_ path: String, query: Gabriel.Query = [:]) async throws -> T {
         let response: Gabriel.Response
         do {
-            response = try await api.get(path)
+            response = try await api.get(path, query: query)
         } catch let error as Gabriel.Error {
             switch error.kind {
-            case .http: throw NetworkError.httpError(statusCode: error.status ?? 0)
+            case .http:
+                // a refused v3 request says why ("invalid address"); a rate limit stays an HTTP error
+                if error.status != 429, let body = error.response?.body,
+                   let failure = try? api.configuration.decoder.decode(V3Failure.self, from: body),
+                   failure.status == "fail", !failure.data.errorMessage.isEmpty {
+                    throw NetworkError.api(message: failure.data.errorMessage)
+                }
+                throw NetworkError.httpError(statusCode: error.status ?? 0)
             case .connect, .resolve: throw NetworkError.noConnection
             case .timeout: throw NetworkError.timeout
             case .invalidArgument: throw NetworkError.invalidURL

@@ -37,14 +37,16 @@ final class NetworkManagerUnitTests: XCTestCase {
     
     private func manager(seen: Paths = Paths(), transport: @escaping Gabriel.Transport) -> GabrielNetworkManager {
         GabrielNetworkManager(api: GabrielNetworkManager.makeAPI { request in
-            seen.add(request.url.path)
+            seen.add(request.url.query.map { "\(request.url.path)?\($0)" } ?? request.url.path)
             return try await transport(request)
         })
     }
     
-    private static func page(_ hashes: [String]) -> String {
-        let items = hashes.map { #"{"block":1,"hash":"\#($0)","price":"0.1","time":1700000000,"value":"1.0"}"# }
-        return #"{"success":1,"transactions":[\#(items.joined(separator: ","))]}"#
+    private static func page(_ hashes: [String], page: Int = 1) -> String {
+        let items = hashes.map {
+            #"{"hash":"\#($0)","value_sent":"0.00000000","value_received":"1.00000000","balance_change":"1.00000000","time":1700000000,"block":1,"price":{"value":"0.1","currency":"USD"}}"#
+        }
+        return #"{"data":{"address":"\#(DogeChainFixtures.address)","label":null,"page":\#(page),"summary":{"txs_sent":0,"txs_received":\#(hashes.count),"txs_total":\#(hashes.count),"confirmed_balance":"1.00000000","unconfirmed_balance":"0.00000000","confirmed_received":"1.00000000"},"transactions":[\#(items.joined(separator: ","))]},"status":"success"}"#
     }
     
     private static func transaction(_ hash: String) -> String {
@@ -63,35 +65,42 @@ final class NetworkManagerUnitTests: XCTestCase {
         }
     }
 
-    func testLoadsBalance() async throws {
-        let seen = Paths()
-        let balance = try await manager(seen: seen, routes: [
-            "/api/v1/address/balance/\(address)": (200, DogeChainFixtures.balance),
-        ]).loadBalance(for: address)
-        XCTAssertEqual(balance.confirmed, "62235.38467666")
-        XCTAssertEqual(seen.all, ["/api/v1/address/balance/\(address)"])
-    }
-
-    func testLoadsTransactionsCount() async throws {
-        let count = try await manager(routes: [
-            "/api/v1/address/transaction_count/\(address)": (200, DogeChainFixtures.transactionCount),
-        ]).loadTransactionsCount(for: address)
-        XCTAssertEqual(count.info.received, 1404)
-    }
-
-    func testLoadsEveryTransactionOfAPage() async throws {
+    func testLoadsAnAddressPageInOneRequest() async throws {
         let seen = Paths()
         let page = try await manager(seen: seen, routes: [
-            "/api/v1/address/transactions/\(address)/2": (200, DogeChainFixtures.transactionsPage),
+            "/api/v3/address/\(address)": (200, DogeChainFixtures.file("v3-address")),
+        ]).loadAddress(address, page: 2)
+        XCTAssertEqual(page.summary.confirmedBalance, Decimal(string: "62235.38467666"))
+        XCTAssertEqual(page.summary.txsTotal, 1488)
+        XCTAssertEqual(page.transactions.map(\.hash).first, DogeChainFixtures.hash)
+        XCTAssertEqual(seen.all, ["/api/v3/address/\(address)?page=2"])
+    }
+
+    func testAddressInfoHasTheSummaryAndEveryTransactionInDetail() async throws {
+        let seen = Paths()
+        let second = "117ba721ae74124b44f5ee071c60027b899e5e815638a3165b6049a6d4d5f9a0"
+        let info = try await manager(seen: seen, routes: [
+            "/api/v3/address/\(address)": (200, DogeChainFixtures.file("v3-address")),
             "/api/v3/tx/\(DogeChainFixtures.hash)": (200, DogeChainFixtures.transaction),
-        ]).loadDetailedTransactionsPage(for: address, page: 2)
-        XCTAssertEqual(page.map(\.transaction.hash), [DogeChainFixtures.hash])
-        XCTAssertEqual(Set(seen.all), ["/api/v1/address/transactions/\(address)/2", "/api/v3/tx/\(DogeChainFixtures.hash)"])
+            "/api/v3/tx/\(second)": (200, Self.transaction(second)),
+        ]).loadAddressInfo(for: address, page: 1)
+        XCTAssertEqual(info.summary.txsReceived, 1404)
+        XCTAssertEqual(info.page, 1)
+        XCTAssertEqual(info.loadedTransactions.map(\.transaction.hash), [DogeChainFixtures.hash, second])
+        XCTAssertEqual(info.loadedTransactions.first?.transaction.outputs?.count, 2)
+        XCTAssertEqual(Set(seen.all), ["/api/v3/address/\(address)?page=1", "/api/v3/tx/\(DogeChainFixtures.hash)", "/api/v3/tx/\(second)"])
+    }
+
+    func testLoadsATransaction() async throws {
+        let transaction = try await manager(routes: [
+            "/api/v3/tx/\(DogeChainFixtures.hash)": (200, DogeChainFixtures.transaction),
+        ]).loadTransaction(hash: DogeChainFixtures.hash)
+        XCTAssertEqual(transaction.transaction.fee, "0.00226000")
     }
 
     func testUnknownAddressIsAnHTTPError() async {
         do {
-            _ = try await manager(routes: [:]).loadBalance(for: "nope")
+            _ = try await manager(routes: [:]).loadAddress("nope", page: 1)
             XCTFail("expected an error")
         } catch NetworkError.httpError(let status) {
             XCTAssertEqual(status, 404)
@@ -101,9 +110,16 @@ final class NetworkManagerUnitTests: XCTestCase {
         }
     }
 
+    func testV3FailureMessageIsShown() async {
+        let sut = manager(routes: ["/api/v3/address/nope": (400, #"{"data":{"error_message":"invalid address"},"status":"fail"}"#)])
+        await expectError(.api(message: "invalid address")) {
+            _ = try await sut.loadAddress("nope", page: 1)
+        }
+    }
+
     func testUnexpectedJSONIsADecodeError() async {
         do {
-            _ = try await manager(routes: ["/api/v1/address/balance/\(address)": (200, #"{"balance":1}"#)]).loadBalance(for: address)
+            _ = try await manager(routes: ["/api/v3/address/\(address)": (200, #"{"data":{"page":1},"status":"success"}"#)]).loadAddress(address, page: 1)
             XCTFail("expected an error")
         } catch NetworkError.decodeError {
         } catch {
@@ -116,7 +132,7 @@ final class NetworkManagerUnitTests: XCTestCase {
         let hashes = ["a", "b", "c", "d"]
         let sut = manager { request in
             let path = request.url.path
-            if path.hasSuffix("/1") && path.contains("/transactions/") {
+            if path.contains("/address/") {
                 return Gabriel.Response(body: Data(Self.page(hashes).utf8))
             }
             let hash = String(path.split(separator: "/").last!)
@@ -126,7 +142,7 @@ final class NetworkManagerUnitTests: XCTestCase {
             return Gabriel.Response(body: Data(Self.transaction(hash).utf8))
         }
         
-        let loaded = try await sut.loadDetailedTransactionsPage(for: address, page: 1)
+        let loaded = try await sut.loadAddressInfo(for: address, page: 1).loadedTransactions
         
         XCTAssertEqual(loaded.map(\.transaction.hash), hashes)
     }
@@ -136,7 +152,7 @@ final class NetworkManagerUnitTests: XCTestCase {
         let gauge = InFlightGauge()
         let sut = manager { request in
             let path = request.url.path
-            if path.contains("/transactions/") {
+            if path.contains("/address/") {
                 return Gabriel.Response(body: Data(Self.page(hashes).utf8))
             }
             gauge.enter()
@@ -145,7 +161,7 @@ final class NetworkManagerUnitTests: XCTestCase {
             return Gabriel.Response(body: Data(Self.transaction(String(path.split(separator: "/").last!)).utf8))
         }
         
-        let loaded = try await sut.loadDetailedTransactionsPage(for: address, page: 1)
+        let loaded = try await sut.loadAddressInfo(for: address, page: 1).loadedTransactions
         
         XCTAssertEqual(loaded.count, 10)
         XCTAssertLessThanOrEqual(gauge.peak, 4)
@@ -155,7 +171,7 @@ final class NetworkManagerUnitTests: XCTestCase {
     func testNoConnectionIsReportedAsSuch() async {
         for kind in [Gabriel.Error.Kind.connect, .resolve] {
             await expectError(.noConnection) {
-                _ = try await self.manager { _ in throw Gabriel.Error(kind) }.loadBalance(for: self.address)
+                _ = try await self.manager { _ in throw Gabriel.Error(kind) }.loadAddress(self.address, page: 1)
             }
         }
         XCTAssertEqual(NetworkError.noConnection.description, "No internet connection")
@@ -163,14 +179,14 @@ final class NetworkManagerUnitTests: XCTestCase {
     
     func testTimeoutIsReportedAsSuch() async {
         await expectError(.timeout) {
-            _ = try await self.manager { _ in throw Gabriel.Error(.timeout) }.loadBalance(for: self.address)
+            _ = try await self.manager { _ in throw Gabriel.Error(.timeout) }.loadAddress(self.address, page: 1)
         }
     }
     
     func testAPIErrorMessageIsShown() async {
-        let sut = manager(routes: ["/api/v1/address/balance/\(address)": (200, #"{"error":"Invalid address","success":0}"#)])
+        let sut = manager(routes: ["/api/v3/address/\(address)": (200, #"{"error":"Invalid address","success":0}"#)])
         await expectError(.api(message: "Invalid address")) {
-            _ = try await sut.loadBalance(for: self.address)
+            _ = try await sut.loadAddress(self.address, page: 1)
         }
         XCTAssertEqual(NetworkError.api(message: "Invalid address").description, "Invalid address")
     }
@@ -183,7 +199,7 @@ final class NetworkManagerUnitTests: XCTestCase {
         let started = Date()
         
         await expectError(.httpError(statusCode: 429)) {
-            _ = try await sut.loadBalance(for: self.address)
+            _ = try await sut.loadAddress(self.address, page: 1)
         }
         
         XCTAssertLessThan(Date().timeIntervalSince(started), 5)
@@ -194,11 +210,9 @@ final class NetworkManagerUnitTests: XCTestCase {
     func testLiveAPI() async throws {
         try XCTSkipUnless(ProcessInfo.processInfo.environment["DOGE_LIVE"] != nil, "set DOGE_LIVE=1 to call the real API")
         let manager = GabrielNetworkManager.shared
-        let balance = try await manager.loadBalance(for: address)
-        XCTAssertFalse(balance.balance.isEmpty)
-        let count = try await manager.loadTransactionsCount(for: address)
-        XCTAssertGreaterThan(count.info.total, 0)
-        let page = try await manager.loadDetailedTransactionsPage(for: address, page: 1)
+        let info = try await manager.loadAddressInfo(for: address, page: 1)
+        XCTAssertGreaterThan(info.summary.txsTotal, 0)
+        let page = info.loadedTransactions
         XCTAssertFalse(page.isEmpty)
         XCTAssertTrue(page.allSatisfy { $0.transaction.hash?.isEmpty == false })
     }
