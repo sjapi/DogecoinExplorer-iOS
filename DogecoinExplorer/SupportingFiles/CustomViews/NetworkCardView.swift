@@ -66,36 +66,51 @@ final class NetworkCardView: UIView {
 
 // MARK: - Row
 private extension NetworkCardView {
-    /// The title on the left and the value on the right; one under the other with accessibility text sizes.
+    /// The title on the left and the value on the right; the value goes under the title when they do not fit side by side.
     final class Row: UIStackView {
+        private let titleLabel: UILabel
+        private let valueLabel: UILabel
+
         init(row: NetworkCard.Row, titleColor: UIColor, valueColor: UIColor) {
-            super.init(frame: .zero)
-            let titleLabel = NetworkCardView.makeLabel(style: .body, color: titleColor)
+            titleLabel = NetworkCardView.makeLabel(style: .body, color: titleColor)
             titleLabel.text = row.title
-            let valueLabel = NetworkCardView.makeLabel(style: .headline, color: valueColor)
+            valueLabel = NetworkCardView.makeLabel(style: .headline, color: valueColor)
             valueLabel.text = row.value
-            valueLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
+            super.init(frame: .zero)
+            // side by side the value keeps its width and the title wraps
             valueLabel.setContentHuggingPriority(.required, for: .horizontal)
+            valueLabel.setContentCompressionResistancePriority(.defaultHigh + 1, for: .horizontal)
+            titleLabel.setContentCompressionResistancePriority(.defaultHigh - 1, for: .horizontal)
             [titleLabel, valueLabel].forEach { addArrangedSubview($0) }
 
             spacing = R.Spacing.small
             isAccessibilityElement = true
             accessibilityLabel = "\(row.title), \(row.value)"
-            updateAxis()
-            registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: Row, _) in
-                self.updateAxis()
-            }
+            setVertical(false)
         }
 
         required init(coder: NSCoder) {
             fatalError("storyboards are incompatible with truth and beauty")
         }
 
-        private func updateAxis() {
-            let vertical = traitCollection.preferredContentSizeCategory.isAccessibilityCategory
+        override func layoutSubviews() {
+            super.layoutSubviews()
+            guard bounds.width > 0 else { return }
+            let unlimited = CGSize(width: CGFloat.greatestFiniteMagnitude, height: .greatestFiniteMagnitude)
+            let sideBySideWidth = titleLabel.sizeThatFits(unlimited).width + spacing + valueLabel.sizeThatFits(unlimited).width
+            let vertical = sideBySideWidth > bounds.width
+            guard vertical != (axis == .vertical) else { return }
+            setVertical(vertical)
+            super.layoutSubviews()
+            superview?.setNeedsLayout()
+        }
+
+        private func setVertical(_ vertical: Bool) {
             axis = vertical ? .vertical : .horizontal
             alignment = vertical ? .leading : .firstBaseline
-            (arrangedSubviews.last as? UILabel)?.textAlignment = vertical ? .left : .right
+            valueLabel.textAlignment = vertical ? .left : .right
+            // side by side means it fits on one line; stacked, a value wider than the card wraps
+            valueLabel.numberOfLines = vertical ? 0 : 1
         }
     }
 }

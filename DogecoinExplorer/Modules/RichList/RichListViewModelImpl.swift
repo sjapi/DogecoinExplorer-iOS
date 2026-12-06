@@ -103,7 +103,10 @@ private extension RichListViewModelImpl {
         let newRows = model.rows.filter { !known.contains($0.rank) }
         models += newRows
         rows += newRows.map(Self.makeRow)
-        subtitle = "The \(NetworkFormat.integer(model.totalRows)) richest addresses at block \(NetworkFormat.integer(model.height))"
+        // no-break spaces: a number does not break across lines
+        let count = NetworkFormat.integer(model.totalRows).replacingOccurrences(of: " ", with: "\u{00A0}")
+        let height = NetworkFormat.integer(model.height).replacingOccurrences(of: " ", with: "\u{00A0}")
+        subtitle = "The \(count) richest addresses at block \(height)"
     }
 
     static func makeRow(_ row: RichListModel.Row) -> RichListRow {

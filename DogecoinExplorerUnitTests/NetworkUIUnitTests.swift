@@ -92,6 +92,18 @@ final class NetworkUIUnitTests: XCTestCase {
         XCTAssertEqual(rows.map(\.accessibilityLabel), ["Network", "Block height, 6 487 390", "Hashrate, 2,19 PH/s"])
     }
 
+    func testRowPutsTheValueUnderTheTitleWhenBothDoNotFit() throws {
+        let card = NetworkCardView(frame: CGRect(x: 0, y: 0, width: 260, height: 400))
+        card.configure(with: NetworkCard(title: "Supply", style: .plain, rows: [
+            .init(title: "Per block", value: "1 DOGE"),
+            .init(title: "Total supply", value: "157 046 832 859,07 DOGE"),
+        ]))
+        card.layoutIfNeeded()
+
+        let rows = allSubviews(of: card).compactMap { $0 as? UIStackView }.filter(\.isAccessibilityElement)
+        XCTAssertEqual(rows.map(\.axis), [.horizontal, .vertical])
+    }
+
     // MARK: - Blocks
     func testBlocksAreListedAndOpen() throws {
         load()

@@ -50,7 +50,8 @@ final class RichListViewModelUnitTests: XCTestCase {
         await waitUntil { self.loadedCount == 1 }
 
         XCTAssertEqual(sut.title, "Rich list")
-        XCTAssertEqual(sut.subtitle, "The 1 000 richest addresses at block 6 487 390")
+        // numbers do not break across lines
+        XCTAssertEqual(sut.subtitle, "The 1\u{00A0}000 richest addresses at block 6\u{00A0}487\u{00A0}390")
         XCTAssertEqual(sut.rows.count, 2)
         XCTAssertEqual(sut.rows[0], RichListRow(
             rank: "#1",
