@@ -187,7 +187,7 @@ private extension NetworkViewModelImpl {
             rows.append(.init(title: "Difficulty", value: NetworkFormat.integer(difficulty)))
         }
         if let price = status.priceUSD ?? fees?.priceUSD {
-            rows.append(.init(title: "DOGE price", value: NetworkFormat.usd(price)))
+            rows.append(.init(title: "DOGE price", value: FiatFormatter.usd(price)))
         }
         return NetworkCard(title: "Network", style: .highlighted, rows: rows)
     }

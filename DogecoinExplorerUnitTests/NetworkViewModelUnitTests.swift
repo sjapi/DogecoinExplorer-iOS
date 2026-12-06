@@ -84,7 +84,7 @@ final class NetworkViewModelUnitTests: XCTestCase {
             NetworkCard.Row(title: "Block height", value: "6 487 390"),
             NetworkCard.Row(title: "Hashrate", value: "2,19 PH/s"),
             NetworkCard.Row(title: "Difficulty", value: "57 785 784"),
-            NetworkCard.Row(title: "DOGE price", value: "$0,0490"),
+            NetworkCard.Row(title: "DOGE price", value: "0,049 USD"),
         ])
     }
 

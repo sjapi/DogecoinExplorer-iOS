@@ -197,7 +197,7 @@ private extension BlockViewModelImpl {
             .init(title: "Total output", value: "\(block.valueOut)".formatNumberString()),
         ]
         if let price = block.price?.value {
-            amounts.append(.init(title: "DOGE price then", value: NetworkFormat.usd(price)))
+            amounts.append(.init(title: "DOGE price then", value: FiatFormatter.usd(price)))
         }
         let details: [NetworkCard.Row] = [
             .init(title: "Hash", value: Self.shortHash(block.hash)),

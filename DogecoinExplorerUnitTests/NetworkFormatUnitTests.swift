@@ -53,12 +53,6 @@ final class NetworkFormatUnitTests: XCTestCase {
         XCTAssertEqual(NetworkFormat.feeRate(koinuPerByte: 0), "0,00 DOGE/kB")
     }
 
-    func testUSDPrice() {
-        XCTAssertEqual(NetworkFormat.usd(Decimal(string: "0.04896067")!), "$0,0490")
-        XCTAssertEqual(NetworkFormat.usd(Decimal(string: "1.5")!), "$1,50")
-        XCTAssertEqual(NetworkFormat.usd(Decimal(string: "1234.567")!), "$1 234,57")
-    }
-
     func testAgeIsRelativeToNow() {
         let now = Date(timeIntervalSince1970: 1_796_570_500)
         XCTAssertEqual(NetworkFormat.age(of: 1_796_570_500, now: now), "just now")

@@ -57,12 +57,6 @@ enum NetworkFormat {
         return "\(number(dogePerKilobyte, fractionDigits: 2...4)) DOGE/kB"
     }
 
-    /// A price in US dollars: "$0,0490" below a dollar, "$1 234,57" above.
-    static func usd(_ price: Decimal) -> String {
-        let digits = price < 1 ? 4...4 : 2...2
-        return "$\(number(price, fractionDigits: digits))"
-    }
-
     /// How long ago a block was mined: "45 s ago", "3 min ago", "2 h ago", "3 d ago".
     static func age(of unixTime: Int, now: Date) -> String {
         let seconds = Int(now.timeIntervalSince1970) - unixTime
