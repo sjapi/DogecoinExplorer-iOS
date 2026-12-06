@@ -13,6 +13,19 @@ final class InformationCardView: UIView {
     
     private var balanceSection = InformationSectionView(title: "Balance")
     
+    /// Beside the address, like the copy button of a transaction hash.
+    let copyAddressButton: UIButton = {
+        var configuration = UIButton.Configuration.plain()
+        configuration.image = UIImage(systemName: "doc.on.doc")
+        configuration.baseForegroundColor = .black
+        configuration.preferredSymbolConfigurationForImage = .init(textStyle: .body)
+        let button = UIButton(configuration: configuration)
+        button.accessibilityLabel = "Copy address"
+        button.setContentHuggingPriority(.required, for: .horizontal)
+        button.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return button
+    }()
+    
     private var transactionsSection = InformationSectionView(title: "Transactions")
     
     // MARK: - Init
@@ -76,7 +89,11 @@ private extension InformationCardView {
             containerStack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -20)
         ])
         
-        [balanceSection, addressSection, transactionsSection].forEach {
+        let addressRow = UIStackView(arrangedSubviews: [addressSection, copyAddressButton])
+        addressRow.alignment = .center
+        addressRow.spacing = R.Spacing.small
+        
+        [balanceSection, addressRow, transactionsSection].forEach {
             containerStack.addArrangedSubview($0)
         }
         

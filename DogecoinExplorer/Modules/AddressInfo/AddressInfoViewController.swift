@@ -94,6 +94,7 @@ private extension AddressInfoViewController {
         addressInformationView.balance = viewModel.formattedBalance
         addressInformationView.transactionsCount = viewModel.totalTransactionsCount
         
+        addressInformationView.copyAddressButton.addTarget(self, action: #selector(copyAddressDidTap), for: .touchUpInside)
         trackingStateButton.addTarget(self, action: #selector(trackingButtonDidTap), for: .touchUpInside)
         loadTransactionButton.addTarget(self, action: #selector(loadTransactionsButtonDidTap), for: .touchUpInside)
     }
@@ -211,6 +212,12 @@ extension AddressInfoViewController {
                 self?.viewModel.startTracking(name: text)
             }
         }
+    }
+    
+    func copyAddressDidTap() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        UIPasteboard.general.string = viewModel.address
+        showToast(text: "The address was copied")
     }
     
     func loadTransactionsButtonDidTap() {
