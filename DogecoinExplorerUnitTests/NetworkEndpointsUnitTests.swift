@@ -252,4 +252,54 @@ final class NetworkEndpointsUnitTests: XCTestCase {
         XCTAssertTrue(labels.isEmpty)
         XCTAssertTrue(requests.all.isEmpty)
     }
+
+    // MARK: - Charts
+    func testNumberChart() async throws {
+        let chart = try await manager(path: "/api/v3/chart/hashrate", fixture: "v3-chart-hashrate")
+            .loadChart(.hashrate, interval: .day)
+
+        XCTAssertEqual(requests.all, ["/api/v3/chart/hashrate?interval=day"])
+        XCTAssertEqual(chart.series, "hashrate")
+        XCTAssertEqual(chart.interval, "day")
+        XCTAssertEqual(chart.points.map(\.time), [1386288000, 1386460800, 1796515200])
+        XCTAssertEqual(try XCTUnwrap(chart.points.last?.value), 2411676196516166, accuracy: 1)
+        XCTAssertNil(chart.points.last?.breakdown)
+    }
+
+    func testObjectChart() async throws {
+        let chart = try await manager(path: "/api/v3/chart/pool_share", fixture: "v3-chart-pool-share")
+            .loadChart(.poolShare, interval: .day)
+
+        XCTAssertEqual(requests.all, ["/api/v3/chart/pool_share?interval=day"])
+        let last = try XCTUnwrap(chart.points.last)
+        XCTAssertNil(last.value)
+        XCTAssertEqual(last.breakdown?["AntPool"], .number(170))
+        XCTAssertEqual(last.breakdown?["AntPool"]?.number, 170)
+        XCTAssertEqual(last.breakdown?.count, 10)
+    }
+
+    func testNestedObjectChart() async throws {
+        let chart = try await manager(path: "/api/v3/chart/transfers", fixture: "v3-chart-transfers")
+            .loadChart(.transfers, interval: .day)
+
+        let bucket = try XCTUnwrap(chart.points.first?.breakdown?["ge_1m"])
+        XCTAssertEqual(bucket, .object(["count": .number(192), "sent": .string("1955865099.09447661")]))
+        XCTAssertEqual(bucket["sent"]?.number, 1955865099.09447661)
+    }
+
+    func testChartPointNotYetKnown() throws {
+        let point = try JSONDecoder().decode(ChartPoint.self, from: Data(#"{"t":1,"label":"","v":null}"#.utf8))
+        XCTAssertEqual(point.time, 1)
+        XCTAssertNil(point.value)
+        XCTAssertNil(point.breakdown)
+    }
+
+    func testEverySeriesAndIntervalOfTheSpec() {
+        XCTAssertEqual(ChartSeries.allCases.map(\.rawValue), [
+            "tx_count", "block_size", "active_addresses", "new_addresses", "transfers", "transfers_sent", "fees_median",
+            "fees_total", "hashrate", "difficulty", "block_interval", "pool_share", "lookalikes", "lookalike_senders",
+            "supply", "price_usd", "holder_share", "tx_per_min",
+        ])
+        XCTAssertEqual(ChartInterval.allCases.map(\.rawValue), ["minute", "hour", "day", "block", "week", "month"])
+    }
 }

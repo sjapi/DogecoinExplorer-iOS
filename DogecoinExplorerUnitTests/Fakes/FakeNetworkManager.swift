@@ -27,6 +27,8 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     var search: (String) async throws -> SearchResultModel = { _ in .none }
     var richList: (Int) async throws -> RichListModel = { _ in throw NetworkError.badServerResponse }
     var labels: ([String]) async throws -> [String: AddressLabelModel] = { _ in [:] }
+    // MARK: Charts
+    var chart: (ChartSeries, ChartInterval) async throws -> ChartModel = { _, _ in throw NetworkError.badServerResponse }
 
     private let lock = NSLock()
     private var _requestedPages: [Int] = []
@@ -63,6 +65,10 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     func loadRichList(page: Int) async throws -> RichListModel { try await richList(page) }
 
     func loadLabels(for addresses: [String]) async throws -> [String: AddressLabelModel] { try await labels(addresses) }
+
+    func loadChart(_ series: ChartSeries, interval: ChartInterval) async throws -> ChartModel {
+        try await chart(series, interval)
+    }
 }
 
 enum TestData {

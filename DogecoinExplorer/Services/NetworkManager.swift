@@ -46,6 +46,10 @@ protocol NetworkManager: Sendable {
 
     /// Mining-pool names of the addresses that have one, by address (v3/labels).
     func loadLabels(for addresses: [String]) async throws -> [String: AddressLabelModel]
+
+    // MARK: Charts
+    /// The points of a chart series in buckets of `interval`, oldest first (v3/chart/{series}).
+    func loadChart(_ series: ChartSeries, interval: ChartInterval) async throws -> ChartModel
 }
 
 extension NetworkManager {
@@ -126,6 +130,10 @@ final class GabrielNetworkManager: NetworkManager {
             labels.merge(answer.labels) { _, new in new }
         }
         return labels
+    }
+
+    func loadChart(_ series: ChartSeries, interval: ChartInterval) async throws -> ChartModel {
+        try await data("v3/chart/\(series.rawValue)", query: ["interval": interval.rawValue])
     }
 
     func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel {

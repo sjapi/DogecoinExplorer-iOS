@@ -215,5 +215,20 @@ final class NetworkManagerUnitTests: XCTestCase {
         let page = info.loadedTransactions
         XCTAssertFalse(page.isEmpty)
         XCTAssertTrue(page.allSatisfy { $0.transaction.hash?.isEmpty == false })
+        // every other v3 endpoint decodes the real answer
+        _ = try await manager.loadNetworkStatus()
+        _ = try await manager.loadFees()
+        _ = try await manager.loadSupply()
+        let blocks = try await manager.loadLatestBlocks()
+        _ = try await manager.loadBlock(.latest)
+        _ = try await manager.loadBlock(.height(0))
+        let found = try await manager.find("6000000")
+        XCTAssertEqual(found, .block(.height(6000000)))
+        let richList = try await manager.loadRichList(page: 10)
+        XCTAssertEqual(richList.rows.count, 100)
+        _ = try await manager.loadLabels(for: blocks.compactMap(\.miner))
+        for series in ChartSeries.allCases {
+            _ = try await manager.loadChart(series, interval: .day)
+        }
     }
 }
