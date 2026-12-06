@@ -43,6 +43,8 @@ final class NetworkViewController: UIViewController {
 
     private let richListRow = DisclosureRowControl(title: "Rich list")
 
+    private let chartsRow = DisclosureRowControl(title: "Charts")
+
     private let emptyView = EmptyView()
 
     private let loader = LoaderView()
@@ -88,6 +90,7 @@ private extension NetworkViewController {
         containerStack.refreshControl = refresh
 
         richListRow.addTarget(self, action: #selector(richListDidTap), for: .touchUpInside)
+        chartsRow.addTarget(self, action: #selector(chartsDidTap), for: .touchUpInside)
         emptyView.isHidden = true
         setContentHidden(true)
 
@@ -99,13 +102,13 @@ private extension NetworkViewController {
             containerStack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
 
-        [emptyView, cardsStack, richListRow, blocksTitleView, blocksTableView].forEach {
+        [emptyView, cardsStack, chartsRow, richListRow, blocksTitleView, blocksTableView].forEach {
             containerStack.addArrangedSubview($0)
         }
     }
 
     func setContentHidden(_ hidden: Bool) {
-        [cardsStack, richListRow, blocksTitleView, blocksTableView].forEach { $0.isHidden = hidden }
+        [cardsStack, chartsRow, richListRow, blocksTitleView, blocksTableView].forEach { $0.isHidden = hidden }
     }
 
     func reloadContent() {
@@ -147,8 +150,7 @@ private extension NetworkViewController {
             case .openRichList:
                 navigationController?.pushViewController(Assembly.setupRichListModule(), animated: true)
             case .openCharts:
-                // the charts screen is wired in with its module
-                break
+                navigationController?.pushViewController(Assembly.setupChartsModule(), animated: true)
             }
         }
     }
@@ -162,6 +164,10 @@ private extension NetworkViewController {
 
     func richListDidTap() {
         viewModel.didTapRichList()
+    }
+
+    func chartsDidTap() {
+        viewModel.didTapCharts()
     }
 }
 
