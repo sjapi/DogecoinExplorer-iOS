@@ -62,6 +62,19 @@ extension KeyedDecodingContainer {
     }
 }
 
+extension KeyedDecodingContainer {
+    /// A number the API sends either as a JSON number or as a decimal string, such as a hashrate.
+    func decodeNumber(forKey key: Key) throws -> Decimal {
+        if let text = try? decode(String.self, forKey: key) {
+            guard let value = Decimal(exactly: text) else {
+                throw DecodingError.dataCorruptedError(forKey: key, in: self, debugDescription: "not a number: \(text)")
+            }
+            return value
+        }
+        return try decode(Decimal.self, forKey: key)
+    }
+}
+
 extension Decimal {
     /// Only a whole decimal string: `Decimal(string:)` alone takes "12abc" as 12.
     init?(exactly text: String) {

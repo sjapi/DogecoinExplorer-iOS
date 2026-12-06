@@ -1,0 +1,15 @@
+{
+  "data": {
+    "height": 6487390,
+    "inflation_next_12_months": 0.0334907384330217,
+    "per_block": "10000.00000000",
+    "per_year": "5259600000.00000000",
+    "recent_pace": {
+      "block_seconds": 63.4,
+      "inflation_next_12_months": 0.03170087001271634,
+      "per_year": "4978507603.00000000"
+    },
+    "supply": "157046402859.06806072"
+  },
+  "status": "success"
+}

@@ -19,6 +19,16 @@ protocol NetworkManager: Sendable {
     // MARK: Transaction
     /// A transaction with its inputs and outputs.
     func loadTransaction(hash: String) async throws -> TransactionInfoModel
+
+    // MARK: Network
+    /// The chain tip, hashrate, mempool and the DOGE price in US dollars (v3/network).
+    func loadNetworkStatus() async throws -> NetworkStatusModel
+
+    /// What it costs to send DOGE now: fee rates, a suggested fee and the mempool (v3/fees).
+    func loadFees() async throws -> FeesModel
+
+    /// How many DOGE exist and the yearly inflation (v3/supply).
+    func loadSupply() async throws -> SupplyModel
 }
 
 extension NetworkManager {
@@ -57,6 +67,18 @@ final class GabrielNetworkManager: NetworkManager {
 
     func loadTransaction(hash: String) async throws -> TransactionInfoModel {
         try await data("v3/tx/\(hash)")
+    }
+
+    func loadNetworkStatus() async throws -> NetworkStatusModel {
+        try await data("v3/network")
+    }
+
+    func loadFees() async throws -> FeesModel {
+        try await data("v3/fees")
+    }
+
+    func loadSupply() async throws -> SupplyModel {
+        try await data("v3/supply")
     }
 
     func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel {

@@ -16,6 +16,11 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     var address: (String, Int) async throws -> AddressModel = { _, _ in throw NetworkError.badServerResponse }
     var transaction: (String) async throws -> TransactionInfoModel = { _ in throw NetworkError.badServerResponse }
 
+    // MARK: Network
+    var networkStatus: () async throws -> NetworkStatusModel = { throw NetworkError.badServerResponse }
+    var fees: () async throws -> FeesModel = { throw NetworkError.badServerResponse }
+    var supply: () async throws -> SupplyModel = { throw NetworkError.badServerResponse }
+
     private let lock = NSLock()
     private var _requestedPages: [Int] = []
     var requestedPages: [Int] { lock.withLock { _requestedPages } }
@@ -35,6 +40,12 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     func loadTransaction(hash: String) async throws -> TransactionInfoModel {
         try await transaction(hash)
     }
+
+    func loadNetworkStatus() async throws -> NetworkStatusModel { try await networkStatus() }
+
+    func loadFees() async throws -> FeesModel { try await fees() }
+
+    func loadSupply() async throws -> SupplyModel { try await supply() }
 }
 
 enum TestData {
