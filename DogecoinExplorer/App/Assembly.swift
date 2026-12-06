@@ -82,6 +82,15 @@ final class Assembly {
         return ChartsViewController(viewModel: viewModel)
     }
 
+    /// A sheet with the QR code of `address`, to copy or share it.
+    static func setupAddressQRModule(address: String) -> UIViewController {
+        let view = AddressQRViewController(viewModel: AddressQRViewModelImpl(address: address))
+        view.modalPresentationStyle = .pageSheet
+        view.sheetPresentationController?.detents = [.large()]
+        view.sheetPresentationController?.prefersGrabberVisible = true
+        return view
+    }
+
     /// `id`: a block height ("6000000") or hash.
     static func setupBlockModule(id: String) -> UIViewController {
         let viewModel = BlockViewModelImpl(blockID: id, networkManager: GabrielNetworkManager.shared)

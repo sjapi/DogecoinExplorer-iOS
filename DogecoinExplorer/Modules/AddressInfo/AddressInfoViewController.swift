@@ -18,6 +18,12 @@ final class AddressInfoViewController: UIViewController {
         action: #selector(renameButtonDidTap)
     )
     
+    private lazy var qrButton: UIBarButtonItem = {
+        let item = UIBarButtonItem(image: UIImage(systemName: "qrcode"), style: .plain, target: self, action: #selector(qrButtonDidTap))
+        item.accessibilityLabel = "Show QR code"
+        return item
+    }()
+    
     private let containerStack: ScrollableStackView = {
         let stack = ScrollableStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -126,11 +132,11 @@ private extension AddressInfoViewController {
             case .becomeTracked(let name):
                 self.title = name
                 self.trackingStateButton.isTracked = true
-                self.navigationItem.rightBarButtonItem = renameButton
+                self.navigationItem.rightBarButtonItems = [qrButton, renameButton]
             case .becomeUntracked:
                 self.title = "Address"
                 self.trackingStateButton.isTracked = false
-                navigationItem.rightBarButtonItem = nil
+                navigationItem.rightBarButtonItems = [qrButton]
             case .startLoadTransactions:
                 self.loadTransactionButton.startLoading()
             case .finishLoadTransactions:
@@ -180,6 +186,10 @@ private extension AddressInfoViewController {
     
     func loadTransactionsButtonDidTap() {
         viewModel.loadMoreTransactions()
+    }
+    
+    func qrButtonDidTap() {
+        present(Assembly.setupAddressQRModule(address: viewModel.address), animated: true)
     }
     
     func renameButtonDidTap() {
