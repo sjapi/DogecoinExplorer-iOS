@@ -224,13 +224,13 @@ private final class CaptureSession: NSObject, AVCaptureMetadataOutputObjectsDele
     }
 
     func start() {
-        queue.async { [session] in
+        queue.async { [self] in
             if !session.isRunning { session.startRunning() }
         }
     }
 
     func stop() {
-        queue.async { [session] in
+        queue.async { [self] in
             if session.isRunning { session.stopRunning() }
         }
     }
