@@ -89,7 +89,7 @@ final class AddressTransactionFilterUnitTests: XCTestCase {
     func testRowsShowTheirConfirmationState() {
         let sut = makeViewModel(total: 4, firstPage: mixed)
         let badges = (0..<4).map { sut.getViewModelForTransaction(at: IndexPath(row: $0, section: 0)).badge }
-        XCTAssertEqual(badges, ["Pending", "3/6", nil, nil])
+        XCTAssertEqual(badges, ["Pending", "3/6 confirmations", nil, nil])
     }
 
     func testLoadMoreStillPagesTheAPIWithAFilter() async {

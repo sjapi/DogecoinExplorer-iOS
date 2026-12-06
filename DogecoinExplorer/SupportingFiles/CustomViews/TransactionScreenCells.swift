@@ -206,6 +206,7 @@ final class TransactionDetailsCell: TransactionCardCell {
 /// A title and its value; a link row is accent with a chevron.
 private final class DetailRowControl: UIControl {
     private let stack = UIStackView()
+    private var valueLabel: UILabel?
 
     init(row: TransactionDetailRow) {
         super.init(frame: .zero)
@@ -221,14 +222,19 @@ private final class DetailRowControl: UIControl {
         stack.isUserInteractionEnabled = false
         stack.spacing = R.Spacing.small
         stack.alignment = .firstBaseline
-        [titleLabel, valueLabel].forEach { stack.addArrangedSubview($0) }
+        // the chevron stays beside the value when the value goes under the title
+        let valueStack = UIStackView(arrangedSubviews: [valueLabel])
+        valueStack.spacing = R.Spacing.small
+        valueStack.alignment = .center
         if row.isLink {
             let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
             chevron.preferredSymbolConfiguration = .init(textStyle: .footnote)
             chevron.tintColor = R.Colors.accent
             chevron.setContentHuggingPriority(.required, for: .horizontal)
-            stack.addArrangedSubview(chevron)
+            valueStack.addArrangedSubview(chevron)
         }
+        [titleLabel, valueStack].forEach { stack.addArrangedSubview($0) }
+        self.valueLabel = valueLabel
         addSubview(stack)
         NSLayoutConstraint.activate([
             stack.topAnchor.constraint(equalTo: topAnchor),
@@ -259,7 +265,7 @@ private final class DetailRowControl: UIControl {
         let large = traitCollection.preferredContentSizeCategory >= .extraExtraLarge
         stack.axis = large ? .vertical : .horizontal
         stack.alignment = large ? .leading : .firstBaseline
-        (stack.arrangedSubviews[1] as? UILabel)?.textAlignment = large ? .left : .right
+        valueLabel?.textAlignment = large ? .left : .right
     }
 }
 

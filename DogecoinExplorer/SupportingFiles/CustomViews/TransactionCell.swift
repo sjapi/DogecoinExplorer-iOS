@@ -45,6 +45,8 @@ final class TransactionCell: UITableViewCell {
         return label
     }()
     
+    private let badgeRow = UIStackView()
+    
     private let badgeLabel: BadgeLabel = {
         let label = BadgeLabel()
         label.setContentHuggingPriority(.required, for: .horizontal)
@@ -70,7 +72,7 @@ final class TransactionCell: UITableViewCell {
         dateLabel.text = viewModel.date
         destinationLabel.text = viewModel.hash
         badgeLabel.configure(text: viewModel.badge ?? "", color: R.Colors.accent)
-        badgeLabel.isHidden = viewModel.badge == nil
+        badgeRow.isHidden = viewModel.badge == nil
         
         accessibilityLabel = [stateLabel.text, viewModel.badge, sumLabel.text, dateLabel.text, destinationLabel.text]
             .compactMap { $0 }
@@ -113,13 +115,13 @@ private extension TransactionCell {
             containerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
-        let stateStack = UIStackView(arrangedSubviews: [stateLabel, badgeLabel])
-        stateStack.spacing = R.Spacing.small
-        stateStack.alignment = .center
-        [stateStack, sumLabel].forEach { topStack.addArrangedSubview($0) }
+        [stateLabel, sumLabel].forEach { topStack.addArrangedSubview($0) }
         
         [destinationLabel, dateLabel].forEach { bottomStack.addArrangedSubview($0) }
         
-        [topStack, bottomStack].forEach { containerStack.addArrangedSubview($0) }
+        // its own line: never squeezes the amount, even with large text
+        badgeRow.addArrangedSubview(badgeLabel)
+        badgeRow.addArrangedSubview(UIView())
+        [topStack, bottomStack, badgeRow].forEach { containerStack.addArrangedSubview($0) }
     }
 }

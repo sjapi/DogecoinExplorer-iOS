@@ -63,11 +63,11 @@ final class AddressFilterUIUnitTests: XCTestCase {
         cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc...def", badge: "Pending"))
         let badge = try XCTUnwrap(filterTestSubviews(of: cell).compactMap { $0 as? BadgeLabel }.first)
 
-        XCTAssertFalse(badge.isHidden)
+        XCTAssertFalse(badge.superview?.isHidden ?? true)
         XCTAssertEqual(badge.text, "Pending")
         XCTAssertEqual(cell.accessibilityLabel, "Sent, Pending, -5,00 DOGE, 1 Jan 2026, abc...def")
 
         cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc...def"))
-        XCTAssertTrue(badge.isHidden)
+        XCTAssertTrue(badge.superview?.isHidden ?? false)
     }
 }

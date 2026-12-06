@@ -31,11 +31,11 @@ enum TransactionFilter: Int, CaseIterable {
 }
 
 extension ConfirmationStatus {
-    /// The tag of a row in a list: "Pending", "3/6", nothing once safe.
+    /// The tag of a row in a list: "Pending", "3/6 confirmations", nothing once safe.
     var badge: String? {
         switch self {
         case .pending: return "Pending"
-        case .confirming(let count): return "\(count)/\(Self.safeConfirmations)"
+        case .confirming(let count): return "\(count)/\(Self.safeConfirmations) confirmations"
         case .confirmed: return nil
         }
     }
