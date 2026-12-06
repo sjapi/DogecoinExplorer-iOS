@@ -7,6 +7,7 @@
 
 import UIKit
 
+/// "Track address" or "Stop tracking": a small pill under the address card.
 final class TrackingStateButton: UIButton {
     // MARK: - Init
     override init(frame: CGRect) {
@@ -30,25 +31,28 @@ final class TrackingStateButton: UIButton {
     // MARK: - Private Methods
     private func configureAppearance() {
         configuration = UIButton.Configuration.filled()
-        configuration?.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
-        configuration?.background.cornerRadius = R.Layout.cornerRadius
-        configuration?.imagePadding = 5
+        configuration?.cornerStyle = .capsule
+        configuration?.contentInsets = NSDirectionalEdgeInsets(top: 10, leading: 16, bottom: 10, trailing: 16)
+        configuration?.imagePadding = 6
+        configuration?.preferredSymbolConfigurationForImage = .init(textStyle: .footnote)
         configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming
             outgoing.font = .dogeSans(style: .body)
             return outgoing
         }
+        // small, and still easy to hit
+        heightAnchor.constraint(greaterThanOrEqualToConstant: 44).isActive = true
     }
     
     private func setTrackingState() {
-        configuration?.title = "Delete tracking"
+        configuration?.title = "Stop tracking"
         configuration?.image = UIImage(systemName: "eye.slash.fill")
         configuration?.baseBackgroundColor = R.Colors.elementBackground
         configuration?.baseForegroundColor = .white
     }
     
     private func setNonTrackingState() {
-        configuration?.title = "Add tracking"
+        configuration?.title = "Track address"
         configuration?.image = UIImage(systemName: "eye.fill")
         configuration?.baseBackgroundColor = R.Colors.accent
         configuration?.baseForegroundColor = .black

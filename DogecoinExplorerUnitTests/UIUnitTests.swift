@@ -282,13 +282,13 @@ final class UIUnitTests: XCTestCase {
 
     func testTrackingStateButtonConfigurationTitleAndFont() throws {
         let button = TrackingStateButton()
-        XCTAssertEqual(button.configuration?.title, "Add tracking")
+        XCTAssertEqual(button.configuration?.title, "Track address")
         XCTAssertNotNil(button.configuration?.image)
         let transformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
         XCTAssertTrue(isDogeSans(transformer.transform(AttributeContainer()).uiKit.font))
 
         button.isTracked = true
-        XCTAssertEqual(button.configuration?.title, "Delete tracking")
+        XCTAssertEqual(button.configuration?.title, "Stop tracking")
         XCTAssertNotNil(button.configuration?.image)
         let trackedTransformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
         XCTAssertTrue(isDogeSans(trackedTransformer.transform(AttributeContainer()).uiKit.font))

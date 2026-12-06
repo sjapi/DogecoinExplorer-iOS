@@ -40,6 +40,13 @@ final class AddressInfoViewController: UIViewController {
     
     private let trackingStateButton = TrackingStateButton()
     
+    /// Keeps the pill at the leading edge instead of stretching it across the screen.
+    private lazy var trackingRow: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [trackingStateButton, UIView()])
+        stack.alignment = .center
+        return stack
+    }()
+    
     private let filterControl = TransactionFilterControl()
     
     private lazy var transactionsTableView: SelfSizedTableView = {
@@ -104,7 +111,7 @@ private extension AddressInfoViewController {
             containerStack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         
-        [addressInformationView, balanceChartView, trackingStateButton, transactionsTableView, loadTransactionButton].forEach {
+        [addressInformationView, trackingRow, balanceChartView, transactionsTableView, loadTransactionButton].forEach {
             containerStack.addArrangedSubview($0)
         }
         addChild(balanceChartView.hostingController)
@@ -168,6 +175,28 @@ private extension AddressInfoViewController {
     }
 }
 
+// MARK: - Stop tracking
+extension AddressInfoViewController {
+    /// Asks before the address and its name are dropped: one tap is easy to make by mistake.
+    func makeStopTrackingAlert() -> UIAlertController {
+        let name = title ?? "The address"
+        let alert = UIAlertController(
+            title: "Stop tracking?",
+            message: "“\(name)” (\(viewModel.address.shortAddress)) and its name will be removed from your tracked addresses.",
+            preferredStyle: .alert
+        )
+        alert.addAction(.init(title: "Cancel", style: .cancel))
+        alert.addAction(.init(title: "Stop tracking", style: .destructive) { [weak self] _ in
+            self?.stopTracking()
+        })
+        return alert
+    }
+    
+    func stopTracking() {
+        viewModel.deleteTracking()
+    }
+}
+
 // MARK: - Actions
 @objc private extension AddressInfoViewController {
     func refreshUI(_ sender: UIRefreshControl) {
@@ -176,7 +205,7 @@ private extension AddressInfoViewController {
     
     func trackingButtonDidTap() {
         if viewModel.isTracked {
-            viewModel.deleteTracking()
+            present(makeStopTrackingAlert(), animated: true)
         } else {
             presentTextFieldAlert(title: "Add name to the address", placeHolder: "Enter name") { [weak self] text in
                 self?.viewModel.startTracking(name: text)

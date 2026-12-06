@@ -40,6 +40,19 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         storage = FakeStorageManager()
     }
 
+    // MARK: - Tracking
+    func testStoppingTrackingForgetsTheAddressAndSaysSo() {
+        storage = FakeStorageManager([TrackedAddress(address: TestData.address, name: "Mine")])
+        let sut = makeViewModel(total: 0, firstPage: [])
+        let recorder = StateRecorder(sut.observableViewState)
+
+        sut.deleteTracking()
+
+        let messages = recorder.states.compactMap { if case .message(let text) = $0 { return text } else { return nil } }
+        XCTAssertEqual(messages, ["The address was successfully deleted"])
+        XCTAssertFalse(sut.isTracked)
+    }
+
     private func makeViewModel(total: Int, firstPage: [TransactionInfoModel]) -> AddressInfoViewModelImpl {
         let model = AddressInfoModel(
             address: TestData.address,
