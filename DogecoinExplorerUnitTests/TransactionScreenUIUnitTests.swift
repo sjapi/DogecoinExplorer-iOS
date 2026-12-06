@@ -25,7 +25,7 @@ final class TransactionScreenUIUnitTests: XCTestCase {
         viewController.tableView(viewController.tableView, cellForRowAt: IndexPath(row: row, section: section.rawValue))
     }
 
-    func testViewedAddressLooksLikeALinkAndGoesBackToTheAddressScreen() throws {
+    func testViewedAddressIsAButtonAndGoesBackToTheAddressScreen() throws {
         let viewController = try makeViewController(viewedAddress: DogeChainFixtures.address)
         let addressScreen = UIViewController()
         let navigation = UINavigationController(rootViewController: addressScreen)
@@ -66,7 +66,7 @@ final class TransactionScreenUIUnitTests: XCTestCase {
         let mine = cell(viewController, .outputs, row: 1)
         let theirs = cell(viewController, .outputs, row: 0)
 
-        XCTAssertEqual(mine.backgroundConfiguration?.strokeColor, R.Colors.accent)
+        XCTAssertEqual(mine.backgroundConfiguration?.strokeColor, R.Colors.lightGray)
         XCTAssertNil(theirs.backgroundConfiguration?.strokeColor)
         XCTAssertTrue(mine.accessibilityLabel?.hasSuffix("this address") ?? false)
         XCTAssertTrue(theirs.accessibilityTraits.contains(.button))

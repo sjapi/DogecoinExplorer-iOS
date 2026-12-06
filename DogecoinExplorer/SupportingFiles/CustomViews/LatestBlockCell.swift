@@ -13,7 +13,7 @@ final class LatestBlockCell: UITableViewCell {
     private let heightLabel = LatestBlockCell.makeLabel(style: .headline, color: .white)
     private let ageLabel = LatestBlockCell.makeLabel(style: .footnote, color: R.Colors.lightGray, alignment: .right)
     private let detailsLabel = LatestBlockCell.makeLabel(style: .footnote, color: R.Colors.lightGray)
-    private let minerLabel = LatestBlockCell.makeLabel(style: .footnote, color: R.Colors.accent, alignment: .right)
+    private let minerLabel = LatestBlockCell.makeLabel(style: .footnote, color: R.Colors.lightGray, alignment: .right)
 
     // MARK: - Init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {

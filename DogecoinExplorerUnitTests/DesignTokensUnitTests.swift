@@ -9,7 +9,7 @@ import XCTest
 @MainActor
 final class DesignTokensUnitTests: XCTestCase {
     func testTokens() {
-        XCTAssertEqual(R.Colors.received, R.Colors.accent)
+        XCTAssertEqual(R.Colors.received, .white)
         XCTAssertEqual(R.Colors.sent, .white)
         XCTAssertEqual(R.Layout.cornerRadius, 20)
         XCTAssertEqual(R.Spacing.small, 10)

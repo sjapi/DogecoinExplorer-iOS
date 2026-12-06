@@ -202,7 +202,7 @@ private final class SectionTitleView: UIView {
         label.font = .dogeSans(style: .headline)
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
-        label.textColor = R.Colors.accent
+        label.textColor = .white
         label.accessibilityTraits = .header
         addSubview(label)
         NSLayoutConstraint.activate([

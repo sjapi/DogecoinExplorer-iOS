@@ -68,7 +68,7 @@ final class TransactionHeaderCell: TransactionCardCell {
     private let statusLabel = makeLabel(style: .footnote, color: R.Colors.lightGray)
     private let progressView: UIProgressView = {
         let view = UIProgressView(progressViewStyle: .default)
-        view.progressTintColor = R.Colors.accent
+        view.progressTintColor = .white
         view.trackTintColor = R.Colors.background
         view.isAccessibilityElement = false
         return view
@@ -117,11 +117,6 @@ final class TransactionHeaderCell: TransactionCardCell {
     func configure(header: TransactionHeader) {
         titleLabel.text = header.title
         amountLabel.text = header.amount
-        switch header.tone {
-        case .received: amountLabel.textColor = R.Colors.received
-        case .sent: amountLabel.textColor = R.Colors.sent
-        case .neutral: amountLabel.textColor = .white
-        }
         amountLabel.accessibilityLabel = "\(header.title), \(header.amount)"
         titleLabel.isAccessibilityElement = false
 
@@ -130,13 +125,13 @@ final class TransactionHeaderCell: TransactionCardCell {
         switch header.status {
         case .pending:
             badge = "Pending"
-            badgeLabel.configure(text: badge, color: R.Colors.accent)
+            badgeLabel.configure(text: badge, style: .filled)
         case .confirming:
             badge = "Confirming"
-            badgeLabel.configure(text: badge, color: R.Colors.accent)
+            badgeLabel.configure(text: badge, style: .filled)
         case .confirmed:
             badge = "Confirmed"
-            badgeLabel.configure(text: badge, color: R.Colors.lightGray)
+            badgeLabel.configure(text: badge, style: .outlined)
         }
         badgeLabel.isAccessibilityElement = false
         statusLabel.accessibilityLabel = "\(badge), \(header.statusText)"
@@ -150,8 +145,15 @@ final class TransactionHeaderCell: TransactionCardCell {
     }
 }
 
-/// A small rounded tag: "Pending", "This address".
+/// A small rounded tag: "Pending", "This address". Neutral: it informs, it is not pressed.
 final class BadgeLabel: UILabel {
+    enum Style {
+        /// A gray outline: a settled state, "Confirmed", "This address".
+        case outlined
+        /// White: a state still changing, "Pending", "Confirming".
+        case filled
+    }
+
     private let insets = UIEdgeInsets(top: 3, left: 8, bottom: 3, right: 8)
 
     override init(frame: CGRect) {
@@ -167,9 +169,19 @@ final class BadgeLabel: UILabel {
         fatalError("storyboards are incompatible with truth and beauty")
     }
 
-    func configure(text: String, color: UIColor) {
+    func configure(text: String, style: Style) {
         self.text = text
-        backgroundColor = color
+        switch style {
+        case .outlined:
+            backgroundColor = .clear
+            textColor = R.Colors.lightGray
+            layer.borderColor = R.Colors.lightGray.cgColor
+            layer.borderWidth = 1
+        case .filled:
+            backgroundColor = .white
+            textColor = .black
+            layer.borderWidth = 0
+        }
     }
 
     override func drawText(in rect: CGRect) {
@@ -212,7 +224,7 @@ private final class DetailRowControl: UIControl {
         super.init(frame: .zero)
         let titleLabel = makeLabel(style: .body, color: R.Colors.lightGray)
         titleLabel.text = row.title
-        let valueLabel = makeLabel(style: .headline, color: row.isLink ? R.Colors.accent : .white)
+        let valueLabel = makeLabel(style: .headline, color: .white)
         valueLabel.text = row.value
         valueLabel.textAlignment = .right
         valueLabel.setContentCompressionResistancePriority(.defaultHigh + 1, for: .horizontal)
@@ -279,7 +291,7 @@ final class TransactionEntryCell: TransactionCardCell {
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         addressLabel.lineBreakMode = .byCharWrapping
-        tagLabel.configure(text: "This address", color: R.Colors.accent)
+        tagLabel.configure(text: "This address", style: .outlined)
         let tagRow = UIStackView(arrangedSubviews: [tagLabel, UIView()])
         let textStack = UIStackView(arrangedSubviews: [tagRow, addressLabel, amountLabel])
         textStack.axis = .vertical
@@ -296,18 +308,12 @@ final class TransactionEntryCell: TransactionCardCell {
     }
 
     func configure(entry: TransactionEntryRow) {
-        if entry.canOpen {
-            addressLabel.attributedText = entry.addressText.getUnderlinedString()
-            addressLabel.textColor = R.Colors.accent
-        } else {
-            addressLabel.attributedText = nil
-            addressLabel.text = entry.addressText
-            addressLabel.textColor = entry.address == nil ? R.Colors.lightGray : .white
-        }
+        addressLabel.text = entry.addressText
+        addressLabel.textColor = entry.address == nil ? R.Colors.lightGray : .white
         amountLabel.text = entry.amount
         amountLabel.textColor = entry.isViewedAddress ? .white : R.Colors.lightGray
         tagLabel.superview?.isHidden = !entry.isViewedAddress
-        setCardColor(R.Colors.elementBackground, border: entry.isViewedAddress ? R.Colors.accent : nil)
+        setCardColor(R.Colors.elementBackground, border: entry.isViewedAddress ? R.Colors.lightGray : nil)
 
         chevronView.isHidden = !entry.canOpen
 

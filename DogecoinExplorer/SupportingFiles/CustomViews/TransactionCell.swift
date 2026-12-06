@@ -11,6 +11,16 @@ final class TransactionCell: UITableViewCell {
     static let identifier = "transaction.cell.identifier"
     
     // MARK: - UI Elements
+    /// An arrow in for received, out for sent.
+    private let directionView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.preferredSymbolConfiguration = .init(textStyle: .footnote, scale: .medium)
+        imageView.tintColor = R.Colors.lightGray
+        imageView.setContentHuggingPriority(.required, for: .horizontal)
+        imageView.setContentCompressionResistancePriority(.required, for: .horizontal)
+        return imageView
+    }()
+    
     private let stateLabel: UILabel = {
         let label = UILabel()
         label.textAlignment = .left
@@ -67,11 +77,12 @@ final class TransactionCell: UITableViewCell {
     // MARK: - Public Methods
     func configure(viewModel: TransactionCellViewModel) {
         stateLabel.text = viewModel.style.rawValue.capitalized
+        directionView.image = UIImage(systemName: viewModel.style == .sent ? "arrow.up.right" : "arrow.down.left")
         sumLabel.textColor = viewModel.style == .sent ? R.Colors.sent : R.Colors.received
         sumLabel.text = viewModel.value
         dateLabel.text = viewModel.date
         destinationLabel.text = viewModel.hash
-        badgeLabel.configure(text: viewModel.badge ?? "", color: R.Colors.accent)
+        badgeLabel.configure(text: viewModel.badge ?? "", style: .filled)
         badgeRow.isHidden = viewModel.badge == nil
         
         accessibilityLabel = [stateLabel.text, viewModel.badge, sumLabel.text, dateLabel.text, destinationLabel.text]
@@ -102,6 +113,8 @@ private extension TransactionCell {
         
         let topStack = UIStackView()
         topStack.axis = .horizontal
+        topStack.alignment = .center
+        topStack.spacing = 6
     
         let bottomStack = UIStackView()
         bottomStack.axis = .horizontal
@@ -119,7 +132,7 @@ private extension TransactionCell {
             rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
-        [stateLabel, sumLabel].forEach { topStack.addArrangedSubview($0) }
+        [directionView, stateLabel, sumLabel].forEach { topStack.addArrangedSubview($0) }
         
         [destinationLabel, dateLabel].forEach { bottomStack.addArrangedSubview($0) }
         

@@ -10,7 +10,7 @@ final class RichListCell: UITableViewCell {
     static let identifier = "rich.list.cell.identifier"
 
     // MARK: - UI Elements
-    private let rankLabel = RichListCell.makeLabel(style: .headline, color: R.Colors.accent)
+    private let rankLabel = RichListCell.makeLabel(style: .headline, color: R.Colors.lightGray)
     private let nameLabel = RichListCell.makeLabel(style: .headline, color: .white)
     private let balanceLabel = RichListCell.makeLabel(style: .footnote, color: R.Colors.lightGray)
     private let shareLabel = RichListCell.makeLabel(style: .footnote, color: R.Colors.lightGray, alignment: .right)

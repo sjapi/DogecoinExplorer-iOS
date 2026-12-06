@@ -14,10 +14,10 @@ enum WidgetStyle {
     static let card = Color(uiColor: R.Colors.elementBackground)
     static let secondary = Color(uiColor: R.Colors.lightGray)
     static let accent = Color(uiColor: R.Colors.accent)
-    /// A rise, like an amount coming in.
-    static let up = Color(uiColor: R.Colors.received)
-    /// A fall, like an amount going out.
-    static let down = Color(uiColor: R.Colors.sent)
+    /// A rise of the price.
+    static let up = accent
+    /// A fall of the price.
+    static let down = Color.white
 
     /// Black on the Home Screen; the Lock Screen draws its own.
     @ViewBuilder static func containerBackground(for family: WidgetFamily) -> some View {

@@ -24,7 +24,7 @@ final class BlockTransactionCell: UITableViewCell {
         label.font = .dogeSans(style: .footnote)
         label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
-        label.textColor = R.Colors.accent
+        label.textColor = R.Colors.lightGray
         return label
     }()
 

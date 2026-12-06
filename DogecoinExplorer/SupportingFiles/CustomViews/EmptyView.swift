@@ -11,7 +11,7 @@ final class EmptyView: UIStackView {
     // MARK: - UI Elements
     private let textLabel: UILabel = {
         let label = UILabel()
-        label.textColor = R.Colors.accent
+        label.textColor = .white
         label.font = .dogeSans(style: .largeTitle)
         label.adjustsFontForContentSizeCategory = true
         label.textAlignment = .center

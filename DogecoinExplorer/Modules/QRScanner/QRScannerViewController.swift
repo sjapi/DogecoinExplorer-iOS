@@ -19,7 +19,7 @@ final class QRScannerViewController: UIViewController {
     private let frameView: UIView = {
         let view = UIView()
         view.translatesAutoresizingMaskIntoConstraints = false
-        view.layer.borderColor = R.Colors.accent.cgColor
+        view.layer.borderColor = UIColor.white.cgColor
         view.layer.borderWidth = 3
         view.layer.cornerRadius = R.Layout.cornerRadius
         view.isHidden = true
@@ -35,7 +35,7 @@ final class QRScannerViewController: UIViewController {
 
     private let messageIcon: UIImageView = {
         let imageView = UIImageView()
-        imageView.tintColor = R.Colors.accent
+        imageView.tintColor = R.Colors.lightGray
         imageView.preferredSymbolConfiguration = .init(pointSize: 48)
         imageView.contentMode = .scaleAspectFit
         return imageView

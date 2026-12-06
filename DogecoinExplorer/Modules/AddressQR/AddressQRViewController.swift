@@ -24,7 +24,7 @@ final class AddressQRViewController: UIViewController {
         label.text = "Receive DOGE"
         label.font = .dogeSans(style: .headline)
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = R.Colors.accent
+        label.textColor = .white
         label.textAlignment = .center
         label.numberOfLines = 0
         label.accessibilityTraits = .header
