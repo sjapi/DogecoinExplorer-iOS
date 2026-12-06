@@ -110,7 +110,7 @@ private extension RichListViewModelImpl {
     }
 
     static func makeRow(_ row: RichListModel.Row) -> RichListRow {
-        let name = row.label ?? row.address?.shorten(prefix: 8, suffix: 8) ?? "Non-standard script"
+        let name = row.label ?? row.address?.shortAddress ?? "Non-standard script"
         let balance = "\(row.balance)".formatNumberString()
         let share = NetworkFormat.percent(row.shareOfSupply)
         let spokenName = [row.label, row.address ?? (row.label == nil ? name : nil)].compactMap { $0 }

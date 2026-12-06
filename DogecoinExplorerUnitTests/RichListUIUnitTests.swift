@@ -34,7 +34,7 @@ final class RichListUIUnitTests: XCTestCase {
     private var viewModel: RichListViewModelMock!
     private var sut: RichListViewController!
 
-    private let row = RichListRow(rank: "#1", name: "DEgDVFa2...Mzs1pMke", balance: "27 164 003 668,40 DOGE", share: "17,30 %",
+    private let row = RichListRow(rank: "#1", name: "DEgDVF…s1pMke", balance: "27 164 003 668,40 DOGE", share: "17,30 %",
                                   accessibilityLabel: "Rank 1, DEgDVFa2DoW1533dxeDVdTxQFhMzs1pMke, 27 164 003 668,40 DOGE",
                                   isSelectable: true)
 
@@ -68,7 +68,7 @@ final class RichListUIUnitTests: XCTestCase {
 
         XCTAssertEqual(table.numberOfRows(inSection: 0), 3)
         let cell = try XCTUnwrap(table.dataSource?.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0)))
-        XCTAssertEqual(Set(texts(in: cell)), ["#1", "DEgDVFa2...Mzs1pMke", "27 164 003 668,40 DOGE", "17,30 %"])
+        XCTAssertEqual(Set(texts(in: cell)), ["#1", "DEgDVF…s1pMke", "27 164 003 668,40 DOGE", "17,30 %"])
         XCTAssertTrue(cell.isAccessibilityElement)
         XCTAssertEqual(cell.accessibilityLabel, row.accessibilityLabel)
         XCTAssertTrue(cell.accessibilityTraits.contains(.button))

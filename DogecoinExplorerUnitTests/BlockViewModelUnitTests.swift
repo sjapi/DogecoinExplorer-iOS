@@ -119,10 +119,20 @@ final class BlockViewModelUnitTests: XCTestCase {
         sut.viewDidLoad()
         await waitUntil { self.loaded(recorder) >= 2 }
 
-        XCTAssertEqual(value("Miner", in: sut), TestData.other.shorten(prefix: 6, suffix: 6))
+        XCTAssertEqual(value("Miner", in: sut), TestData.other.shortAddress)
     }
 
     // MARK: - Transactions
+    func testTransactionIdsAreCutLikeEveryOtherHash() async {
+        network.block = { _ in TestData.block(height: 1, txs: [DogeChainFixtures.hash]) }
+        let (sut, recorder) = makeSUT()
+
+        sut.viewDidLoad()
+        await waitUntil { self.loaded(recorder) >= 1 }
+
+        XCTAssertEqual(sut.transactions.first?.title, "ca469638…9c2a2bbd")
+    }
+
     func testTransactionsAreShownAPageAtATime() async {
         network.block = { _ in TestData.block(height: 1, txs: (0..<120).map { "tx\($0)" }) }
         let (sut, recorder) = makeSUT()

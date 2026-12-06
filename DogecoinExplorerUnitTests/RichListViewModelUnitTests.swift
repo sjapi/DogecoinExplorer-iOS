@@ -55,7 +55,7 @@ final class RichListViewModelUnitTests: XCTestCase {
         XCTAssertEqual(sut.rows.count, 2)
         XCTAssertEqual(sut.rows[0], RichListRow(
             rank: "#1",
-            name: "DEgDVFa2...Mzs1pMke",
+            name: "DEgDVF…s1pMke",
             balance: "27 164 003 668,40 DOGE",
             share: "17,30 %",
             accessibilityLabel: "Rank 1, DEgDVFa2DoW1533dxeDVdTxQFhMzs1pMke, 27 164 003 668,40 DOGE, 17,30 % of the supply",

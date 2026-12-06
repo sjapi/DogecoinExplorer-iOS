@@ -39,6 +39,16 @@ final class TransactionScreenViewModelUnitTests: XCTestCase {
         (0..<sut.numberOfRows(in: section.rawValue)).map { sut.entryRow(at: IndexPath(row: $0, section: section.rawValue)) }
     }
 
+    // MARK: - Entries
+    func testEntriesShowAShortAddressAndReadTheWholeOne() throws {
+        let sut = makeViewModel(try realTransaction(), viewedAddress: nil)
+        let output = try XCTUnwrap(entries(.outputs, in: sut).last)
+
+        XCTAssertEqual(output.addressText, "DH5yai…R3mr7L")
+        XCTAssertEqual(output.address, DogeChainFixtures.address)
+        XCTAssertTrue(output.accessibilityLabel.contains(DogeChainFixtures.address))
+    }
+
     // MARK: - Header
     func testHeaderOfAReceivedTransaction() throws {
         let sut = makeViewModel(try realTransaction(), viewedAddress: DogeChainFixtures.address)

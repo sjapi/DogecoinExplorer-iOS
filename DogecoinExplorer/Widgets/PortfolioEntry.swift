@@ -44,7 +44,7 @@ struct PortfolioEntry: TimelineEntry, Equatable, Sendable {
 
         var id: String { address }
         /// The name given in the app, or the shortened address.
-        var title: String { name.isEmpty ? address.shorten(prefix: 5, suffix: 5) : name }
+        var title: String { name.isEmpty ? address.shortAddress : name }
         var balanceText: String { "\(balance)".formatNumberString() }
         var link: DeepLink { .address(address) }
     }

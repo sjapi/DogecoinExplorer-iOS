@@ -202,12 +202,13 @@ private extension TransactionInfoViewModelImpl {
 
     static func makeEntry(address: String?, value: String?, isOutput: Bool, viewedAddress: String?) -> TransactionEntryRow {
         let isViewed = address != nil && address == viewedAddress
-        let addressText = address ?? (isOutput ? "No address (data or script)" : "No address (newly mined coins)")
+        let noAddress = isOutput ? "No address (data or script)" : "No address (newly mined coins)"
         let amount = value?.formatNumberString() ?? "..."
-        let label = [isOutput ? "To" : "From", addressText, amount, isViewed ? "this address" : nil]
+        // the whole address is read aloud, copied from the menu and one tap away
+        let label = [isOutput ? "To" : "From", address ?? noAddress, amount, isViewed ? "this address" : nil]
             .compactMap { $0 }
             .joined(separator: ", ")
-        return TransactionEntryRow(address: address, addressText: addressText, amount: amount,
+        return TransactionEntryRow(address: address, addressText: address?.shortAddress ?? noAddress, amount: amount,
                                    isViewedAddress: isViewed, canOpen: address != nil,
                                    accessibilityLabel: label)
     }

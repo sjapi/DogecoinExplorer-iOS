@@ -287,7 +287,7 @@ private extension AddressInfoViewModelImpl {
     func makeCellViewModel(for model: TransactionInfoModel) -> TransactionCellViewModel {
         let transaction = model.transaction
         let date = transaction.time?.formatUnixTime(style: .shorten) ?? "Unconfirmed"
-        let hash = transaction.hash?.shorten(prefix: 6, suffix: 6) ?? "hash"
+        let hash = transaction.hash?.shortHash ?? "hash"
         let change = model.balanceChange(for: address)
         let amount = "\(change.magnitude)".formatNumberString()
 

@@ -12,7 +12,7 @@ import SwiftUI
 // MARK: - Mocks
 private final class MainViewModelStub: MainViewModel {
     var observableViewState: Observable<MainViewState> = .init(value: .initial)
-    var trackedAddresses: [(address: String, name: String)] = [("DH5ya...3mr7L", "Mine"), ("DQL55...jb6Wa", "Other")]
+    var trackedAddresses: [(address: String, name: String)] = [("DH5yai…R3mr7L", "Mine"), ("DQL55d…5jb6Wa", "Other")]
     func viewWillAppear() {}
     func deleteAddress(at indexPath: IndexPath) -> Bool { true }
     func renameAddress(at indexPath: IndexPath, newName: String?) {}
@@ -120,8 +120,8 @@ final class PortfolioUIUnitTests: XCTestCase {
         let first = viewController.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
         let second = viewController.tableView(table, cellForRowAt: IndexPath(row: 1, section: 0))
 
-        XCTAssertEqual(visibleTexts(in: first.contentView), ["Mine", "DH5ya...3mr7L", "100,50 DOGE"])
-        XCTAssertEqual(visibleTexts(in: second.contentView), ["Other", "DQL55...jb6Wa"])
+        XCTAssertEqual(visibleTexts(in: first.contentView), ["Mine", "DH5yai…R3mr7L", "100,50 DOGE"])
+        XCTAssertEqual(visibleTexts(in: second.contentView), ["Other", "DQL55d…5jb6Wa"])
     }
 }
 
@@ -139,7 +139,7 @@ private final class AddressInfoViewModelStub: AddressInfoViewModel {
     func deleteTracking() {}
     var numberOfLoadedTransactions: Int = 0
     func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
-        .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc...def")
+        .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc…def")
     }
     func loadMoreTransactions() {}
     var allTransactionsLoaded: Bool = false

@@ -19,7 +19,7 @@ private final class FilterAddressViewModelMock: AddressInfoViewModel {
     func deleteTracking() {}
     var numberOfLoadedTransactions = 1
     func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
-        .init(style: .received, value: "+1,00 DOGE", date: "1 Jan 2026", hash: "abc...def", badge: "Pending")
+        .init(style: .received, value: "+1,00 DOGE", date: "1 Jan 2026", hash: "abc…def", badge: "Pending")
     }
     func loadMoreTransactions() {}
     var allTransactionsLoaded = false
@@ -60,14 +60,14 @@ final class AddressFilterUIUnitTests: XCTestCase {
 
     func testPendingRowShowsAndReadsItsBadge() throws {
         let cell = TransactionCell(style: .default, reuseIdentifier: nil)
-        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc...def", badge: "Pending"))
+        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc…def", badge: "Pending"))
         let badge = try XCTUnwrap(filterTestSubviews(of: cell).compactMap { $0 as? BadgeLabel }.first)
 
         XCTAssertFalse(badge.superview?.isHidden ?? true)
         XCTAssertEqual(badge.text, "Pending")
-        XCTAssertEqual(cell.accessibilityLabel, "Sent, Pending, -5,00 DOGE, 1 Jan 2026, abc...def")
+        XCTAssertEqual(cell.accessibilityLabel, "Sent, Pending, -5,00 DOGE, 1 Jan 2026, abc…def")
 
-        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc...def"))
+        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc…def"))
         XCTAssertTrue(badge.superview?.isHidden ?? false)
     }
 }

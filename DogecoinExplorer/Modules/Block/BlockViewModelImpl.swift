@@ -39,8 +39,7 @@ final class BlockViewModelImpl: BlockViewModel {
         if let block {
             return "Block \(NetworkFormat.integer(block.height))"
         }
-        let id = blockID.count > 20 ? blockID.shorten(prefix: 6, suffix: 6) : blockID
-        return "Block \(id)"
+        return "Block \(blockID.shortHash)"
     }
 
     private(set) var cards: [NetworkCard] = []
@@ -158,7 +157,7 @@ private extension BlockViewModelImpl {
         guard let transaction = try? await networkManager.loadTransaction(hash: coinbase),
               let address = transaction.transaction.outputs?.lazy.compactMap(\.address).first else { return }
         let labels = (try? await networkManager.loadLabels(for: [address])) ?? [:]
-        miner = labels[address]?.label ?? address.shorten(prefix: 6, suffix: 6)
+        miner = labels[address]?.label ?? address.shortAddress
         guard let block else { return }
         cards = makeCards(for: block)
         observableViewState.value = .loaded
@@ -200,8 +199,8 @@ private extension BlockViewModelImpl {
             amounts.append(.init(title: "DOGE price then", value: FiatFormatter.usd(price)))
         }
         let details: [NetworkCard.Row] = [
-            .init(title: "Hash", value: Self.shortHash(block.hash)),
-            .init(title: "Merkle root", value: Self.shortHash(block.merkleRoot)),
+            .init(title: "Hash", value: block.hash.shortHash),
+            .init(title: "Merkle root", value: block.merkleRoot.shortHash),
             .init(title: "Size", value: NetworkFormat.bytes(block.size)),
             .init(title: "Difficulty", value: NetworkFormat.integer(block.difficulty)),
             .init(title: "Version", value: "\(block.version)"),
@@ -217,11 +216,7 @@ private extension BlockViewModelImpl {
 
     func makeRow(txid: String, index: Int) -> BlockTransactionRow {
         let subtitle = index == 0 ? "Coinbase" : nil
-        let spoken = ["Transaction \(index + 1)", subtitle, txid.shorten(prefix: 6, suffix: 6)].compactMap { $0 }
-        return BlockTransactionRow(title: txid, subtitle: subtitle, accessibilityLabel: spoken.joined(separator: ", "))
-    }
-
-    static func shortHash(_ hash: String) -> String {
-        hash.count > 20 ? hash.shorten(prefix: 8, suffix: 8) : hash
+        let spoken = ["Transaction \(index + 1)", subtitle, txid.shortHash].compactMap { $0 }
+        return BlockTransactionRow(title: txid.shortHash, subtitle: subtitle, accessibilityLabel: spoken.joined(separator: ", "))
     }
 }

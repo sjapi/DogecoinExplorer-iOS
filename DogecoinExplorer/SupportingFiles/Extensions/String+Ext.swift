@@ -8,8 +8,19 @@
 import UIKit
 
 extension String {
-    func shorten(prefix: Int, suffix: Int) -> String {
-        return "\(self.prefix(prefix))...\(self.suffix(suffix))"
+    /// An address in a list or a card: "DH5yai…R3mr7L". Whole only where it is the subject of the screen.
+    var shortAddress: String {
+        shortened(edge: 6)
+    }
+    
+    /// A transaction id or a block hash in a list or a card: "ca469638…9c2a2bbd".
+    var shortHash: String {
+        shortened(edge: 8)
+    }
+    
+    /// The first and the last `edge` characters around an ellipsis; a text too short to gain from it stays whole.
+    private func shortened(edge: Int) -> String {
+        count > edge * 2 + 1 ? "\(prefix(edge))…\(suffix(edge))" : self
     }
     
     /// The app's amount format, the same for every user: "105 730 562,12 DOGE".

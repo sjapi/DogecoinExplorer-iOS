@@ -24,7 +24,7 @@ final class MainViewModelImpl: MainViewModel {
     var observableViewState: Observable<MainViewState> = .init(value: .initial)
 
     var trackedAddresses: [(address: String, name: String)] {
-        storageManager.trackedAddresses.map { ($0.address.shorten(prefix: 5, suffix: 5), $0.name) }
+        storageManager.trackedAddresses.map { ($0.address.shortAddress, $0.name) }
     }
 
     func viewWillAppear() {

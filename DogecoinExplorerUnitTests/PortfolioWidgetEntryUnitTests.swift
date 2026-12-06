@@ -63,7 +63,7 @@ final class PortfolioWidgetEntryUnitTests: XCTestCase {
         let rows = try portfolio(entry).rows
 
         XCTAssertEqual(rows.map(\.address), [TestData.other, TestData.address, third])
-        XCTAssertEqual(rows.map(\.title), ["D7Jeq...QjgiG", "Savings", "Cold"])
+        XCTAssertEqual(rows.map(\.title), ["D7JeqA…QQjgiG", "Savings", "Cold"])
         XCTAssertEqual(rows.first?.balanceText, "50,00 DOGE")
         XCTAssertEqual(rows.first?.link, .address(TestData.other))
     }

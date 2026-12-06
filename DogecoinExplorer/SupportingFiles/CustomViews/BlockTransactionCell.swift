@@ -5,7 +5,7 @@
 
 import UIKit
 
-/// One transaction of a block: its id, cut in the middle, and "Coinbase" for the first.
+/// One transaction of a block: its shortened id, and "Coinbase" for the first.
 final class BlockTransactionCell: UITableViewCell {
     static let identifier = "block.transaction.cell.identifier"
 

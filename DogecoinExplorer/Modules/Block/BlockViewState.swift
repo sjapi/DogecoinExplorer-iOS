@@ -35,7 +35,7 @@ enum BlockViewState {
 
 /// One transaction of the block.
 struct BlockTransactionRow: Equatable {
-    /// The transaction id.
+    /// The transaction id, shortened.
     let title: String
     /// "Coinbase" for the first one, which pays the miner.
     let subtitle: String?

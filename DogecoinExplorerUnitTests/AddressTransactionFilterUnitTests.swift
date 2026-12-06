@@ -38,7 +38,7 @@ final class AddressTransactionFilterUnitTests: XCTestCase {
     }
 
     private func short(_ hashes: String...) -> [String] {
-        hashes.map { $0.shorten(prefix: 6, suffix: 6) }
+        hashes.map { $0.shortHash }
     }
 
     private lazy var mixed: [TransactionInfoModel] = [

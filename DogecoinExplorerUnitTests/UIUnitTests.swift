@@ -30,7 +30,7 @@ private final class AddressInfoViewModelMock: AddressInfoViewModel {
     func deleteTracking() {}
     var numberOfLoadedTransactions: Int = 0
     func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
-        return .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc...def")
+        return .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc…def")
     }
     func loadMoreTransactions() {}
     var allTransactionsLoaded: Bool = false
@@ -242,9 +242,9 @@ final class UIUnitTests: XCTestCase {
 
     func testTransactionCellIsSingleAccessibilityElement() {
         let cell = TransactionCell(style: .default, reuseIdentifier: nil)
-        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "01.01.2024", hash: "abc...def"))
+        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "01.01.2024", hash: "abc…def"))
         XCTAssertTrue(cell.isAccessibilityElement)
-        XCTAssertEqual(cell.accessibilityLabel, "Sent, -5,00 DOGE, 01.01.2024, abc...def")
+        XCTAssertEqual(cell.accessibilityLabel, "Sent, -5,00 DOGE, 01.01.2024, abc…def")
     }
 
     func testDogeSansLabelsAdjustToContentSizeCategory() {

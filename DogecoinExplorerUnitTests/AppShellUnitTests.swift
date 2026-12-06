@@ -101,6 +101,6 @@ final class AppShellUnitTests: XCTestCase {
     func testBlockViewModelTitle() {
         XCTAssertEqual(BlockViewModelImpl(blockID: "6000000", networkManager: FakeNetworkManager()).title, "Block 6000000")
         let hash = "1a91e3dace36e2be3bf030a65679fe821aa1d6ef92e7c9902eb318182c355691"
-        XCTAssertEqual(BlockViewModelImpl(blockID: hash, networkManager: FakeNetworkManager()).title, "Block 1a91e3...355691")
+        XCTAssertEqual(BlockViewModelImpl(blockID: hash, networkManager: FakeNetworkManager()).title, "Block 1a91e3da…2c355691")
     }
 }

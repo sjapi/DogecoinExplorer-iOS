@@ -127,7 +127,7 @@ final class NetworkViewModelUnitTests: XCTestCase {
         XCTAssertEqual(newest.accessibilityLabel, "Block 6 487 390, 1 min ago, 6 transactions, 2,6 kB, mined by Mining-Dutch")
         XCTAssertEqual(sut.blocks[1].miner, "AntPool")
         // no pool name: the payout address, shortened
-        XCTAssertEqual(sut.blocks[2].miner, "D8AXXi...fMAmYU")
+        XCTAssertEqual(sut.blocks[2].miner, "D8AXXi…fMAmYU")
     }
 
     func testMissingPriceAndFailedLabelsLeaveTheRestAlone() async {
@@ -143,7 +143,7 @@ final class NetworkViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(card("Network")?.rows.map(\.title), ["Block height", "Hashrate", "Difficulty"])
         XCTAssertEqual(sut.cards.map(\.title), ["Network", "Mempool", "Supply"])
-        XCTAssertEqual(sut.blocks[0].miner, "DBfThw...shbr5P")
+        XCTAssertEqual(sut.blocks[0].miner, "DBfThw…shbr5P")
         XCTAssertTrue(messages.isEmpty)
     }
 

@@ -10,16 +10,18 @@ import XCTest
 
 final class FormattingUnitTests: XCTestCase {
     // MARK: - Extensions Tests
-    func testShortenAddress() throws {
-        // Given
-        let givenAddress = "D5RpQhaVkpHHT4n8HrPahoVWbwmSohNpEt"
-        let expectedResult = "D5RpQh...ohNpEt"
-        
-        // When
-        let result = givenAddress.shorten(prefix: 6, suffix: 6)
-        
-        // Then
-        XCTAssertEqual(result, expectedResult)
+    func testAddressesAreShortenedToSixAndSix() {
+        XCTAssertEqual("D5RpQhaVkpHHT4n8HrPahoVWbwmSohNpEt".shortAddress, "D5RpQh…ohNpEt")
+        // nothing to cut
+        XCTAssertEqual("D5RpQhohNpEt".shortAddress, "D5RpQhohNpEt")
+        XCTAssertEqual("".shortAddress, "")
+    }
+    
+    func testHashesAreShortenedToEightAndEight() {
+        XCTAssertEqual("ca46963830d638857a50acfaee60191d5ee4dddfd655265d81ee80369c2a2bbd".shortHash, "ca469638…9c2a2bbd")
+        // a height or a short id stays whole
+        XCTAssertEqual("6477647".shortHash, "6477647")
+        XCTAssertEqual("0123456789abcdef".shortHash, "0123456789abcdef")
     }
     
     func testSumFormattingWithFloatPoint() throws {

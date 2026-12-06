@@ -99,7 +99,7 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
 
         let hashes = (0..<3).map { sut.getViewModelForTransaction(at: IndexPath(row: $0, section: 0)).hash }
 
-        XCTAssertEqual(hashes, ["unconfirmed".shorten(prefix: 6, suffix: 6), "new".shorten(prefix: 6, suffix: 6), "old".shorten(prefix: 6, suffix: 6)])
+        XCTAssertEqual(hashes, ["unconfirmed", "new", "old"])
     }
 
     // MARK: - Pages
