@@ -93,6 +93,15 @@ enum TestData {
         return try! JSONDecoder().decode(TransactionInfoModel.self, from: Data(json.utf8))
     }
 
+    /// A block at `height` holding `txs`, the coinbase first.
+    static func block(height: Int, txs: [String] = ["coinbase"], hash: String = "blockhash",
+                      previous: String? = "previoushash", next: String? = "nexthash") -> BlockModel {
+        BlockModel(hash: hash, height: height, previousBlockHash: previous, nextBlockHash: next, isOrphan: false,
+                   difficulty: Decimal(string: "12345678.5")!, time: 1_700_000_000, confirmations: 10,
+                   merkleRoot: "merkleroot", txCount: txs.count, txs: txs, reward: 10_000, fees: Decimal(string: "0.5")!,
+                   valueOut: 10_000, version: 6422788, nonce: 0, bits: "1a00d3ab", size: 1_234, weight: nil, price: nil)
+    }
+
     static func transactions(_ range: Range<Int>, time: (Int) -> Int = { 1_700_000_000 - $0 }) -> [TransactionInfoModel] {
         range.map { transaction("h\($0)", time: time($0), outputs: [(address, "1")]) }
     }
