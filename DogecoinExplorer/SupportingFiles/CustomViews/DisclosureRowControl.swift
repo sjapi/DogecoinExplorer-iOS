@@ -16,14 +16,7 @@ final class DisclosureRowControl: UIControl {
         return label
     }()
 
-    private let chevronView: UIImageView = {
-        let imageView = UIImageView(image: UIImage(systemName: "chevron.right"))
-        imageView.preferredSymbolConfiguration = .init(textStyle: .body)
-        imageView.tintColor = R.Colors.lightGray
-        imageView.setContentHuggingPriority(.required, for: .horizontal)
-        imageView.setContentCompressionResistancePriority(.required, for: .horizontal)
-        return imageView
-    }()
+    private let chevronView = DisclosureChevronView()
 
     // MARK: - Init
     init(title: String) {

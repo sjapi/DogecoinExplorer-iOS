@@ -203,7 +203,7 @@ final class TransactionDetailsCell: TransactionCardCell {
     }
 }
 
-/// A title and its value; a link row is accent with a chevron.
+/// A title and its value; a row that opens a screen ends with the chevron.
 private final class DetailRowControl: UIControl {
     private let stack = UIStackView()
     private var valueLabel: UILabel?
@@ -227,11 +227,7 @@ private final class DetailRowControl: UIControl {
         valueStack.spacing = R.Spacing.small
         valueStack.alignment = .center
         if row.isLink {
-            let chevron = UIImageView(image: UIImage(systemName: "chevron.right"))
-            chevron.preferredSymbolConfiguration = .init(textStyle: .footnote)
-            chevron.tintColor = R.Colors.accent
-            chevron.setContentHuggingPriority(.required, for: .horizontal)
-            valueStack.addArrangedSubview(chevron)
+            valueStack.addArrangedSubview(DisclosureChevronView())
         }
         [titleLabel, valueStack].forEach { stack.addArrangedSubview($0) }
         self.valueLabel = valueLabel
@@ -277,14 +273,21 @@ final class TransactionEntryCell: TransactionCardCell {
     private let addressLabel = makeLabel(style: .headline, color: .white)
     private let amountLabel = makeLabel(style: .body, color: R.Colors.lightGray)
     private let tagLabel = BadgeLabel()
+    /// Hidden on an entry without an address to open.
+    private let chevronView = DisclosureChevronView()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
         addressLabel.lineBreakMode = .byCharWrapping
         tagLabel.configure(text: "This address", color: R.Colors.accent)
         let tagRow = UIStackView(arrangedSubviews: [tagLabel, UIView()])
-        [tagRow, addressLabel, amountLabel].forEach { cardStack.addArrangedSubview($0) }
-        cardStack.spacing = 6
+        let textStack = UIStackView(arrangedSubviews: [tagRow, addressLabel, amountLabel])
+        textStack.axis = .vertical
+        textStack.spacing = 6
+        let rowStack = UIStackView(arrangedSubviews: [textStack, chevronView])
+        rowStack.alignment = .center
+        rowStack.spacing = R.Spacing.small
+        cardStack.addArrangedSubview(rowStack)
         isAccessibilityElement = true
     }
 
@@ -305,6 +308,8 @@ final class TransactionEntryCell: TransactionCardCell {
         amountLabel.textColor = entry.isViewedAddress ? .white : R.Colors.lightGray
         tagLabel.superview?.isHidden = !entry.isViewedAddress
         setCardColor(R.Colors.elementBackground, border: entry.isViewedAddress ? R.Colors.accent : nil)
+
+        chevronView.isHidden = !entry.canOpen
 
         accessibilityLabel = entry.accessibilityLabel
         accessibilityTraits = entry.canOpen ? .button : .staticText

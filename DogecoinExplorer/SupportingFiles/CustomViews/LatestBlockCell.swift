@@ -70,16 +70,20 @@ private extension LatestBlockCell {
         [heightLabel, detailsLabel].forEach { $0.setContentHuggingPriority(.required, for: .horizontal) }
 
         let containerStack = UIStackView(arrangedSubviews: [topStack, bottomStack])
-        containerStack.translatesAutoresizingMaskIntoConstraints = false
         containerStack.axis = .vertical
         containerStack.spacing = 4
 
-        contentView.addSubview(containerStack)
+        let rowStack = UIStackView(arrangedSubviews: [containerStack, DisclosureChevronView()])
+        rowStack.translatesAutoresizingMaskIntoConstraints = false
+        rowStack.alignment = .center
+        rowStack.spacing = R.Spacing.small
+
+        contentView.addSubview(rowStack)
         NSLayoutConstraint.activate([
-            containerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
-            containerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
-            containerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
-            containerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
+            rowStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
+            rowStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
+            rowStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
+            rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
     }
 }

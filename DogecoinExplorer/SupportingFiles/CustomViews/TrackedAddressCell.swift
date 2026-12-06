@@ -72,17 +72,21 @@ private extension TrackedAddressCell {
         backgroundConfiguration =  configuration
         
         let stack = UIStackView()
-        stack.translatesAutoresizingMaskIntoConstraints = false
         stack.distribution = .fill
         stack.axis = .vertical
         stack.spacing = 8
         
-        contentView.addSubview(stack)
+        let rowStack = UIStackView(arrangedSubviews: [stack, DisclosureChevronView()])
+        rowStack.translatesAutoresizingMaskIntoConstraints = false
+        rowStack.alignment = .center
+        rowStack.spacing = R.Spacing.small
+        
+        contentView.addSubview(rowStack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
-            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 30),
-            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -30),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
+            rowStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
+            rowStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 30),
+            rowStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -30),
+            rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
         [nameLabel, addressLabel, balanceLabel].forEach {

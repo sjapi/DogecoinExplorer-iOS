@@ -28,14 +28,7 @@ final class BlockTransactionCell: UITableViewCell {
         return label
     }()
 
-    private let chevronView: UIImageView = {
-        let imageView = UIImageView(image: UIImage(systemName: "chevron.right"))
-        imageView.preferredSymbolConfiguration = .init(textStyle: .footnote)
-        imageView.tintColor = R.Colors.lightGray
-        imageView.setContentHuggingPriority(.required, for: .horizontal)
-        imageView.setContentCompressionResistancePriority(.required, for: .horizontal)
-        return imageView
-    }()
+    private let chevronView = DisclosureChevronView()
 
     // MARK: - Init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {

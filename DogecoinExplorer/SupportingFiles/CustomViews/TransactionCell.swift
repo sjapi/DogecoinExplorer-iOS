@@ -96,7 +96,6 @@ private extension TransactionCell {
         
         
         let containerStack = UIStackView()
-        containerStack.translatesAutoresizingMaskIntoConstraints = false
         containerStack.distribution = .fillEqually
         containerStack.axis = .vertical
         containerStack.spacing = 4
@@ -107,12 +106,17 @@ private extension TransactionCell {
         let bottomStack = UIStackView()
         bottomStack.axis = .horizontal
     
-        contentView.addSubview(containerStack)
+        let rowStack = UIStackView(arrangedSubviews: [containerStack, DisclosureChevronView()])
+        rowStack.translatesAutoresizingMaskIntoConstraints = false
+        rowStack.alignment = .center
+        rowStack.spacing = R.Spacing.small
+        
+        contentView.addSubview(rowStack)
         NSLayoutConstraint.activate([
-            containerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
-            containerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
-            containerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
-            containerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
+            rowStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
+            rowStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
+            rowStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
+            rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
         [stateLabel, sumLabel].forEach { topStack.addArrangedSubview($0) }

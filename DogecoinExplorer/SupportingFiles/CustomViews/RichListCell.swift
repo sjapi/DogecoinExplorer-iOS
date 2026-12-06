@@ -14,6 +14,8 @@ final class RichListCell: UITableViewCell {
     private let nameLabel = RichListCell.makeLabel(style: .headline, color: .white)
     private let balanceLabel = RichListCell.makeLabel(style: .footnote, color: R.Colors.lightGray)
     private let shareLabel = RichListCell.makeLabel(style: .footnote, color: R.Colors.lightGray, alignment: .right)
+    /// Hidden on a row without an address to open.
+    private let chevronView = DisclosureChevronView()
 
     // MARK: - Init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -33,6 +35,7 @@ final class RichListCell: UITableViewCell {
         shareLabel.text = row.share
         accessibilityLabel = row.accessibilityLabel
         accessibilityTraits = row.isSelectable ? .button : .staticText
+        chevronView.isHidden = !row.isSelectable
     }
 }
 
@@ -72,16 +75,20 @@ private extension RichListCell {
         shareLabel.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let containerStack = UIStackView(arrangedSubviews: [topStack, bottomStack])
-        containerStack.translatesAutoresizingMaskIntoConstraints = false
         containerStack.axis = .vertical
         containerStack.spacing = 4
 
-        contentView.addSubview(containerStack)
+        let rowStack = UIStackView(arrangedSubviews: [containerStack, chevronView])
+        rowStack.translatesAutoresizingMaskIntoConstraints = false
+        rowStack.alignment = .center
+        rowStack.spacing = R.Spacing.small
+
+        contentView.addSubview(rowStack)
         NSLayoutConstraint.activate([
-            containerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
-            containerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
-            containerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
-            containerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
+            rowStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
+            rowStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
+            rowStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
+            rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
     }
 }
