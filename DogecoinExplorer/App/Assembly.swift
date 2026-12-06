@@ -91,6 +91,16 @@ final class Assembly {
         return view
     }
 
+    /// The camera QR scanner, full screen; `onFound` gets the address after it closes.
+    static func setupQRScannerModule(onFound: @escaping (String) -> Void) -> UIViewController {
+        let view = QRScannerViewController(viewModel: QRScannerViewModelImpl(camera: SystemCameraAccess()))
+        view.onFound = onFound
+        let navigationController = UINavigationController(rootViewController: view)
+        navigationController.navigationBar.titleTextAttributes = [.font: UIFont.dogeSans(style: .body)]
+        navigationController.modalPresentationStyle = .fullScreen
+        return navigationController
+    }
+
     /// `id`: a block height ("6000000") or hash.
     static func setupBlockModule(id: String) -> UIViewController {
         let viewModel = BlockViewModelImpl(blockID: id, networkManager: GabrielNetworkManager.shared)

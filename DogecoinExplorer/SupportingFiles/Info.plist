@@ -4,6 +4,8 @@
 <dict>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans QR codes of Dogecoin addresses to search for them.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DogeSansVF.ttf</string>

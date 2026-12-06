@@ -30,6 +30,20 @@ final class MainViewController: UIViewController {
         return bar
     }()
     
+    private lazy var scanButton: UIButton = {
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(systemName: "qrcode.viewfinder")
+        configuration.preferredSymbolConfigurationForImage = .init(textStyle: .title2)
+        configuration.baseBackgroundColor = R.Colors.elementBackground
+        configuration.baseForegroundColor = R.Colors.accent
+        configuration.background.cornerRadius = R.Layout.cornerRadius
+        let button = UIButton(configuration: configuration)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.accessibilityLabel = "Scan QR code"
+        button.addTarget(self, action: #selector(scanButtonDidTap), for: .touchUpInside)
+        return button
+    }()
+    
     private lazy var trackedAddressesTableView: UITableView = {
         let tableView = UITableView(frame: .zero, style: .grouped)
         tableView.register(TrackedAddressCell.self, forCellReuseIdentifier: TrackedAddressCell.identifier)
@@ -101,15 +115,20 @@ private extension MainViewController {
     }
     
     func configureUIElements() {
-        [searchBar, trackedAddressesTableView].forEach {
+        [searchBar, scanButton, trackedAddressesTableView].forEach {
             view.addSubview($0)
         }
         
         NSLayoutConstraint.activate([
             searchBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
             searchBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.small),
-            searchBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.small),
+            searchBar.trailingAnchor.constraint(equalTo: scanButton.leadingAnchor, constant: -R.Spacing.small),
             searchBar.heightAnchor.constraint(equalToConstant: 55),
+            
+            scanButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.small),
+            scanButton.topAnchor.constraint(equalTo: searchBar.topAnchor),
+            scanButton.heightAnchor.constraint(equalTo: searchBar.heightAnchor),
+            scanButton.widthAnchor.constraint(equalTo: scanButton.heightAnchor),
             
             trackedAddressesTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: R.Spacing.small),
             trackedAddressesTableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
@@ -285,5 +304,17 @@ private final class PortfolioHeaderContainer: UIView {
 
     required init?(coder: NSCoder) {
         fatalError("storyboards are incompatible with truth and beauty")
+    }
+}
+
+// MARK: - QR scanner
+@objc private extension MainViewController {
+    func scanButtonDidTap() {
+        let scanner = Assembly.setupQRScannerModule { [weak self] address in
+            guard let self else { return }
+            searchBar.text = address
+            viewModel.didTapSearchButton(text: address)
+        }
+        present(scanner, animated: true)
     }
 }
