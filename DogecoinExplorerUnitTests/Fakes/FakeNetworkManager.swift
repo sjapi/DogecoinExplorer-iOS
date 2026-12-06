@@ -84,12 +84,13 @@ enum TestData {
     }
 
     /// A transaction moving `inputs` from and `outputs` to the given addresses.
-    static func transaction(_ hash: String, time: Int? = 1_700_000_000,
+    static func transaction(_ hash: String, time: Int? = 1_700_000_000, confirmations: Int? = nil,
                             inputs: [(String, String)] = [], outputs: [(String, String)] = []) -> TransactionInfoModel {
         let ins = inputs.map { #"{"address":"\#($0.0)","value":"\#($0.1)"}"# }.joined(separator: ",")
         let outs = outputs.map { #"{"address":"\#($0.0)","value":"\#($0.1)"}"# }.joined(separator: ",")
         let timeField = time.map { #""time":\#($0),"# } ?? ""
-        let json = #"{"transaction":{"hash":"\#(hash)",\#(timeField)"inputs":[\#(ins)],"outputs":[\#(outs)]}}"#
+        let confirmationsField = confirmations.map { #""confirmations":\#($0),"# } ?? ""
+        let json = #"{"transaction":{"hash":"\#(hash)",\#(timeField)\#(confirmationsField)"inputs":[\#(ins)],"outputs":[\#(outs)]}}"#
         return try! JSONDecoder().decode(TransactionInfoModel.self, from: Data(json.utf8))
     }
 
