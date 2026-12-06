@@ -71,6 +71,12 @@ final class Assembly {
         return RichListViewController(viewModel: viewModel)
     }
 
+    /// The DOGE price and network charts (Swift Charts).
+    static func setupChartsModule() -> UIViewController {
+        let viewModel = ChartsViewModelImpl(networkManager: GabrielNetworkManager.shared)
+        return ChartsViewController(viewModel: viewModel)
+    }
+
     /// `id`: a block height ("6000000") or hash.
     static func setupBlockModule(id: String) -> UIViewController {
         let viewModel = BlockViewModelImpl(blockID: id, networkManager: GabrielNetworkManager.shared)

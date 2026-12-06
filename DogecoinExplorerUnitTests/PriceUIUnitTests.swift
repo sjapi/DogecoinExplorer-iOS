@@ -6,6 +6,7 @@
 //
 
 import XCTest
+import SwiftUI
 @testable import DogecoinExplorer
 
 // MARK: - Mocks
@@ -69,7 +70,7 @@ final class PortfolioUIUnitTests: XCTestCase {
     func testPortfolioCardUsesDogeSansAndDynamicType() {
         for label in subviewsDeep(of: PortfolioView()).compactMap({ $0 as? UILabel }) {
             XCTAssertTrue(label.font.fontName.hasPrefix("DogeSans"))
-            XCTAssertTrue(label.adjustsFontForContentSizeCategory)
+            XCTAssertTrue(label.adjustsFontForContentSizeCategory, "\(label.text ?? "") \(String(describing: label.superview))")
             XCTAssertEqual(label.numberOfLines, 0)
         }
     }
@@ -221,5 +222,120 @@ final class AddressBalanceUIUnitTests: XCTestCase {
         viewModel.observableViewState.value = .finishLoadTransactions
 
         XCTAssertFalse(chart.isHidden)
+    }
+}
+
+private final class ChartsViewModelStub: ChartsViewModel {
+    var observableViewState: Observable<ChartsViewState> = .init(value: .loading)
+    var selectedMetric: ChartMetric = .price
+    var selectedRange: ChartRange = .week
+    private(set) var loads = 0
+    private(set) var retries = 0
+    func viewDidLoad() { loads += 1 }
+    func select(metric: ChartMetric) { selectedMetric = metric }
+    func select(range: ChartRange) { selectedRange = range }
+    func retry() { retries += 1 }
+}
+
+@MainActor
+final class ChartsUIUnitTests: XCTestCase {
+    private var viewModel: ChartsViewModelStub!
+    private var sut: ChartsViewController!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        viewModel = ChartsViewModelStub()
+        sut = ChartsViewController(viewModel: viewModel)
+        sut.loadViewIfNeeded()
+    }
+
+    private let data = LineChartData(title: "DOGE price", points: [
+        LineChartPoint(date: Date(timeIntervalSince1970: 0), value: 0.04, valueText: "0,04 USD", dateText: "a"),
+        LineChartPoint(date: Date(timeIntervalSince1970: 3_600), value: 0.05, valueText: "0,05 USD", dateText: "b"),
+    ])
+
+    private func views<T: UIView>(_ type: T.Type) -> [T] {
+        subviewsDeep(of: sut.view).compactMap { $0 as? T }
+    }
+
+    func testAssemblyBuildsTheChartsScreen() {
+        XCTAssertTrue(Assembly.setupChartsModule() is ChartsViewController)
+    }
+
+    func testLoadsWhenOpened() {
+        XCTAssertEqual(viewModel.loads, 1)
+        XCTAssertEqual(sut.navigationItem.title, "Charts")
+        XCTAssertEqual(sut.navigationItem.backButtonDisplayMode, .minimal)
+    }
+
+    func testMetricMenuOffersEveryMetric() throws {
+        let button = try XCTUnwrap(views(UIButton.self).first { $0.accessibilityIdentifier == "charts.metric" })
+
+        XCTAssertEqual(button.configuration?.title, "DOGE price")
+        XCTAssertTrue(button.showsMenuAsPrimaryAction)
+        XCTAssertEqual(button.menu?.children.map(\.title), ChartMetric.allCases.map(\.title))
+        XCTAssertEqual(button.accessibilityLabel, "Chart: DOGE price")
+    }
+
+    func testPickingAMetricSelectsIt() throws {
+        let button = try XCTUnwrap(views(UIButton.self).first { $0.accessibilityIdentifier == "charts.metric" })
+        let action = try XCTUnwrap(button.menu?.children[1] as? UIAction)
+
+        action.performWithSender(nil, target: nil)
+
+        XCTAssertEqual(viewModel.selectedMetric, .hashrate)
+        XCTAssertEqual(button.configuration?.title, "Hashrate")
+    }
+
+    func testRangeControlOffersEveryRange() throws {
+        let control = try XCTUnwrap(views(UISegmentedControl.self).first)
+
+        XCTAssertEqual((0..<control.numberOfSegments).map { control.titleForSegment(at: $0) }, ["1D", "1W", "1M", "1Y", "All"])
+        XCTAssertEqual(control.selectedSegmentIndex, 1)
+        XCTAssertEqual(control.accessibilityLabel, "Range")
+    }
+
+    func testChangingTheRangeSelectsIt() throws {
+        let control = try XCTUnwrap(views(UISegmentedControl.self).first)
+
+        control.selectedSegmentIndex = 4
+        control.sendActions(for: .valueChanged)
+
+        XCTAssertEqual(viewModel.selectedRange, .all)
+    }
+
+    func testLoadedChartShowsTheFootnote() {
+        viewModel.observableViewState.value = .loaded(data, footnote: "Hourly values over the last week")
+
+        XCTAssertTrue(visibleTexts(in: sut.view).contains("Hourly values over the last week"))
+        XCTAssertTrue(sut.children.contains { $0 is UIHostingController<LineChartView> })
+    }
+
+    func testFailureOffersRetry() throws {
+        viewModel.observableViewState.value = .failed("The request timed out")
+
+        XCTAssertTrue(visibleTexts(in: sut.view).contains("The request timed out"))
+        let retry = try XCTUnwrap(views(UIButton.self).first { $0.configuration?.title == "Try again" })
+        XCTAssertFalse(retry.isHidden)
+        retry.sendActions(for: .touchUpInside)
+        XCTAssertEqual(viewModel.retries, 1)
+    }
+
+    func testEmptyChartSaysSo() {
+        viewModel.observableViewState.value = .empty
+
+        XCTAssertTrue(visibleTexts(in: sut.view).contains("No data for this range"))
+    }
+
+    func testLabelsUseDogeSansAndDynamicType() {
+        viewModel.observableViewState.value = .loaded(data, footnote: "x")
+        // our own labels; buttons and segments use private subclasses
+        let buttonLabels = views(UIButton.self).flatMap { subviewsDeep(of: $0) }
+        let labels = views(UILabel.self).filter { type(of: $0) == UILabel.self && !buttonLabels.contains($0) }
+        XCTAssertGreaterThanOrEqual(labels.count, 2)
+        for label in labels {
+            XCTAssertTrue(label.font.fontName.hasPrefix("DogeSans"), "\(label.text ?? "")")
+            XCTAssertTrue(label.adjustsFontForContentSizeCategory, "\(label.text ?? "") \(String(describing: label.superview))")
+        }
     }
 }
