@@ -13,13 +13,8 @@ final class BalanceChartCardView: UIView {
 
     // MARK: - UI Elements
     private let titleLabel: UILabel = {
-        let label = UILabel()
+        let label = TitleView.makeLabel()
         label.text = "Balance history"
-        label.font = .dogeSans(style: .body)
-        label.adjustsFontForContentSizeCategory = true
-        label.textColor = .white
-        label.numberOfLines = 0
-        label.accessibilityTraits = .header
         return label
     }()
 

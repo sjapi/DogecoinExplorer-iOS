@@ -157,7 +157,7 @@ extension RichListViewController: UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         guard !viewModel.subtitle.isEmpty else { return nil }
-        return TitleView(title: viewModel.subtitle, height: 20)
+        return TitleView(title: viewModel.subtitle, height: 20, style: .caption)
     }
 
     func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {

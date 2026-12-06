@@ -136,7 +136,7 @@ extension TransactionInfoViewController {
 
     override func tableView(_ tableView: UITableView, viewForHeaderInSection index: Int) -> UIView? {
         guard let title = viewModel.title(for: index) else { return nil }
-        return SectionTitleView(title: title)
+        return TitleView(title: title, height: 20, inset: R.Spacing.small + R.Spacing.medium)
     }
 
     override func tableView(_ tableView: UITableView, heightForHeaderInSection index: Int) -> CGFloat {
@@ -189,31 +189,5 @@ extension TransactionInfoViewController {
 @objc private extension TransactionInfoViewController {
     func didTapCopyHash() {
         viewModel.didTapCopyHash()
-    }
-}
-
-/// A section title above the cards: "Inputs (2)".
-private final class SectionTitleView: UIView {
-    init(title: String) {
-        super.init(frame: .zero)
-        let label = UILabel()
-        label.translatesAutoresizingMaskIntoConstraints = false
-        label.text = title
-        label.font = .dogeSans(style: .headline)
-        label.adjustsFontForContentSizeCategory = true
-        label.numberOfLines = 0
-        label.textColor = .white
-        label.accessibilityTraits = .header
-        addSubview(label)
-        NSLayoutConstraint.activate([
-            label.topAnchor.constraint(equalTo: topAnchor, constant: R.Spacing.small),
-            label.leadingAnchor.constraint(equalTo: leadingAnchor, constant: R.Spacing.small),
-            label.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -R.Spacing.small),
-            label.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -R.Spacing.small)
-        ])
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("storyboards are incompatible with truth and beauty")
     }
 }

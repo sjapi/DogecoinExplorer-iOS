@@ -42,11 +42,10 @@ final class NetworkCardView: UIView {
         let titleColor: UIColor = highlighted ? .black : R.Colors.lightGray
         let valueColor: UIColor = highlighted ? .black : .white
 
-        let titleLabel = Self.makeLabel(style: .title3, color: highlighted ? .black : .white)
+        let titleLabel = TitleView.makeLabel(color: highlighted ? .black : .white)
         titleLabel.text = card.title
         titleLabel.isAccessibilityElement = true
         titleLabel.accessibilityLabel = card.title
-        titleLabel.accessibilityTraits = .header
         containerStack.addArrangedSubview(titleLabel)
 
         for row in card.rows {

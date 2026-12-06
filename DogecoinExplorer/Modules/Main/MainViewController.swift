@@ -244,7 +244,7 @@ extension MainViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return TitleView(title: "Tracked addresses", height: 55)
+        return TitleView(title: "Tracked addresses", height: 55, inset: R.Spacing.small + R.Spacing.medium)
     }
     
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
