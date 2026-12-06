@@ -128,9 +128,10 @@ struct LineChartView: View {
             .chartXSelection(value: $selectedDate)
             .chartYScale(domain: .automatic(includesZero: false))
             .chartXAxis {
-                AxisMarks(values: .automatic(desiredCount: 4)) { _ in
+                // three dates: a fourth gets cut at the edge with large text
+                AxisMarks(values: .automatic(desiredCount: 3)) { _ in
                     AxisGridLine().foregroundStyle(Color(R.Colors.lightGray).opacity(0.2))
-                    AxisValueLabel().font(.dogeSans(.caption2)).foregroundStyle(Color(R.Colors.lightGray))
+                    AxisValueLabel(collisionResolution: .greedy).font(.dogeSans(.caption2)).foregroundStyle(Color(R.Colors.lightGray))
                 }
             }
             .chartYAxis {
