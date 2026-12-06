@@ -15,6 +15,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .left
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         return label
     }()
     
@@ -22,6 +23,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .right
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         return label
     }()
     
@@ -29,6 +31,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .left
         label.font = .dogeSans(style: .footnote)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         return label
     }()
@@ -37,6 +40,7 @@ final class TransactionCell: UITableViewCell {
         let label = UILabel()
         label.textAlignment = .right
         label.font = .dogeSans(style: .footnote)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .secondaryLabel
         return label
     }()
@@ -58,6 +62,10 @@ final class TransactionCell: UITableViewCell {
         sumLabel.text = viewModel.value
         dateLabel.text = viewModel.date
         destinationLabel.text = viewModel.hash
+        
+        accessibilityLabel = [stateLabel.text, sumLabel.text, dateLabel.text, destinationLabel.text]
+            .compactMap { $0 }
+            .joined(separator: ", ")
     }
 }
 
@@ -66,6 +74,8 @@ private extension TransactionCell {
     func configureAppearance() {
         backgroundColor = .clear
         selectionStyle = .none
+        isAccessibilityElement = true
+        accessibilityTraits = .button
         
         var configuration = UIBackgroundConfiguration.listPlainCell()
         configuration.backgroundInsets = NSDirectionalEdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0)

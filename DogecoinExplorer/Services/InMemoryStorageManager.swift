@@ -7,55 +7,44 @@
 
 import Foundation
 
+/// A cache in front of the persistent storage: reads it once, and changes the cache only
+/// after the storage saved the change.
 final class InMemoryStorageManager: StorageManager {
     static let shared = InMemoryStorageManager()
-    
+
     private let storageManager: StorageManager
-    
-    private var inMemoryStorage: [(address: String?, name: String?)] = []
-    
-    private var needUpdateInMemoryStorage: Bool = true
-    
+
+    private lazy var cache: [TrackedAddress] = storageManager.trackedAddresses
+
     // MARK: - Init
-    private init(storageManger: StorageManager = CoreDataStorageManager.shared) {
-        self.storageManager = storageManger
+    init(storageManager: StorageManager = CoreDataStorageManager.shared) {
+        self.storageManager = storageManager
     }
-    
+
     // MARK: - Storage Manager Protocol
-    var trackedAddresses: [(address: String?, name: String?)] {
-        if needUpdateInMemoryStorage {
-            inMemoryStorage = storageManager.trackedAddresses
-            needUpdateInMemoryStorage = false
-        }
-        return inMemoryStorage
+    var trackedAddresses: [TrackedAddress] {
+        cache
     }
-    
-    func addNewAddress(address: String, name: String) {
-        storageManager.addNewAddress(address: address, name: name)
-        
-        inMemoryStorage.insert((address, name), at: 0)
+
+    func addNewAddress(address: String, name: String) throws {
+        try storageManager.addNewAddress(address: address, name: name)
+        cache.removeAll { $0.address == address }
+        cache.insert(TrackedAddress(address: address, name: name), at: 0)
     }
-    
-    func deleteAddress(_ addressToDelete: String) {
-        storageManager.deleteAddress(addressToDelete)
-        
-        inMemoryStorage = inMemoryStorage.filter { $0.address != addressToDelete }
+
+    func deleteAddress(_ addressToDelete: String) throws {
+        try storageManager.deleteAddress(addressToDelete)
+        cache.removeAll { $0.address == addressToDelete }
     }
-    
-    func renameAddress(_ addressToRename: String, newName: String) {
-        storageManager.renameAddress(addressToRename, newName: newName)
-        
-        inMemoryStorage = inMemoryStorage.map {
-            if $0.address == addressToRename {
-                return ($0.address, newName)
-            } else {
-                return $0
-            }
+
+    func renameAddress(_ addressToRename: String, newName: String) throws {
+        try storageManager.renameAddress(addressToRename, newName: newName)
+        cache = cache.map {
+            $0.address == addressToRename ? TrackedAddress(address: addressToRename, name: newName) : $0
         }
     }
-    
+
     func getName(for address: String) -> String? {
-        let name = inMemoryStorage.filter { $0.address == address }.first?.name
-        return name
+        cache.first { $0.address == address }?.name
     }
 }

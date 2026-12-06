@@ -9,6 +9,7 @@ import UIKit
 
 final class LoaderView: UIView {
     private let loader = UIActivityIndicatorView()
+    private var isLoading = false
     
     // MARK: - Init
     init() {
@@ -36,15 +37,18 @@ final class LoaderView: UIView {
     
     // MARK: - Public Methods
     func startLoading(on view: UIView) {
+        isLoading = true
         translatesAutoresizingMaskIntoConstraints = false
         transform = .init(scaleX: 0.8, y: 0.8)
         alpha = 0
         
-        view.addSubview(self)
-        NSLayoutConstraint.activate([
-            self.centerXAnchor.constraint(equalTo: view.centerXAnchor),
-            self.centerYAnchor.constraint(equalTo: view.centerYAnchor)
-        ])
+        if superview !== view {
+            view.addSubview(self)
+            NSLayoutConstraint.activate([
+                self.centerXAnchor.constraint(equalTo: view.centerXAnchor),
+                self.centerYAnchor.constraint(equalTo: view.centerYAnchor)
+            ])
+        }
         
         loader.startAnimating()
         
@@ -55,10 +59,13 @@ final class LoaderView: UIView {
     }
     
     func stopLoading() {
+        isLoading = false
         UIView.animate(withDuration: 0.6) {
             self.transform = .init(scaleX: 0.8, y: 0.8)
             self.alpha = 0
         } completion: { _ in
+            // The loader could have been started again while the animation was running
+            guard !self.isLoading else { return }
             self.removeFromSuperview()
         }
     }

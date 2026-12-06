@@ -15,6 +15,7 @@ final class TrackedAddressCell: UITableViewCell {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .largeTitle)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = R.Colors.accent
         return label
     }()
@@ -23,6 +24,7 @@ final class TrackedAddressCell: UITableViewCell {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = R.Colors.lightGray
         return label
     }()

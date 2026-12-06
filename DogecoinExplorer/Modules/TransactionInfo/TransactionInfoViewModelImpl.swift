@@ -9,6 +9,8 @@ import Foundation
 import UIKit.UIApplication
 
 final class TransactionInfoViewModelImpl: TransactionInfoViewModel {
+    static let supportURL = URL(string: "https://github.com/sjapi/DogecoinExplorer-iOS")!
+    
     private var transactionInfoModel: TransactionInfoModel
     
     // MARK: - Init
@@ -118,7 +120,6 @@ final class TransactionInfoViewModelImpl: TransactionInfoViewModel {
     }
     
     func didTapSupportView() {
-        guard let url = URL(string: "https://github.com/032nnxkitty/DogecoinExplorer-iOS") else { return }
-        UIApplication.shared.open(url)
+        UIApplication.shared.open(Self.supportURL)
     }
 }

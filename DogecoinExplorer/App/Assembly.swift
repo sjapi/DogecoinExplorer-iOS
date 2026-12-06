@@ -7,11 +7,12 @@
 
 import UIKit
 
+@MainActor
 final class Assembly {
     private init() {}
     
     static func setupMainModule() -> UIViewController {
-        let networkManager = URLSessionNetworkManager.shared
+        let networkManager = GabrielNetworkManager.shared
         let storageManager = InMemoryStorageManager.shared
         
         let viewModel = MainViewModelImpl(
@@ -25,7 +26,7 @@ final class Assembly {
     }
     
     static func setupAddressInfoModule(model: AddressInfoModel) -> UIViewController {
-        let networkManager = URLSessionNetworkManager.shared
+        let networkManager = GabrielNetworkManager.shared
         let storageMananger = InMemoryStorageManager.shared
         
         let viewModel = AddressInfoViewModelImpl(

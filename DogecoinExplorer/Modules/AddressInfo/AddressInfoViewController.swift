@@ -8,7 +8,7 @@
 import UIKit
 
 final class AddressInfoViewController: UIViewController {
-    private var viewModel: AddressInfoViewModel
+    private let viewModel: AddressInfoViewModel
     
     // MARK: - UI Elements
     private lazy var renameButton: UIBarButtonItem = UIBarButtonItem(
@@ -71,7 +71,7 @@ private extension AddressInfoViewController {
     func configureAppearance() {
         title = "Address"
         view.backgroundColor = R.Colors.background
-        navigationController?.navigationItem.backButtonDisplayMode = .minimal
+        navigationItem.backButtonDisplayMode = .minimal
         
         addressInformationView.address = viewModel.address
         addressInformationView.balance = viewModel.formattedBalance
@@ -121,9 +121,15 @@ private extension AddressInfoViewController {
                 self.loadTransactionButton.stopLoading()
             case .allTransactionsLoaded:
                 self.loadTransactionButton.isHidden = true
+            case .refreshed:
+                self.addressInformationView.balance = viewModel.formattedBalance
+                self.addressInformationView.transactionsCount = viewModel.totalTransactionsCount
+                self.loadTransactionButton.isHidden = viewModel.allTransactionsLoaded
+                self.transactionsTableView.reloadData()
+            case .endRefreshing:
+                self.containerStack.refreshControl?.endRefreshing()
             case .message(let text):
-                let toastView = ToastView()
-                toastView.present(on: self.view, text: text)
+                self.showToast(text: text)
             case .push(let model):
                 let transactionInfoVC = Assembly.setupTransactionInfoModule(model: model)
                 self.navigationController?.pushViewController(transactionInfoVC, animated: true)
@@ -135,17 +141,15 @@ private extension AddressInfoViewController {
 // MARK: - Actions
 @objc private extension AddressInfoViewController {
     func refreshUI(_ sender: UIRefreshControl) {
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            sender.endRefreshing()
-        }
+        viewModel.refresh()
     }
     
     func trackingButtonDidTap() {
         if viewModel.isTracked {
             viewModel.deleteTracking()
         } else {
-            presentTextFieldAlert(title: "Add name to the address", placeHolder: "Enter name") { text in
-                self.viewModel.startTracking(name: text)
+            presentTextFieldAlert(title: "Add name to the address", placeHolder: "Enter name") { [weak self] text in
+                self?.viewModel.startTracking(name: text)
             }
         }
     }
@@ -155,13 +159,9 @@ private extension AddressInfoViewController {
     }
     
     func renameButtonDidTap() {
-        presentTextFieldAlert(title: "Enter a new name", placeHolder: "New name", textFieldText: title) { text in
-            self.viewModel.rename(newName: text)
+        presentTextFieldAlert(title: "Enter a new name", placeHolder: "New name", textFieldText: title) { [weak self] text in
+            self?.viewModel.rename(newName: text)
         }
-    }
-    
-    func popToPrevious() {
-        navigationController?.popViewController(animated: true)
     }
 }
 
@@ -172,7 +172,9 @@ extension AddressInfoViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: TransactionCell.identifier, for: indexPath) as! TransactionCell
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionCell.identifier, for: indexPath) as? TransactionCell else {
+            return UITableViewCell()
+        }
         let transactionCellViewModel = viewModel.getViewModelForTransaction(at: indexPath)
         cell.configure(viewModel: transactionCellViewModel)
         return cell
@@ -187,7 +189,8 @@ extension AddressInfoViewController: UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return TitleView(title: "Transactions", height: 20)
+        let title = viewModel.numberOfLoadedTransactions == 0 ? "No transactions yet" : "Transactions"
+        return TitleView(title: title, height: 20)
     }
 }
 

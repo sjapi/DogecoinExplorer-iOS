@@ -13,6 +13,7 @@ final class InformationSectionView: UIStackView {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .black
         return label
     }()
@@ -21,6 +22,7 @@ final class InformationSectionView: UIStackView {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         label.numberOfLines = 0
         label.textAlignment = .left
         label.textColor = .black

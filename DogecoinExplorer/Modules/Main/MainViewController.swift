@@ -8,14 +8,18 @@
 import UIKit
 
 final class MainViewController: UIViewController {
-    private var viewModel: MainViewModel
+    private let viewModel: MainViewModel
     
     // MARK: - UI Elements
     private lazy var searchBar: UISearchBar = {
         let bar = UISearchBar()
         bar.translatesAutoresizingMaskIntoConstraints = false
         bar.searchTextField.font = .dogeSans(style: .body)
+        bar.searchTextField.adjustsFontForContentSizeCategory = true
         bar.searchTextField.backgroundColor = .clear
+        bar.searchTextField.autocorrectionType = .no
+        bar.searchTextField.autocapitalizationType = .none
+        bar.searchTextField.spellCheckingType = .no
         bar.backgroundColor = R.Colors.elementBackground
         bar.placeholder = "Enter the address to search"
         bar.backgroundImage = UIImage()
@@ -61,6 +65,7 @@ final class MainViewController: UIViewController {
     
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        viewModel.viewWillAppear()
         trackedAddressesTableView.reloadData()
     }
     
@@ -76,7 +81,7 @@ private extension MainViewController {
     func configureAppearance() {
         title = "Dogeexplorer"
         view.backgroundColor = R.Colors.background
-        navigationController?.navigationItem.backButtonDisplayMode = .minimal
+        navigationItem.backButtonDisplayMode = .minimal
         
         navigationController?.navigationBar.prefersLargeTitles = false
         navigationController?.navigationBar.titleTextAttributes = [
@@ -120,8 +125,7 @@ private extension MainViewController {
                 self.view.isUserInteractionEnabled = true
                 loader.stopLoading()
             case .message(let text):
-                let toastView = ToastView()
-                toastView.present(on: self.view, text: text)
+                self.showToast(text: text)
             case .push(let model):
                 searchBar.text = nil
                 let addressInfoVC = Assembly.setupAddressInfoModule(model: model)
@@ -132,6 +136,8 @@ private extension MainViewController {
     
     func showEmptyView() {
         trackedAddressesTableView.isHidden = true
+        // shown already: every viewWillAppear says the list is empty again
+        guard emptyView.superview == nil else { return }
         
         emptyView.alpha = 0
         emptyView.transform = .init(scaleX: 0.8, y: 0.8)
@@ -172,7 +178,9 @@ extension MainViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(withIdentifier: TrackedAddressCell.identifier, for: indexPath) as! TrackedAddressCell
+        guard let cell = tableView.dequeueReusableCell(withIdentifier: TrackedAddressCell.identifier, for: indexPath) as? TrackedAddressCell else {
+            return UITableViewCell()
+        }
         let (address, name) = viewModel.trackedAddresses[indexPath.row]
         cell.configure(address: address, name: name)
         return cell
@@ -183,28 +191,35 @@ extension MainViewController: UITableViewDataSource {
     }
     
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
-        let deleteAction = UIContextualAction(style: .destructive, title: "") { [weak self] _, _, completion in
+        let deleteAction = UIContextualAction(style: .destructive, title: nil) { [weak self] _, _, completion in
             guard let self else { return }
-            viewModel.deleteAddress(at: indexPath)
+            guard viewModel.deleteAddress(at: indexPath) else {
+                completion(false)
+                return
+            }
             tableView.deleteRows(at: [indexPath], with: .right)
             completion(true)
         }
         deleteAction.image = UIImage(named: "delete")
+        deleteAction.image?.accessibilityLabel = "Delete"
+        deleteAction.accessibilityLabel = "Delete"
         deleteAction.backgroundColor = R.Colors.background
         
-        let renameAction = UIContextualAction(style: .normal, title: "") { [weak self] _, _, completion in
+        let renameAction = UIContextualAction(style: .normal, title: nil) { [weak self] _, _, completion in
             guard let self else { return }
             let oldName = viewModel.trackedAddresses[indexPath.row].name
             self.presentTextFieldAlert(
                 title: "Enter a new name",
                 placeHolder: "New name",
-                textFieldText: oldName) { text in
-                self.viewModel.renameAddress(at: indexPath, newName: text)
-                tableView.reloadData()
+                textFieldText: oldName) { [weak self, weak tableView] text in
+                self?.viewModel.renameAddress(at: indexPath, newName: text)
+                tableView?.reloadData()
             }
             completion(true)
         }
         renameAction.image = UIImage(named: "rename")
+        renameAction.image?.accessibilityLabel = "Rename"
+        renameAction.accessibilityLabel = "Rename"
         renameAction.backgroundColor = R.Colors.background
         
         return UISwipeActionsConfiguration(actions: [deleteAction, renameAction])

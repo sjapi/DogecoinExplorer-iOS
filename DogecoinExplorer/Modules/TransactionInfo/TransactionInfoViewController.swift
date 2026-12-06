@@ -16,7 +16,7 @@ final class TransactionInfoViewController: UITableViewController {
     // MARK: - Init
     init(viewModel: TransactionInfoViewModel) {
         self.viewModel = viewModel
-        super.init(nibName: nil, bundle: nil)
+        super.init(style: .grouped)
     }
     
     required init?(coder: NSCoder) {
@@ -41,7 +41,6 @@ private extension TransactionInfoViewController {
     }
     
     func configureTableView() {
-        tableView = UITableView(frame: .zero, style: .grouped)
         tableView.backgroundColor = R.Colors.background
         tableView.showsVerticalScrollIndicator = false
         tableView.register(TransactionDetailCell.self, forCellReuseIdentifier: TransactionDetailCell.identifier)
@@ -55,16 +54,11 @@ private extension TransactionInfoViewController {
             case .initial:
                 break
             case .copyAddress(let address):
-                let generator = UIImpactFeedbackGenerator()
-                generator.impactOccurred()
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                    generator.impactOccurred(intensity: .greatestFiniteMagnitude)
-                }
+                UINotificationFeedbackGenerator().notificationOccurred(.success)
                 
                 UIPasteboard.general.string = address
                 
-                let toastView = ToastView()
-                toastView.present(on: self.view, text: "The address was successfully copied")
+                self.showToast(text: "The address was successfully copied")
             }
         }
     }
@@ -87,17 +81,23 @@ extension TransactionInfoViewController {
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         switch indexPath.section {
         case 0:
-            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionDetailCell.identifier, for: indexPath) as! TransactionDetailCell
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionDetailCell.identifier, for: indexPath) as? TransactionDetailCell else {
+                return UITableViewCell()
+            }
             let (title, value) = viewModel.configureDetailCell(at: indexPath)
             cell.configure(title: title, value: value)
             return cell
         case 1:
-            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as! TransactionInOutputCell
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as? TransactionInOutputCell else {
+                return UITableViewCell()
+            }
             let (addressFrom, amount) = viewModel.configureInputCell(at: indexPath)
             cell.configure(isOutput: false, address: addressFrom, amount: amount)
             return cell
         case 2:
-            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as! TransactionInOutputCell
+            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as? TransactionInOutputCell else {
+                return UITableViewCell()
+            }
             let (addressTo, amount) = viewModel.configureOutputCell(at: indexPath)
             cell.configure(isOutput: true, address: addressTo, amount: amount)
             return cell

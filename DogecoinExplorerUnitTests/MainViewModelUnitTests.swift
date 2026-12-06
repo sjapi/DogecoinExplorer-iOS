@@ -1,0 +1,133 @@
+//
+//  MainViewModelUnitTests.swift
+//  DogecoinExplorerUnitTests
+//
+
+import XCTest
+@testable import DogecoinExplorer
+
+/// The order requests started and finished in.
+private final class Timeline: @unchecked Sendable {
+    private let lock = NSLock()
+    private var items: [String] = []
+    func add(_ event: String) { lock.lock(); items.append(event); lock.unlock() }
+    var all: [String] { lock.lock(); defer { lock.unlock() }; return items }
+}
+
+@MainActor
+final class MainViewModelUnitTests: XCTestCase {
+    private var network: FakeNetworkManager!
+    private var storage: FakeStorageManager!
+    private var sut: MainViewModelImpl!
+    private var recorder: StateRecorder<MainViewState>!
+
+    override func setUp() async throws {
+        try await super.setUp()
+        network = FakeNetworkManager()
+        storage = FakeStorageManager([
+            TrackedAddress(address: TestData.address, name: "Mine"),
+            TrackedAddress(address: TestData.other, name: "Other"),
+        ])
+        sut = MainViewModelImpl(networkManager: network, storageManager: storage)
+        recorder = StateRecorder(sut.observableViewState)
+    }
+
+    private var messages: [String] {
+        recorder.states.compactMap { if case .message(let text) = $0 { return text } else { return nil } }
+    }
+
+    private var pushed: Bool {
+        recorder.states.contains { if case .push = $0 { return true } else { return false } }
+    }
+
+    private var loaderFinished: Bool {
+        recorder.states.contains { if case .finishLoader = $0 { return true } else { return false } }
+    }
+
+    // MARK: - List
+    func testReadingTheListChangesNothing() {
+        for _ in 0..<5 {
+            _ = sut.trackedAddresses
+        }
+
+        XCTAssertTrue(recorder.states.isEmpty)
+    }
+
+    func testAppearingTellsWhetherTheListIsEmpty() {
+        sut.viewWillAppear()
+        storage.stored = []
+        sut = MainViewModelImpl(networkManager: network, storageManager: storage)
+        recorder = StateRecorder(sut.observableViewState)
+        sut.viewWillAppear()
+
+        guard case .emptyList = recorder.states.last else { return XCTFail("\(recorder.states)") }
+    }
+
+    func testDeletingTheLastAddressShowsTheEmptyList() {
+        XCTAssertTrue(sut.deleteAddress(at: IndexPath(row: 0, section: 0)))
+        XCTAssertTrue(sut.deleteAddress(at: IndexPath(row: 0, section: 0)))
+
+        XCTAssertTrue(recorder.states.contains { if case .emptyList = $0 { return true } else { return false } })
+    }
+
+    func testFailedDeleteKeepsTheRow() {
+        storage.failWrites = true
+
+        XCTAssertFalse(sut.deleteAddress(at: IndexPath(row: 0, section: 0)))
+        XCTAssertEqual(sut.trackedAddresses.count, 2)
+        XCTAssertEqual(messages, ["Could not save the change"])
+    }
+
+    // MARK: - Search
+    func testPastedAddressWithNewlineIsAccepted() async {
+        sut.didTapSearchButton(text: " \(TestData.address)\n")
+
+        await waitUntil { self.loaderFinished }
+        XCTAssertTrue(pushed, "\(messages)")
+    }
+
+    func testAddressWithCharactersOutsideBase58IsRejected() {
+        // 34 characters, but 0, O, I and l are not Base58, and / would change the API path
+        for text in ["D" + String(repeating: "0", count: 33),
+                     "DH5yaieqoZN36fDVciNyRueRGvGLR3m/7L",
+                     "XH5yaieqoZN36fDVciNyRueRGvGLR3mr7L",
+                     // one mistyped character: the Base58Check checksum does not match
+                     "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7M"] {
+            XCTAssertEqual(text.count, 34)
+            sut.didTapSearchButton(text: text)
+        }
+
+        XCTAssertEqual(messages, Array(repeating: "Invalid address format", count: 4))
+        XCTAssertTrue(network.requestedPages.isEmpty)
+    }
+
+    func testAllThreeRequestsRunTogether() async {
+        let timeline = Timeline()
+        network.balance = { _ in
+            timeline.add("start balance"); try await Task.sleep(nanoseconds: 50_000_000); timeline.add("end balance")
+            return TestData.balance("1")
+        }
+        network.count = { _ in
+            timeline.add("start count"); try await Task.sleep(nanoseconds: 50_000_000); timeline.add("end count")
+            return TestData.count(0)
+        }
+        network.page = { _, _ in
+            timeline.add("start page"); try await Task.sleep(nanoseconds: 50_000_000); timeline.add("end page")
+            return []
+        }
+
+        sut.didTapSearchButton(text: TestData.address)
+        await waitUntil { self.loaderFinished }
+
+        XCTAssertEqual(Set(timeline.all.prefix(3)), ["start balance", "start count", "start page"])
+    }
+
+    func testOfflineSearchSaysSo() async {
+        network.balance = { _ in throw NetworkError.noConnection }
+
+        sut.didTapSearchButton(text: TestData.address)
+        await waitUntil { self.loaderFinished }
+
+        XCTAssertEqual(messages, ["No internet connection"])
+    }
+}

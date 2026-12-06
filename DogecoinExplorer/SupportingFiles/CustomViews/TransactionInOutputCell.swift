@@ -50,12 +50,12 @@ final class TransactionInOutputCell: UITableViewCell {
             stack.addArrangedSubview($0)
         }
         
-        addSubview(stack)
+        contentView.addSubview(stack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 20),
-            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -20),
-            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10)
+            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 10),
+            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
+            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -10)
         ])
     }
     
@@ -63,6 +63,7 @@ final class TransactionInOutputCell: UITableViewCell {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = R.Colors.lightGray
         return label
     }
@@ -71,6 +72,7 @@ final class TransactionInOutputCell: UITableViewCell {
         let label = UILabel()
         label.text = "..."
         label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = .white
         label.numberOfLines = 0
         return label

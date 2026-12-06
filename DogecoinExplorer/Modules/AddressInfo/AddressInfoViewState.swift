@@ -20,6 +20,10 @@ enum AddressInfoViewState {
     
     case allTransactionsLoaded
     
+    case refreshed
+    
+    case endRefreshing
+    
     case message(text: String)
     
     case push(model: TransactionInfoModel)
