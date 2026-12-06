@@ -39,10 +39,17 @@ struct NetworkCard: Equatable {
     }
 
     struct Row: Equatable {
+        /// The screen a row opens when it is tapped.
+        enum Link: Equatable {
+            case charts
+        }
+
         let title: String
         let value: String
         /// The value is a hash or an address.
         var isMonospaced = false
+        /// Nil for a row that only informs.
+        var link: Link?
     }
 
     let title: String

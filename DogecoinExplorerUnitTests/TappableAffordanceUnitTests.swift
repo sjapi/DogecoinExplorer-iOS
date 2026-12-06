@@ -26,6 +26,12 @@ final class TappableAffordanceUnitTests: XCTestCase {
         XCTAssertEqual(chevron.tintColor, R.Colors.lightGray)
         XCTAssertEqual(chevron.preferredSymbolConfiguration, UIImage.SymbolConfiguration(textStyle: .footnote, scale: .medium))
         XCTAssertFalse(chevron.isAccessibilityElement)
+
+        // on the pale yellow hero card the same chevron is dark: light gray cannot be seen there
+        let onAccent = DisclosureChevronView(onAccent: true)
+        XCTAssertEqual(onAccent.image, chevron.image)
+        XCTAssertEqual(onAccent.preferredSymbolConfiguration, chevron.preferredSymbolConfiguration)
+        XCTAssertEqual(onAccent.tintColor, UIColor.black.withAlphaComponent(0.5))
     }
 
     func testRowsThatOpenAScreenShowTheChevron() {

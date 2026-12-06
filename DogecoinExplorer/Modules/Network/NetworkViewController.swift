@@ -41,9 +41,17 @@ final class NetworkViewController: UIViewController {
         return tableView
     }()
 
-    private let richListRow = DisclosureRowControl(title: "Rich list")
+    private let chartsRow = DisclosureRowControl(title: "Charts", systemImage: "chart.xyaxis.line")
 
-    private let chartsRow = DisclosureRowControl(title: "Charts")
+    private let richListRow = DisclosureRowControl(title: "Rich list", systemImage: "list.number")
+
+    /// The two ways further into the network, first on the screen.
+    private lazy var tilesStack: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [chartsRow, richListRow])
+        stack.distribution = .fillEqually
+        stack.spacing = R.Spacing.small
+        return stack
+    }()
 
     private let emptyView = EmptyView()
 
@@ -102,13 +110,22 @@ private extension NetworkViewController {
             containerStack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
 
-        [emptyView, cardsStack, chartsRow, richListRow, blocksTitleView, blocksTableView].forEach {
+        [emptyView, tilesStack, cardsStack, blocksTitleView, blocksTableView].forEach {
             containerStack.addArrangedSubview($0)
         }
+        // very large text: one tile under the other
+        registerForTraitChanges([UITraitPreferredContentSizeCategory.self]) { (self: NetworkViewController, _) in
+            self.updateTilesAxis()
+        }
+        updateTilesAxis()
+    }
+
+    func updateTilesAxis() {
+        tilesStack.axis = traitCollection.preferredContentSizeCategory.isAccessibilityCategory ? .vertical : .horizontal
     }
 
     func setContentHidden(_ hidden: Bool) {
-        [cardsStack, chartsRow, richListRow, blocksTitleView, blocksTableView].forEach { $0.isHidden = hidden }
+        [tilesStack, cardsStack, blocksTitleView, blocksTableView].forEach { $0.isHidden = hidden }
     }
 
     func reloadContent() {
@@ -116,6 +133,11 @@ private extension NetworkViewController {
         for card in viewModel.cards {
             let cardView = NetworkCardView()
             cardView.configure(with: card)
+            cardView.onTapLink = { [weak self] link in
+                switch link {
+                case .charts: self?.viewModel.didTapCharts()
+                }
+            }
             cardsStack.addArrangedSubview(cardView)
         }
         blocksTableView.reloadData()

@@ -5,8 +5,16 @@
 
 import UIKit
 
-/// A tappable card row with a title and a chevron that opens another screen.
+/// A tappable tile that opens another screen: an icon, a title and the chevron.
 final class DisclosureRowControl: UIControl {
+    private let iconView: UIImageView = {
+        let imageView = UIImageView()
+        imageView.preferredSymbolConfiguration = .init(textStyle: .title2)
+        imageView.tintColor = .white
+        imageView.contentMode = .left
+        return imageView
+    }()
+
     private let titleLabel: UILabel = {
         let label = UILabel()
         label.font = .dogeSans(style: .headline)
@@ -19,9 +27,11 @@ final class DisclosureRowControl: UIControl {
     private let chevronView = DisclosureChevronView()
 
     // MARK: - Init
-    init(title: String) {
+    init(title: String, systemImage: String? = nil) {
         super.init(frame: .zero)
         titleLabel.text = title
+        iconView.image = systemImage.flatMap { UIImage(systemName: $0) }
+        iconView.isHidden = systemImage == nil
         configureAppearance()
     }
 
@@ -43,9 +53,13 @@ final class DisclosureRowControl: UIControl {
         accessibilityLabel = titleLabel.text
         accessibilityTraits = .button
 
-        let stack = UIStackView(arrangedSubviews: [titleLabel, chevronView])
+        let titleRow = UIStackView(arrangedSubviews: [titleLabel, chevronView])
+        titleRow.alignment = .center
+        titleRow.spacing = R.Spacing.small
+
+        let stack = UIStackView(arrangedSubviews: [iconView, titleRow])
         stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.alignment = .center
+        stack.axis = .vertical
         stack.spacing = R.Spacing.small
         stack.isUserInteractionEnabled = false
 

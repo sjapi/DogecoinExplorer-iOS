@@ -15,6 +15,9 @@ final class NetworkCardView: UIView {
         return stack
     }()
 
+    /// Called when a row that opens a screen is tapped.
+    var onTapLink: ((NetworkCard.Row.Link) -> Void)?
+
     // MARK: - Init
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -49,7 +52,14 @@ final class NetworkCardView: UIView {
         containerStack.addArrangedSubview(titleLabel)
 
         for row in card.rows {
-            containerStack.addArrangedSubview(Row(row: row, titleColor: titleColor, valueColor: valueColor))
+            let rowView = Row(row: row, titleColor: titleColor, valueColor: valueColor)
+            guard let link = row.link else {
+                containerStack.addArrangedSubview(rowView)
+                continue
+            }
+            let control = LinkRowControl(row: row, rowView: rowView, onAccent: highlighted)
+            control.addAction(UIAction { [weak self] _ in self?.onTapLink?(link) }, for: .touchUpInside)
+            containerStack.addArrangedSubview(control)
         }
     }
 
@@ -116,6 +126,51 @@ private extension NetworkCardView {
             // squeezed side by side, the title wrapped a letter a line; stacked, it gets the whole width again
             titleLabel.preferredMaxLayoutWidth = vertical ? bounds.width : 0
             titleLabel.invalidateIntrinsicContentSize()
+        }
+    }
+}
+
+// MARK: - Link row
+private extension NetworkCardView {
+    /// A row that opens a screen: the row, then the chevron.
+    final class LinkRowControl: UIControl {
+        init(row: NetworkCard.Row, rowView: Row, onAccent: Bool) {
+            super.init(frame: .zero)
+            let stack = UIStackView(arrangedSubviews: [rowView, DisclosureChevronView(onAccent: onAccent)])
+            stack.translatesAutoresizingMaskIntoConstraints = false
+            stack.alignment = .center
+            stack.spacing = R.Spacing.small
+            stack.isUserInteractionEnabled = false
+            addSubview(stack)
+            NSLayoutConstraint.activate([
+                stack.topAnchor.constraint(equalTo: topAnchor),
+                stack.leadingAnchor.constraint(equalTo: leadingAnchor),
+                stack.trailingAnchor.constraint(equalTo: trailingAnchor),
+                stack.bottomAnchor.constraint(equalTo: bottomAnchor)
+            ])
+
+            rowView.isAccessibilityElement = false
+            isAccessibilityElement = true
+            accessibilityLabel = "\(row.title), \(row.value)"
+            accessibilityTraits = .button
+            switch row.link {
+            case .charts: accessibilityHint = "Opens the charts"
+            case nil: break
+            }
+        }
+
+        required init?(coder: NSCoder) {
+            fatalError("storyboards are incompatible with truth and beauty")
+        }
+
+        override var isHighlighted: Bool {
+            didSet { alpha = isHighlighted ? 0.6 : 1 }
+        }
+
+        // a thin row is still easy to hit
+        override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
+            let missing = max(0, 44 - bounds.height)
+            return bounds.insetBy(dx: 0, dy: -missing / 2).contains(point)
         }
     }
 }

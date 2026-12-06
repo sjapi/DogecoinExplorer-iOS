@@ -128,6 +128,65 @@ final class NetworkUIUnitTests: XCTestCase {
         XCTAssertEqual(allSubviews(of: cell).compactMap { $0 as? UILabel }.filter { !$0.isHidden }.count, 3)
     }
 
+    // MARK: - Charts and rich list at the top
+    private func tile(_ title: String) -> DisclosureRowControl? {
+        allSubviews(of: sut.view).compactMap { $0 as? DisclosureRowControl }.first { $0.accessibilityLabel == title }
+    }
+
+    func testChartsAndRichListAreTwoTilesSideBySideAboveTheCards() throws {
+        load()
+        sut.view.frame = CGRect(x: 0, y: 0, width: 393, height: 852)
+        sut.view.layoutIfNeeded()
+        let charts = try XCTUnwrap(tile("Charts"))
+        let richList = try XCTUnwrap(tile("Rich list"))
+        let firstCard = try XCTUnwrap(cardViews.first)
+
+        let chartsFrame = charts.convert(charts.bounds, to: sut.view)
+        let richListFrame = richList.convert(richList.bounds, to: sut.view)
+        XCTAssertEqual(chartsFrame.minY, richListFrame.minY, accuracy: 0.5)
+        XCTAssertEqual(chartsFrame.width, richListFrame.width, accuracy: 0.5)
+        XCTAssertLessThan(chartsFrame.maxX, richListFrame.minX)
+        XCTAssertLessThanOrEqual(chartsFrame.maxY, firstCard.convert(firstCard.bounds, to: sut.view).minY)
+        for tile in [charts, richList] {
+            XCTAssertTrue(tile.accessibilityTraits.contains(.button))
+            XCTAssertEqual(allSubviews(of: tile).filter { $0 is DisclosureChevronView }.count, 1)
+        }
+    }
+
+    func testTilesGoOneUnderTheOtherWithVeryLargeText() throws {
+        load()
+        let charts = try XCTUnwrap(tile("Charts"))
+        let stack = try XCTUnwrap(charts.superview as? UIStackView)
+        XCTAssertEqual(stack.axis, .horizontal)
+
+        sut.traitOverrides.preferredContentSizeCategory = .accessibilityLarge
+        sut.view.layoutIfNeeded()
+
+        XCTAssertEqual(stack.axis, .vertical)
+    }
+
+    // MARK: - The price opens the charts
+    func testPriceRowIsAButtonWithAChevronThatOpensTheCharts() throws {
+        viewModel.cards = [NetworkCard(title: "Network", style: .highlighted, rows: [
+            .init(title: "Block height", value: "6 487 390"),
+            .init(title: "DOGE price", value: "0,049 USD", link: .charts),
+        ])]
+        viewModel.observableViewState.value = .loaded
+        let card = try XCTUnwrap(cardViews.first)
+        let controls = allSubviews(of: card).compactMap { $0 as? UIControl }
+
+        XCTAssertEqual(controls.count, 1, "only the price is pressed")
+        let price = try XCTUnwrap(controls.first)
+        XCTAssertEqual(price.accessibilityLabel, "DOGE price, 0,049 USD")
+        XCTAssertTrue(price.accessibilityTraits.contains(.button))
+        XCTAssertEqual(price.accessibilityHint, "Opens the charts")
+        XCTAssertEqual(allSubviews(of: card).filter { $0 is DisclosureChevronView }.count, 1)
+
+        price.sendActions(for: .touchUpInside)
+
+        XCTAssertEqual(viewModel.calls.last, "charts")
+    }
+
     // MARK: - Rich list
     func testRichListRowIsAnAccessibleButton() throws {
         let row = try XCTUnwrap(allSubviews(of: sut.view).compactMap { $0 as? UIControl }.first { $0.accessibilityLabel == "Rich list" })
