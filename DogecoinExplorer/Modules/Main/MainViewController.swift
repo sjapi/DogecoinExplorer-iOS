@@ -9,6 +9,7 @@ import UIKit
 
 final class MainViewController: UIViewController {
     private let viewModel: MainViewModel
+    private let portfolioViewModel: PortfolioViewModel?
     
     // MARK: - UI Elements
     private lazy var searchBar: UISearchBar = {
@@ -45,9 +46,12 @@ final class MainViewController: UIViewController {
     
     private let loader = LoaderView()
     
+    private lazy var portfolioHeader = PortfolioHeaderContainer()
+    
     // MARK: - Init
-    init(viewModel: MainViewModel) {
+    init(viewModel: MainViewModel, portfolioViewModel: PortfolioViewModel? = nil) {
         self.viewModel = viewModel
+        self.portfolioViewModel = portfolioViewModel
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -67,6 +71,12 @@ final class MainViewController: UIViewController {
         super.viewWillAppear(animated)
         viewModel.viewWillAppear()
         trackedAddressesTableView.reloadData()
+        portfolioViewModel?.refresh()
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        trackedAddressesTableView.fitTableHeaderView()
     }
     
     // MARK: - Event Handling
@@ -132,6 +142,22 @@ private extension MainViewController {
                 navigationController?.pushViewController(addressInfoVC, animated: true)
             }
         }
+        
+        portfolioViewModel?.observableViewState.bind { [weak self] state in
+            self?.showPortfolio(state)
+        }
+    }
+    
+    func showPortfolio(_ state: PortfolioViewState) {
+        if case .hidden = state {
+            trackedAddressesTableView.tableHeaderView = nil
+            return
+        }
+        portfolioHeader.portfolioView.configure(state)
+        trackedAddressesTableView.tableHeaderView = portfolioHeader
+        view.setNeedsLayout()
+        // the balances of the rows came with the total
+        trackedAddressesTableView.reloadRows(at: trackedAddressesTableView.indexPathsForVisibleRows ?? [], with: .none)
     }
     
     func showEmptyView() {
@@ -182,7 +208,7 @@ extension MainViewController: UITableViewDataSource {
             return UITableViewCell()
         }
         let (address, name) = viewModel.trackedAddresses[indexPath.row]
-        cell.configure(address: address, name: name)
+        cell.configure(address: address, name: name, balance: portfolioViewModel?.balance(at: indexPath.row))
         return cell
     }
     
@@ -198,6 +224,7 @@ extension MainViewController: UITableViewDataSource {
                 return
             }
             tableView.deleteRows(at: [indexPath], with: .right)
+            self.portfolioViewModel?.refresh()
             completion(true)
         }
         deleteAction.image = UIImage(named: "delete")
@@ -230,5 +257,26 @@ extension MainViewController: UITableViewDataSource {
 extension MainViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         viewModel.didSelectAddress(at: indexPath)
+    }
+}
+
+/// The portfolio card with the list's side margins, as the table's header.
+private final class PortfolioHeaderContainer: UIView {
+    let portfolioView = PortfolioView()
+
+    init() {
+        super.init(frame: .zero)
+        portfolioView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(portfolioView)
+        NSLayoutConstraint.activate([
+            portfolioView.topAnchor.constraint(equalTo: topAnchor, constant: R.Spacing.small),
+            portfolioView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: R.Spacing.small),
+            portfolioView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -R.Spacing.small),
+            portfolioView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("storyboards are incompatible with truth and beauty")
     }
 }

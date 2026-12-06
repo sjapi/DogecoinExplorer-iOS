@@ -28,7 +28,13 @@ final class Assembly {
             storageManager: storageManager
         )
         
-        let view = MainViewController(viewModel: viewModel)
+        let portfolioViewModel = PortfolioViewModelImpl(
+            networkManager: networkManager,
+            storageManager: storageManager,
+            priceService: CachedPriceService.shared
+        )
+        
+        let view = MainViewController(viewModel: viewModel, portfolioViewModel: portfolioViewModel)
        
         return view
     }

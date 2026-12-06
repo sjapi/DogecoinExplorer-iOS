@@ -29,6 +29,17 @@ final class TrackedAddressCell: UITableViewCell {
         return label
     }()
     
+    /// What the address holds, once loaded.
+    private let balanceLabel: UILabel = {
+        let label = UILabel()
+        label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .white
+        label.numberOfLines = 0
+        label.isHidden = true
+        return label
+    }()
+    
     // MARK: - Init
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -40,9 +51,11 @@ final class TrackedAddressCell: UITableViewCell {
     }
     
     // MARK: - Public Methods
-    func configure(address: String, name: String) {
+    func configure(address: String, name: String, balance: String? = nil) {
         nameLabel.text = name
         addressLabel.text = address
+        balanceLabel.text = balance
+        balanceLabel.isHidden = balance == nil
     }
 }
 
@@ -60,7 +73,7 @@ private extension TrackedAddressCell {
         
         let stack = UIStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.distribution = .fillEqually
+        stack.distribution = .fill
         stack.axis = .vertical
         stack.spacing = 8
         
@@ -72,7 +85,7 @@ private extension TrackedAddressCell {
             stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
-        [nameLabel, addressLabel].forEach {
+        [nameLabel, addressLabel, balanceLabel].forEach {
             stack.addArrangedSubview($0)
         }
     }
