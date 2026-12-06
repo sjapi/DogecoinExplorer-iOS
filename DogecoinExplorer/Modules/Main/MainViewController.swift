@@ -23,7 +23,7 @@ final class MainViewController: UIViewController {
         bar.backgroundColor = R.Colors.elementBackground
         bar.placeholder = "Enter the address to search"
         bar.backgroundImage = UIImage()
-        bar.layer.cornerRadius = 20
+        bar.layer.cornerRadius = R.Layout.cornerRadius
         bar.delegate = self
         return bar
     }()
@@ -96,11 +96,11 @@ private extension MainViewController {
         
         NSLayoutConstraint.activate([
             searchBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            searchBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 10),
-            searchBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -10),
+            searchBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.small),
+            searchBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.small),
             searchBar.heightAnchor.constraint(equalToConstant: 55),
             
-            trackedAddressesTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 10),
+            trackedAddressesTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: R.Spacing.small),
             trackedAddressesTableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             trackedAddressesTableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             trackedAddressesTableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
@@ -146,8 +146,8 @@ private extension MainViewController {
         view.addSubview(emptyView)
         NSLayoutConstraint.activate([
             emptyView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            emptyView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 10),
-            emptyView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -10),
+            emptyView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.small),
+            emptyView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.small),
             emptyView.heightAnchor.constraint(equalToConstant: 200)
         ])
         

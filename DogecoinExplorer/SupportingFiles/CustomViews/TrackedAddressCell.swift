@@ -55,7 +55,7 @@ private extension TrackedAddressCell {
         var configuration = UIBackgroundConfiguration.listPlainCell()
         configuration.backgroundInsets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
         configuration.backgroundColor = R.Colors.elementBackground
-        configuration.cornerRadius = 20
+        configuration.cornerRadius = R.Layout.cornerRadius
         backgroundConfiguration =  configuration
         
         let stack = UIStackView()

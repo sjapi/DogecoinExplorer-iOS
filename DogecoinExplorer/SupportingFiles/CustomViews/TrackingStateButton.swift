@@ -31,7 +31,7 @@ final class TrackingStateButton: UIButton {
     private func configureAppearance() {
         configuration = UIButton.Configuration.filled()
         configuration?.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
-        configuration?.background.cornerRadius = 20
+        configuration?.background.cornerRadius = R.Layout.cornerRadius
         configuration?.imagePadding = 5
         configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming

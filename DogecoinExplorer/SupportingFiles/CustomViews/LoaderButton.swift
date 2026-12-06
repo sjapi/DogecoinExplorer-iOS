@@ -43,7 +43,7 @@ final class LoaderButton: UIButton {
         configuration?.baseBackgroundColor = R.Colors.elementBackground
         configuration?.baseForegroundColor = .white
         configuration?.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
-        configuration?.background.cornerRadius = 20
+        configuration?.background.cornerRadius = R.Layout.cornerRadius
         configuration?.title = "Load more"
         configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming

@@ -68,7 +68,7 @@ final class ToastView: UIView {
     // MARK: - Private Methods
     private func configureAppearance() {
         backgroundColor = .systemGray5
-        layer.cornerRadius = 20
+        layer.cornerRadius = R.Layout.cornerRadius
         
         addSubview(messageLabel)
         NSLayoutConstraint.activate([

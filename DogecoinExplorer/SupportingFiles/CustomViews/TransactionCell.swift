@@ -58,7 +58,7 @@ final class TransactionCell: UITableViewCell {
     // MARK: - Public Methods
     func configure(viewModel: TransactionCellViewModel) {
         stateLabel.text = viewModel.style.rawValue.capitalized
-        sumLabel.textColor = viewModel.style == .sent ? .white : R.Colors.accent
+        sumLabel.textColor = viewModel.style == .sent ? R.Colors.sent : R.Colors.received
         sumLabel.text = viewModel.value
         dateLabel.text = viewModel.date
         destinationLabel.text = viewModel.hash
@@ -80,7 +80,7 @@ private extension TransactionCell {
         var configuration = UIBackgroundConfiguration.listPlainCell()
         configuration.backgroundInsets = NSDirectionalEdgeInsets(top: 5, leading: 0, bottom: 5, trailing: 0)
         configuration.backgroundColor = R.Colors.elementBackground
-        configuration.cornerRadius = 20
+        configuration.cornerRadius = R.Layout.cornerRadius
         backgroundConfiguration =  configuration
         
         
@@ -99,8 +99,8 @@ private extension TransactionCell {
         contentView.addSubview(containerStack)
         NSLayoutConstraint.activate([
             containerStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
-            containerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 20),
-            containerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -20),
+            containerStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: R.Spacing.medium),
+            containerStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -R.Spacing.medium),
             containerStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         

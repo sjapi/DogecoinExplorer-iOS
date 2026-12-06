@@ -49,7 +49,7 @@ final class InformationCardView: UIView {
 private extension InformationCardView {
     func configureAppearance() {
         backgroundColor =  R.Colors.accent
-        layer.cornerRadius = 20
+        layer.cornerRadius = R.Layout.cornerRadius
         layer.masksToBounds = true
         
         let containerStack = UIStackView()
