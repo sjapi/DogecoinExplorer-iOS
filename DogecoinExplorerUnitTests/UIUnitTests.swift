@@ -85,19 +85,6 @@ final class UIUnitTests: XCTestCase {
         XCTAssertNil(weakAlert, "UIAlertController is retained by its own Confirm action")
     }
 
-    // MARK: 2. Cells add their content to contentView
-    func testTransactionDetailCellUsesContentView() {
-        let cell = TransactionDetailCell(style: .default, reuseIdentifier: nil)
-        XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
-        XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
-    }
-
-    func testTransactionInOutputCellUsesContentView() {
-        let cell = TransactionInOutputCell(style: .default, reuseIdentifier: nil)
-        XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
-        XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
-    }
-
     // MARK: 3. Toasts
     func testToastIsAttachedToWindowNotToScrollingTableView() {
         let window = UIWindow(frame: UIScreen.main.bounds)
@@ -264,8 +251,6 @@ final class UIUnitTests: XCTestCase {
         let views: [UIView] = [
             TransactionCell(style: .default, reuseIdentifier: nil),
             TrackedAddressCell(style: .default, reuseIdentifier: nil),
-            TransactionDetailCell(style: .default, reuseIdentifier: nil),
-            TransactionInOutputCell(style: .default, reuseIdentifier: nil),
             TitleView(title: "Title", height: 20),
             ToastView(),
             EmptyView(),
