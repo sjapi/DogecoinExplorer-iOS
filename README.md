@@ -24,11 +24,22 @@ In December 2026 it got a second life:
 
 ## Features
 
+- Track addresses, with a portfolio total in DOGE and USD and a balance history chart for each address
+- One search field for an address, a transaction or a block, plus a QR scanner
+- Transaction screen with direction, confirmations, fee and the viewed address's inputs and outputs highlighted
+- Block screen with miner, neighbouring blocks and the block's transactions
+- Network tab: newest blocks, mempool, fees, supply, the rich list and Swift Charts of price, hashrate and more
+- QR code of an address to share
+- Home Screen and Lock Screen widgets with the DOGE price and the portfolio
+
+## Under the hood
+
 - MVVM architecture
 - Swift 6 with strict concurrency
 - Parallel network calls with Swift concurrency, a few at a time
 - Networking with [Gabriel](https://github.com/sjapi/Gabriel): open source from the request down to the TLS handshake
-- CoreData
+- CoreData, shared with the widgets through an App Group
+- Swift Charts and WidgetKit
 - No storyboards
 - Unit tests
 
