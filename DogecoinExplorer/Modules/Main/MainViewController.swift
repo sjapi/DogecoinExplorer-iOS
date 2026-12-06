@@ -146,7 +146,7 @@ private extension MainViewController {
                 navigationController?.pushViewController(Assembly.setupTransactionInfoModule(model: model), animated: true)
             case .pushBlock(let model):
                 searchBar.text = nil
-                navigationController?.pushViewController(Assembly.setupBlockModule(id: model.hash), animated: true)
+                navigationController?.pushViewController(Assembly.setupBlockModule(block: model), animated: true)
             }
         }
         

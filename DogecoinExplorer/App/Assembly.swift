@@ -82,4 +82,10 @@ final class Assembly {
         let viewModel = BlockViewModelImpl(blockID: id, networkManager: GabrielNetworkManager.shared)
         return BlockViewController(viewModel: viewModel)
     }
+
+    /// A block found by search, shown without loading it again.
+    static func setupBlockModule(block: BlockModel) -> UIViewController {
+        let viewModel = BlockViewModelImpl(block: block, networkManager: GabrielNetworkManager.shared)
+        return BlockViewController(viewModel: viewModel)
+    }
 }

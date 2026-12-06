@@ -17,6 +17,12 @@ final class LoaderButton: UIButton {
         configureLoader()
     }
     
+    /// A button with another title than "Load more".
+    convenience init(title: String) {
+        self.init(frame: .zero)
+        configuration?.title = title
+    }
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("storyboards are incompatible with truth and beauty")
