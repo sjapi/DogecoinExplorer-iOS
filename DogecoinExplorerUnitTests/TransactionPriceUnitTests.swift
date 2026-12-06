@@ -17,9 +17,10 @@ final class TransactionPriceUnitTests: XCTestCase {
         return try! JSONDecoder().decode(TransactionInfoModel.self, from: Data(json.utf8))
     }
 
-    private func value(of row: TransactionListModel.DetailsListSection, price: String?) -> String {
-        TransactionInfoViewModelImpl(model: model(price: price))
-            .configureDetailCell(at: IndexPath(row: row.rawValue, section: 0)).value
+    private func value(of kind: TransactionDetailRow.Kind, price: String?) -> String {
+        let sut = TransactionInfoViewModelImpl(model: model(price: price), networkManager: FakeNetworkManager())
+        let section = TransactionInfoSection.details.rawValue
+        return (0..<sut.numberOfRows(in: section)).map { sut.detailRow(at: $0) }.first { $0.kind == kind }?.value ?? ""
     }
 
     func testPriceAtTheTimeIsDecoded() {

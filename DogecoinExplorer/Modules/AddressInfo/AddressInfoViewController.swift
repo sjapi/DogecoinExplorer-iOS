@@ -141,7 +141,7 @@ private extension AddressInfoViewController {
             case .message(let text):
                 self.showToast(text: text)
             case .push(let model):
-                let transactionInfoVC = Assembly.setupTransactionInfoModule(model: model)
+                let transactionInfoVC = Assembly.setupTransactionInfoModule(model: model, viewedAddress: viewModel.address)
                 self.navigationController?.pushViewController(transactionInfoVC, animated: true)
             }
         }

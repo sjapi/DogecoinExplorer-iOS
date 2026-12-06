@@ -39,13 +39,19 @@ private final class AddressInfoViewModelMock: AddressInfoViewModel {
 
 private final class TransactionInfoViewModelMock: TransactionInfoViewModel {
     var observableViewState: Observable<TransactionInfoState> = .init(value: .initial)
+    var header = TransactionHeader(title: "Received", amount: "+1,00 DOGE", tone: .received, status: .pending,
+                                   statusText: "Waiting for a block", hash: "abc")
     var numberOfSections: Int = 0
-    func getNumberOfItems(in section: Int) -> Int { 0 }
-    func getTitle(for section: Int) -> String? { nil }
-    func configureDetailCell(at indexPath: IndexPath) -> (title: String, value: String) { ("", "") }
-    func configureInputCell(at indexPath: IndexPath) -> (from: String, amount: String) { ("", "") }
-    func configureOutputCell(at indexPath: IndexPath) -> (to: String, amount: String) { ("", "") }
+    func numberOfRows(in section: Int) -> Int { 0 }
+    func title(for section: Int) -> String? { nil }
+    func detailRow(at row: Int) -> TransactionDetailRow { .init(kind: .fee, title: "", value: "", isLink: false) }
+    func entryRow(at indexPath: IndexPath) -> TransactionEntryRow {
+        .init(address: nil, addressText: "", amount: "", isViewedAddress: false, canOpen: false, accessibilityLabel: "")
+    }
     func didTapCell(at indexPath: IndexPath) {}
+    func didTapCopyHash() {}
+    func copyAddress(at indexPath: IndexPath) {}
+    func openAddress(at indexPath: IndexPath) {}
     func didTapSupportView() {}
 }
 

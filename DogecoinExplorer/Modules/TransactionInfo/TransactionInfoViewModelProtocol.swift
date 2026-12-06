@@ -10,20 +10,29 @@ import Foundation
 @MainActor
 protocol TransactionInfoViewModel {
     var observableViewState: Observable<TransactionInfoState> { get }
-    
+
+    var header: TransactionHeader { get }
+
     var numberOfSections: Int { get }
-    
-    func getNumberOfItems(in section: Int) -> Int
-    
-    func getTitle(for section: Int) -> String?
-    
-    func configureDetailCell(at indexPath: IndexPath) -> (title: String, value: String)
-    
-    func configureInputCell(at indexPath: IndexPath) -> (from: String, amount: String)
-    
-    func configureOutputCell(at indexPath: IndexPath) -> (to: String, amount: String)
-    
+
+    func numberOfRows(in section: Int) -> Int
+
+    func title(for section: Int) -> String?
+
+    /// A row of `TransactionInfoSection.details`.
+    func detailRow(at row: Int) -> TransactionDetailRow
+
+    /// A row of `TransactionInfoSection.inputs` or `.outputs`.
+    func entryRow(at indexPath: IndexPath) -> TransactionEntryRow
+
+    /// Opens the block or another address, or copies the viewed address.
     func didTapCell(at indexPath: IndexPath)
-    
-    func didTapSupportView() 
+
+    func didTapCopyHash()
+
+    func copyAddress(at indexPath: IndexPath)
+
+    func openAddress(at indexPath: IndexPath)
+
+    func didTapSupportView()
 }

@@ -55,8 +55,13 @@ final class Assembly {
         return view
     }
     
-    static func setupTransactionInfoModule(model: TransactionInfoModel) -> UIViewController {
-        let viewModel = TransactionInfoViewModelImpl(model: model)
+    /// `viewedAddress`: the address the transaction was opened from, to tell received from sent.
+    static func setupTransactionInfoModule(model: TransactionInfoModel, viewedAddress: String? = nil) -> UIViewController {
+        let viewModel = TransactionInfoViewModelImpl(
+            model: model,
+            viewedAddress: viewedAddress,
+            networkManager: GabrielNetworkManager.shared
+        )
         let view = TransactionInfoViewController(viewModel: viewModel)
         return view
     }
