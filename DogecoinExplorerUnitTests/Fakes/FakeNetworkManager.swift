@@ -23,6 +23,10 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     // MARK: Blocks
     var block: (BlockID) async throws -> BlockModel = { _ in throw NetworkError.badServerResponse }
     var latestBlocks: () async throws -> [BlockSummaryModel] = { throw NetworkError.badServerResponse }
+    // MARK: Search & addresses
+    var search: (String) async throws -> SearchResultModel = { _ in .none }
+    var richList: (Int) async throws -> RichListModel = { _ in throw NetworkError.badServerResponse }
+    var labels: ([String]) async throws -> [String: AddressLabelModel] = { _ in [:] }
 
     private let lock = NSLock()
     private var _requestedPages: [Int] = []
@@ -53,6 +57,12 @@ final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
     func loadBlock(_ id: BlockID) async throws -> BlockModel { try await block(id) }
 
     func loadLatestBlocks() async throws -> [BlockSummaryModel] { try await latestBlocks() }
+
+    func find(_ text: String) async throws -> SearchResultModel { try await search(text) }
+
+    func loadRichList(page: Int) async throws -> RichListModel { try await richList(page) }
+
+    func loadLabels(for addresses: [String]) async throws -> [String: AddressLabelModel] { try await labels(addresses) }
 }
 
 enum TestData {

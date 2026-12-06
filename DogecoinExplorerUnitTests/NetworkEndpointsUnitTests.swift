@@ -175,4 +175,81 @@ final class NetworkEndpointsUnitTests: XCTestCase {
         XCTAssertEqual(newest.rewardAndFees, decimal("10004.426"))
         XCTAssertEqual(newest.price?.currency, "USD")
     }
+
+    // MARK: - Search
+    func testFindABlock() async throws {
+        let result = try await manager(path: "/api/v3/find", fixture: "v3-find-height").find("6000000")
+        XCTAssertEqual(requests.all, ["/api/v3/find?q=6000000"])
+        XCTAssertEqual(result, .block(.height(6000000)))
+    }
+
+    func testFindAnAddress() async throws {
+        let result = try await manager(path: "/api/v3/find", fixture: "v3-find-address").find(DogeChainFixtures.address)
+        XCTAssertEqual(result, .address(DogeChainFixtures.address))
+    }
+
+    func testFindATransaction() async throws {
+        let result = try await manager(path: "/api/v3/find", fixture: "v3-find-tx").find(DogeChainFixtures.hash)
+        XCTAssertEqual(result, .transaction(DogeChainFixtures.hash))
+    }
+
+    func testFindNothing() async throws {
+        let result = try await manager(path: "/api/v3/find", fixture: "v3-find-none").find("zzzz")
+        XCTAssertEqual(result, .none)
+    }
+
+    func testFindEncodesTheQuery() async throws {
+        _ = try await manager(path: "/api/v3/find", fixture: "v3-find-none").find(" a&b=c ")
+        XCTAssertEqual(requests.all, ["/api/v3/find?q=a%26b%3Dc"])
+    }
+
+    // MARK: - Rich list
+    func testRichList() async throws {
+        let list = try await manager(path: "/api/v3/richlist", fixture: "v3-richlist").loadRichList(page: 2)
+
+        XCTAssertEqual(requests.all, ["/api/v3/richlist?page=2"])
+        XCTAssertEqual(list.height, 6487390)
+        XCTAssertEqual(list.page, 1)
+        XCTAssertEqual(list.time, 1796570418)
+        XCTAssertEqual(list.supply, decimal("157046402859.06806072"))
+        XCTAssertEqual(list.totalRows, 1000)
+        XCTAssertEqual(list.rows.map(\.rank), [1, 2])
+        let first = try XCTUnwrap(list.rows.first)
+        XCTAssertEqual(first.address, "DEgDVFa2DoW1533dxeDVdTxQFhMzs1pMke")
+        XCTAssertEqual(first.balance, decimal("27164003668.40032381"))
+        XCTAssertEqual(first.shareOfSupply, 0.17296800928816586, accuracy: 1e-12)
+        XCTAssertEqual(first.txCount, 365)
+        XCTAssertEqual(first.received, decimal("59152971185.89843806"))
+        XCTAssertEqual(first.sent, decimal("31988967517.49811425"))
+        XCTAssertEqual(first.firstSeen, RichListModel.Seen(height: 4709161, time: 1683571770))
+        XCTAssertEqual(first.lastSeen, RichListModel.Seen(height: 6440444, time: 1793595732))
+        XCTAssertEqual(first.delta24h, 0)
+        XCTAssertNil(first.delta7d)
+        XCTAssertNil(first.label)
+        XCTAssertEqual(list.rows.last?.delta24h, decimal("20193460.75529222"))
+    }
+
+    // MARK: - Labels
+    func testLabels() async throws {
+        let pools = ["DBfThwN6PMLrwcEfWBNqeqM1wbhdshbr5P", "DTZSTXecLmSXpRGSfht4tAMyqra1wsL7xb"]
+        let labels = try await manager(path: "/api/v3/labels", fixture: "v3-labels")
+            .loadLabels(for: pools + [DogeChainFixtures.address])
+
+        XCTAssertEqual(requests.all, ["/api/v3/labels?a=\(pools[0])&a=\(pools[1])&a=\(DogeChainFixtures.address)"])
+        XCTAssertEqual(labels.count, 2)
+        XCTAssertNil(labels[DogeChainFixtures.address])
+        let dutch = try XCTUnwrap(labels[pools[0]])
+        XCTAssertEqual(dutch.address, pools[0])
+        XCTAssertEqual(dutch.label, "Mining-Dutch")
+        XCTAssertEqual(dutch.kind, "mining_pool")
+        XCTAssertEqual(dutch.source, "parent_coinbase_tag")
+        XCTAssertFalse(dutch.conflict)
+        XCTAssertEqual(labels[pools[1]]?.label, "AntPool")
+    }
+
+    func testNoAddressesNeedNoLabelRequest() async throws {
+        let labels = try await manager(path: "/api/v3/labels", fixture: "v3-labels").loadLabels(for: [])
+        XCTAssertTrue(labels.isEmpty)
+        XCTAssertTrue(requests.all.isEmpty)
+    }
 }

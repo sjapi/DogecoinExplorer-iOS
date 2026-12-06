@@ -36,6 +36,16 @@ protocol NetworkManager: Sendable {
 
     /// The 10 newest blocks, newest first (v3/blocks/latest).
     func loadLatestBlocks() async throws -> [BlockSummaryModel]
+
+    // MARK: Search & addresses
+    /// Whether `text` is a block height or hash, a transaction id or an address (v3/find).
+    func find(_ text: String) async throws -> SearchResultModel
+
+    /// One page (1...10, 100 rows each) of the addresses holding the most DOGE (v3/richlist).
+    func loadRichList(page: Int) async throws -> RichListModel
+
+    /// Mining-pool names of the addresses that have one, by address (v3/labels).
+    func loadLabels(for addresses: [String]) async throws -> [String: AddressLabelModel]
 }
 
 extension NetworkManager {
@@ -95,6 +105,27 @@ final class GabrielNetworkManager: NetworkManager {
     func loadLatestBlocks() async throws -> [BlockSummaryModel] {
         let latest: LatestBlocksModel = try await data("v3/blocks/latest")
         return latest.blocks
+    }
+
+    func find(_ text: String) async throws -> SearchResultModel {
+        try await data("v3/find", query: ["q": text.trimmingCharacters(in: .whitespacesAndNewlines)])
+    }
+
+    func loadRichList(page: Int) async throws -> RichListModel {
+        try await data("v3/richlist", query: ["page": page])
+    }
+
+    /// The API takes at most this many addresses a request.
+    static let maxLabelsPerRequest = 100
+
+    func loadLabels(for addresses: [String]) async throws -> [String: AddressLabelModel] {
+        var labels: [String: AddressLabelModel] = [:]
+        for start in stride(from: 0, to: addresses.count, by: Self.maxLabelsPerRequest) {
+            let chunk = addresses[start..<min(start + Self.maxLabelsPerRequest, addresses.count)]
+            let answer: AddressLabelsModel = try await data("v3/labels", query: Gabriel.Query(chunk.map { ("a", $0) }))
+            labels.merge(answer.labels) { _, new in new }
+        }
+        return labels
     }
 
     func loadAddressInfo(for address: String, page: Int) async throws -> AddressInfoModel {
