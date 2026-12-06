@@ -70,4 +70,19 @@ final class DogeChainModelsUnitTests: XCTestCase {
         XCTAssertEqual(transaction.inputs?.first?.address, "D7JeqAsJ9Vie3VnpticCJ2N9s2RJQQjgiG")
         XCTAssertEqual(transaction.outputs?.count, 2)
     }
+
+    func testTransactionKnowsItsBlockHeight() throws {
+        let model: TransactionResponseModel = try decode(DogeChainFixtures.transaction)
+        XCTAssertEqual(model.data.transaction.blockHeight, 6477647)
+        XCTAssertEqual(model.data.transaction.confirmations, 7472)
+    }
+
+    func testTransactionInTheMempoolHasNoBlock() throws {
+        let model: TransactionResponseModel = try decode(DogeChainFixtures.file("v3-tx-pending"))
+        let transaction = model.data.transaction
+        XCTAssertNil(transaction.blockHeight)
+        XCTAssertNil(transaction.blockHash)
+        XCTAssertEqual(transaction.confirmations, 0)
+        XCTAssertEqual(transaction.size, 850)
+    }
 }

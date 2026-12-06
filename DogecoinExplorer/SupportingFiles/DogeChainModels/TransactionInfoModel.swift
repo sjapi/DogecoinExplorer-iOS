@@ -25,6 +25,8 @@ struct TransactionInfoModel: Decodable {
         let version: Int?
         let locktime: Int?
         let blockHash: String?
+        /// Nil while in the mempool.
+        let blockHeight: Int?
         let time: Int?
         let inputsN: Int?
         let inputsValue: String?
@@ -39,6 +41,7 @@ struct TransactionInfoModel: Decodable {
         private enum CodingKeys: String, CodingKey {
             case hash, confirmations, size, vsize, weight, version, locktime
             case blockHash = "block_hash"
+            case blockHeight = "block_height"
             case time
             case inputsN = "inputs_n"
             case inputsValue = "inputs_value"
