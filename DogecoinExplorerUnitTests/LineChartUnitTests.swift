@@ -62,3 +62,11 @@ final class LineChartViewUnitTests: XCTestCase {
         XCTAssertNotNil(host.view)
     }
 }
+
+final class LineChartAxisUnitTests: XCTestCase {
+    func testCloseValuesGetDistinctLabels() {
+        let labels = [62_100.0, 62_150, 62_200].map(LineChartData.axisText(for:))
+
+        XCTAssertEqual(Set(labels).count, 3, "\(labels)")
+    }
+}

@@ -136,6 +136,7 @@ private extension ChartsViewController {
         navigationItem.title = "Charts"
         view.backgroundColor = R.Colors.background
         navigationItem.backButtonDisplayMode = .minimal
+        navigationController?.navigationBar.titleTextAttributes = [.font: UIFont.dogeSans(style: .body)]
 
         rangeControl.selectedSegmentIndex = ChartRange.allCases.firstIndex(of: viewModel.selectedRange) ?? 0
         showSelectedMetric()

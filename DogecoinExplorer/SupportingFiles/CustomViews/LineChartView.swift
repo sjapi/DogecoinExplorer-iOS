@@ -40,6 +40,11 @@ struct LineChartData: Equatable, Sendable {
         points.min { abs($0.date.timeIntervalSince(date)) < abs($1.date.timeIntervalSince(date)) }
     }
 
+    /// A short axis label that still tells close values apart: "62.24K", not "62K" four times.
+    static func axisText(for value: Double) -> String {
+        value.formatted(.number.notation(.compactName).precision(.significantDigits(1...4)))
+    }
+
     /// What VoiceOver says about the whole chart.
     var summary: String {
         guard let first = points.first, let last = points.last,
@@ -60,7 +65,7 @@ struct LineChartData: Equatable, Sendable {
             texts[time] ?? Date(timeIntervalSince1970: time).formatted(date: .abbreviated, time: .omitted)
         }
         let yAxis = AXNumericDataAxisDescriptor(title: title, range: yRange, gridlinePositions: []) { value in
-            value.formatted(.number.notation(.compactName))
+            LineChartData.axisText(for: value)
         }
         let series = AXDataSeriesDescriptor(name: title, isContinuous: true, dataPoints: points.map {
             AXDataPoint(x: $0.date.timeIntervalSince1970, y: $0.value, label: "\($0.dateText): \($0.valueText)")
@@ -133,7 +138,7 @@ struct LineChartView: View {
                     AxisGridLine().foregroundStyle(Color(R.Colors.lightGray).opacity(0.2))
                     AxisValueLabel {
                         if let number = value.as(Double.self) {
-                            Text(number.formatted(.number.notation(.compactName)))
+                            Text(LineChartData.axisText(for: number))
                         }
                     }
                     .font(.dogeSans(.caption2))
