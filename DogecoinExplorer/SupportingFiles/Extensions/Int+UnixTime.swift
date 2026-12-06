@@ -8,9 +8,12 @@
 import Foundation
 
 extension Int {
+    /// The two ways the app writes a moment, both in the device's time zone.
     enum TimeStyle: String {
+        /// A row of a list: "29 Nov 2026".
         case shorten = "d MMM yyyy"
-        case detailed = "yyyy-MM-dd HH:mm:ss Z"
+        /// A transaction or a block: "29 Nov 2026, 18:22".
+        case dateTime = "d MMM yyyy, HH:mm"
     }
 
     func formatUnixTime(style: TimeStyle, timeZone: TimeZone = .current) -> String {

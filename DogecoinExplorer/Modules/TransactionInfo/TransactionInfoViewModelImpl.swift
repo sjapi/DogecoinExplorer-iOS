@@ -181,7 +181,7 @@ private extension TransactionInfoViewModelImpl {
         }
         if let time = transaction.time {
             let title = model.confirmationStatus.isPending ? "First seen" : "Time"
-            rows.append(.init(kind: .time, title: title, value: time.formatUnixTime(style: .detailed), isLink: false))
+            rows.append(.init(kind: .time, title: title, value: time.formatUnixTime(style: .dateTime), isLink: false))
         }
         let fee = transaction.fee.flatMap { Decimal(exactly: $0) }
         if let feeText = transaction.fee {

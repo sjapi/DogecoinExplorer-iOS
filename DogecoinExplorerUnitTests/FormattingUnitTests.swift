@@ -66,13 +66,15 @@ final class FormattingUnitTests: XCTestCase {
         XCTAssertEqual(1554197040.formatUnixTime(style: .shorten, timeZone: utc), "2 Apr 2019")
     }
     
-    func testUnixTimeDetailedFormatting() throws {
+    func testUnixTimeDateAndTimeFormatting() throws {
         let moscow = TimeZone(identifier: "Europe/Moscow")!
+        let bangkok = TimeZone(identifier: "Asia/Bangkok")!
         
-        // midnight is 00, not 12
-        XCTAssertEqual(1386273600.formatUnixTime(style: .detailed, timeZone: moscow), "2013-12-06 00:00:00 +0400")
-        XCTAssertEqual(1554197040.formatUnixTime(style: .detailed, timeZone: moscow), "2019-04-02 12:24:00 +0300")
+        // midnight is 00, not 12; no seconds and no "+0400": the time is the device's own
+        XCTAssertEqual(1386273600.formatUnixTime(style: .dateTime, timeZone: moscow), "6 Dec 2013, 00:00")
+        XCTAssertEqual(1554197040.formatUnixTime(style: .dateTime, timeZone: moscow), "2 Apr 2019, 12:24")
         // an afternoon time keeps its 24-hour value: no AM/PM marker is shown
-        XCTAssertEqual((1554197040 + 4 * 3600).formatUnixTime(style: .detailed, timeZone: moscow), "2019-04-02 16:24:00 +0300")
+        XCTAssertEqual((1554197040 + 4 * 3600).formatUnixTime(style: .dateTime, timeZone: moscow), "2 Apr 2019, 16:24")
+        XCTAssertEqual(1795951329.formatUnixTime(style: .dateTime, timeZone: bangkok), "29 Nov 2026, 18:22")
     }
 }

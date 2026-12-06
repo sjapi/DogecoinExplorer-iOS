@@ -181,7 +181,7 @@ private extension BlockViewModelImpl {
     func makeCards(for block: BlockModel) -> [NetworkCard] {
         var summary: [NetworkCard.Row] = [
             .init(title: "Height", value: NetworkFormat.integer(block.height)),
-            .init(title: "Mined", value: block.time.formatUnixTime(style: .detailed)),
+            .init(title: "Mined", value: block.time.formatUnixTime(style: .dateTime)),
             .init(title: "Confirmations", value: NetworkFormat.integer(block.confirmations)),
             .init(title: "Transactions", value: NetworkFormat.integer(block.txCount)),
         ]
