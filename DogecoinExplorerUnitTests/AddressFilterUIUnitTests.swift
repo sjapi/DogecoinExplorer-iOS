@@ -70,4 +70,37 @@ final class AddressFilterUIUnitTests: XCTestCase {
         cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "1 Jan 2026", hash: "abc…def"))
         XCTAssertTrue(badge.superview?.isHidden ?? false)
     }
+
+    // MARK: - A long amount with large text
+    private func laidOutCell(value: String, width: CGFloat) -> (TransactionCell, state: UILabel, amount: UILabel) {
+        let cell = TransactionCell(style: .default, reuseIdentifier: nil)
+        cell.configure(viewModel: .init(style: .received, value: value, date: "20 Oct 2026", hash: "1b51a116…37f5eee8"))
+        let size = cell.systemLayoutSizeFitting(CGSize(width: width, height: 0), withHorizontalFittingPriority: .required,
+                                                verticalFittingPriority: .fittingSizeLevel)
+        cell.frame = CGRect(origin: .zero, size: size)
+        cell.layoutIfNeeded()
+        let labels = filterTestSubviews(of: cell).compactMap { $0 as? UILabel }
+        return (cell, labels.first { $0.text == "Received" }!, labels.first { $0.text == value }!)
+    }
+
+    func testAmountGoesUnderTheDirectionInsteadOfCuttingIt() {
+        let (cell, state, amount) = laidOutCell(value: "+0,95347802 DOGE", width: 330)
+
+        XCTAssertGreaterThanOrEqual(state.frame.width, state.intrinsicContentSize.width - 0.5, "“Received” is not cut to “Rece…”")
+        XCTAssertGreaterThanOrEqual(amount.frame.width, amount.intrinsicContentSize.width - 0.5)
+        let stateFrame = state.convert(state.bounds, to: cell)
+        let amountFrame = amount.convert(amount.bounds, to: cell)
+        XCTAssertGreaterThanOrEqual(amountFrame.minY, stateFrame.maxY)
+        XCTAssertEqual(amount.textAlignment, .left)
+    }
+
+    func testAmountStaysBesideTheDirectionWhenBothFit() {
+        let (cell, state, amount) = laidOutCell(value: "+1,00 DOGE", width: 390)
+
+        let stateFrame = state.convert(state.bounds, to: cell)
+        let amountFrame = amount.convert(amount.bounds, to: cell)
+        XCTAssertEqual(stateFrame.midY, amountFrame.midY, accuracy: 2)
+        XCTAssertGreaterThan(amountFrame.minX, stateFrame.maxX)
+        XCTAssertEqual(amount.textAlignment, .right)
+    }
 }
