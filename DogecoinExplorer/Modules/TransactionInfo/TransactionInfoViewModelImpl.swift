@@ -18,6 +18,11 @@ final class TransactionInfoViewModelImpl: TransactionInfoViewModel {
         self.transactionInfoModel = model
     }
     
+    /// One DOGE in dollars when the transaction was made.
+    var transactionPriceUSD: Decimal? {
+        transactionInfoModel.transaction.price.flatMap { $0.currency == "USD" ? $0.value : nil }
+    }
+    
     // MARK: - Protocol Methods & Properties
     var observableViewState: Observable<TransactionInfoState> = .init(value: .initial)
     
@@ -70,13 +75,13 @@ final class TransactionInfoViewModelImpl: TransactionInfoViewModel {
             value = "\(outputsNumber)"
         case .totalOut:
             let totalOut = transactionInfoModel.transaction.outputsValue?.formatNumberString()
-            value = totalOut ?? "..."
+            value = (totalOut ?? "...") + usdLine(for: transactionInfoModel.transaction.outputsValue)
         case .size:
             let size = transactionInfoModel.transaction.size ?? -1
             value = "\(size) bytes"
         case .fee:
             let fee = transactionInfoModel.transaction.fee?.formatNumberString()
-            value = fee ?? "..."
+            value = (fee ?? "...") + usdLine(for: transactionInfoModel.transaction.fee)
         case .confirmations:
             let confirmations = transactionInfoModel.transaction.confirmations ?? -1
             value = "\(confirmations)"
