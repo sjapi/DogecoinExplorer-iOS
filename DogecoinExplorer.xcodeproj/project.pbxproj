@@ -279,7 +279,7 @@
 			);
 			mainGroup = 10529ECF29E87CC600E73212;
 			packageReferences = (
-				D06E0000000000000000A001 /* XCLocalSwiftPackageReference "../Gabriel" */,
+				D06E0000000000000000A001 /* XCRemoteSwiftPackageReference "Gabriel" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 10529ED929E87CC600E73212 /* Products */;
@@ -674,20 +674,26 @@
 		};
 /* End XCConfigurationList section */
 
-/* Begin XCLocalSwiftPackageReference section */
-		D06E0000000000000000A001 /* XCLocalSwiftPackageReference "../Gabriel" */ = {
-			isa = XCLocalSwiftPackageReference;
-			relativePath = ../Gabriel;
+/* Begin XCRemoteSwiftPackageReference section */
+		D06E0000000000000000A001 /* XCRemoteSwiftPackageReference "Gabriel" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/sjapi/Gabriel";
+			requirement = {
+				kind = upToNextMinorVersion;
+				minimumVersion = 0.3.0;
+			};
 		};
-/* End XCLocalSwiftPackageReference section */
+/* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
 		D06E0000000000000000A002 /* GabrielNet */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D06E0000000000000000A001 /* XCRemoteSwiftPackageReference "Gabriel" */;
 			productName = GabrielNet;
 		};
 		E1D60000000000000000000C /* GabrielNet */ = {
 			isa = XCSwiftPackageProductDependency;
+			package = D06E0000000000000000A001 /* XCRemoteSwiftPackageReference "Gabriel" */;
 			productName = GabrielNet;
 		};
 /* End XCSwiftPackageProductDependency section */

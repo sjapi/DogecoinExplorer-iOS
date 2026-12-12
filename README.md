@@ -45,15 +45,9 @@ In December 2026 it got a second life:
 
 ## Build
 
-Gabriel is used as a local package, so clone it next to this repository and build its dependencies once:
+Gabriel comes as a Swift package from its GitHub release (0.3.0), with its libraries prebuilt, so nothing else is needed:
 
 ```sh
-git clone https://github.com/sjapi/Gabriel.git
-cd Gabriel
-git submodule update --init --depth 1 Vendor/curl Vendor/openssl
-brew install cmake
-scripts/build-deps.sh
-cd ..
 git clone https://github.com/sjapi/DogecoinExplorer-iOS.git
 open DogecoinExplorer-iOS/DogecoinExplorer.xcodeproj
 ```
