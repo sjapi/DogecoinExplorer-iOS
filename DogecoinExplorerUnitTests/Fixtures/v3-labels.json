@@ -1,0 +1,35 @@
+{
+  "data": {
+    "labels": {
+      "DBfThwN6PMLrwcEfWBNqeqM1wbhdshbr5P": {
+        "address": "DBfThwN6PMLrwcEfWBNqeqM1wbhdshbr5P",
+        "label": "Mining-Dutch",
+        "kind": "mining_pool",
+        "source": "parent_coinbase_tag",
+        "evidence": {
+          "blocks": 12479,
+          "untagged_blocks": 0,
+          "first_height": 4831205,
+          "last_height": 6487299,
+          "last_tag": "/Mining-Dutch/-PPS"
+        },
+        "conflict": false
+      },
+      "DTZSTXecLmSXpRGSfht4tAMyqra1wsL7xb": {
+        "address": "DTZSTXecLmSXpRGSfht4tAMyqra1wsL7xb",
+        "label": "AntPool",
+        "kind": "mining_pool",
+        "source": "parent_coinbase_tag",
+        "evidence": {
+          "blocks": 227774,
+          "untagged_blocks": 11328,
+          "first_height": 4164256,
+          "last_height": 6487373,
+          "last_tag": "Mined by AntPool"
+        },
+        "conflict": false
+      }
+    }
+  },
+  "status": "success"
+}

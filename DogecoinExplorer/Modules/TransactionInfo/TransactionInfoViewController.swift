@@ -9,20 +9,22 @@ import UIKit
 
 final class TransactionInfoViewController: UITableViewController {
     private let viewModel: TransactionInfoViewModel
-    
+
     // MARK: - UI Elements
     private let supportView = SupportView()
-    
+
+    private let loader = LoaderView()
+
     // MARK: - Init
     init(viewModel: TransactionInfoViewModel) {
         self.viewModel = viewModel
         super.init(style: .grouped)
     }
-    
+
     required init?(coder: NSCoder) {
         fatalError("storyboards are incompatible with truth and beauty")
     }
-    
+
     // MARK: - View Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -35,95 +37,157 @@ final class TransactionInfoViewController: UITableViewController {
 // MARK: - Private Methods
 private extension TransactionInfoViewController {
     func configureAppearance() {
-        title = "Transaction info"
-        
+        title = "Transaction"
+        navigationItem.backButtonDisplayMode = .minimal
+
         supportView.addTarget(self, action: #selector(didTapSupportLabel))
     }
-    
+
     func configureTableView() {
         tableView.backgroundColor = R.Colors.background
         tableView.showsVerticalScrollIndicator = false
-        tableView.register(TransactionDetailCell.self, forCellReuseIdentifier: TransactionDetailCell.identifier)
-        tableView.register(TransactionInOutputCell.self, forCellReuseIdentifier: TransactionInOutputCell.identifier)
+        tableView.separatorStyle = .none
+        tableView.sectionHeaderTopPadding = 0
+        tableView.directionalLayoutMargins = .init(top: 0, leading: R.Spacing.small, bottom: 0, trailing: R.Spacing.small)
+        tableView.register(TransactionHeaderCell.self, forCellReuseIdentifier: TransactionHeaderCell.identifier)
+        tableView.register(TransactionDetailsCell.self, forCellReuseIdentifier: TransactionDetailsCell.identifier)
+        tableView.register(TransactionEntryCell.self, forCellReuseIdentifier: TransactionEntryCell.identifier)
     }
-    
+
     func bindViewState() {
         viewModel.observableViewState.bind { [weak self] newState in
             guard let self else { return }
             switch newState {
             case .initial:
                 break
-            case .copyAddress(let address):
+            case .copy(let text, let message):
                 UINotificationFeedbackGenerator().notificationOccurred(.success)
-                
-                UIPasteboard.general.string = address
-                
-                self.showToast(text: "The address was successfully copied")
+                UIPasteboard.general.string = text
+                showToast(text: message)
+            case .openBlock(let id):
+                navigationController?.pushViewController(Assembly.setupBlockModule(id: id), animated: true)
+            case .startLoader:
+                view.isUserInteractionEnabled = false
+                loader.startLoading(on: navigationController?.view ?? view)
+            case .finishLoader:
+                view.isUserInteractionEnabled = true
+                loader.stopLoading()
+            case .pushAddress(let model):
+                navigationController?.pushViewController(Assembly.setupAddressInfoModule(model: model), animated: true)
+            case .returnToViewedAddress:
+                navigationController?.popViewController(animated: true)
+            case .message(let text):
+                showToast(text: text)
             }
         }
     }
-    
+
     @objc func didTapSupportLabel() {
         viewModel.didTapSupportView()
     }
+
+    func section(_ index: Int) -> TransactionInfoSection? {
+        TransactionInfoSection(rawValue: index)
+    }
 }
- 
+
 // MARK: - Table View Methods
 extension TransactionInfoViewController {
     override func numberOfSections(in tableView: UITableView) -> Int {
-        return viewModel.numberOfSections
+        viewModel.numberOfSections
     }
-    
-    override func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        return viewModel.getNumberOfItems(in: section)
+
+    override func tableView(_ tableView: UITableView, numberOfRowsInSection index: Int) -> Int {
+        // the details are one card
+        if section(index) == .details {
+            return viewModel.numberOfRows(in: index) > 0 ? 1 : 0
+        }
+        return viewModel.numberOfRows(in: index)
     }
-    
+
     override func tableView(_ tableView: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
-        switch indexPath.section {
-        case 0:
-            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionDetailCell.identifier, for: indexPath) as? TransactionDetailCell else {
-                return UITableViewCell()
+        switch section(indexPath.section) {
+        case .header:
+            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionHeaderCell.identifier, for: indexPath)
+            if let cell = cell as? TransactionHeaderCell {
+                cell.configure(header: viewModel.header)
+                cell.copyHashButton.removeTarget(nil, action: nil, for: .touchUpInside)
+                cell.copyHashButton.addTarget(self, action: #selector(didTapCopyHash), for: .touchUpInside)
             }
-            let (title, value) = viewModel.configureDetailCell(at: indexPath)
-            cell.configure(title: title, value: value)
             return cell
-        case 1:
-            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as? TransactionInOutputCell else {
-                return UITableViewCell()
+        case .details:
+            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionDetailsCell.identifier, for: indexPath)
+            if let cell = cell as? TransactionDetailsCell {
+                let count = viewModel.numberOfRows(in: indexPath.section)
+                cell.configure(rows: (0..<count).map { viewModel.detailRow(at: $0) })
+                cell.onTapRow = { [weak self] row in
+                    self?.viewModel.didTapCell(at: IndexPath(row: row, section: indexPath.section))
+                }
             }
-            let (addressFrom, amount) = viewModel.configureInputCell(at: indexPath)
-            cell.configure(isOutput: false, address: addressFrom, amount: amount)
             return cell
-        case 2:
-            guard let cell = tableView.dequeueReusableCell(withIdentifier: TransactionInOutputCell.identifier, for: indexPath) as? TransactionInOutputCell else {
-                return UITableViewCell()
-            }
-            let (addressTo, amount) = viewModel.configureOutputCell(at: indexPath)
-            cell.configure(isOutput: true, address: addressTo, amount: amount)
+        case .inputs, .outputs:
+            let cell = tableView.dequeueReusableCell(withIdentifier: TransactionEntryCell.identifier, for: indexPath)
+            (cell as? TransactionEntryCell)?.configure(entry: viewModel.entryRow(at: indexPath))
             return cell
-        default:
+        case nil:
             return UITableViewCell()
         }
     }
-    
-    override func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        return viewModel.getTitle(for: section)
+
+    override func tableView(_ tableView: UITableView, viewForHeaderInSection index: Int) -> UIView? {
+        guard let title = viewModel.title(for: index) else { return nil }
+        return TitleView(title: title, height: 20, inset: R.Spacing.small + R.Spacing.medium)
     }
-    
-    override func tableView(_ tableView: UITableView, willDisplayHeaderView view: UIView, forSection section: Int) {
-        guard let view = view as? UITableViewHeaderFooterView else { return }
-        var contentConfiguration = view.defaultContentConfiguration()
-        contentConfiguration.text = viewModel.getTitle(for: section)
-        contentConfiguration.textProperties.font = .dogeSans(style: .largeTitle)
-        contentConfiguration.textProperties.color = R.Colors.accent
-        view.contentConfiguration = contentConfiguration
+
+    override func tableView(_ tableView: UITableView, heightForHeaderInSection index: Int) -> CGFloat {
+        viewModel.title(for: index) == nil ? R.Spacing.small : UITableView.automaticDimension
     }
-    
-    override func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        return section == viewModel.numberOfSections - 1 ? supportView : nil
+
+    override func tableView(_ tableView: UITableView, viewForFooterInSection index: Int) -> UIView? {
+        index == viewModel.numberOfSections - 1 ? supportView : nil
     }
-    
+
+    override func tableView(_ tableView: UITableView, heightForFooterInSection index: Int) -> CGFloat {
+        index == viewModel.numberOfSections - 1 ? UITableView.automaticDimension : .leastNonzeroMagnitude
+    }
+
     override func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        guard [.inputs, .outputs].contains(section(indexPath.section)) else { return }
         viewModel.didTapCell(at: indexPath)
+    }
+
+    override func tableView(_ tableView: UITableView, contextMenuConfigurationForRowAt indexPath: IndexPath,
+                            point: CGPoint) -> UIContextMenuConfiguration? {
+        switch section(indexPath.section) {
+        case .header:
+            return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
+                UIMenu(children: [UIAction(title: "Copy hash", image: UIImage(systemName: "doc.on.doc")) { _ in
+                    self?.viewModel.didTapCopyHash()
+                }])
+            })
+        case .inputs, .outputs:
+            let entry = viewModel.entryRow(at: indexPath)
+            guard entry.address != nil else { return nil }
+            return UIContextMenuConfiguration(actionProvider: { [weak self] _ in
+                var actions = [UIAction(title: "Copy address", image: UIImage(systemName: "doc.on.doc")) { _ in
+                    self?.viewModel.copyAddress(at: indexPath)
+                }]
+                if entry.canOpen {
+                    actions.insert(UIAction(title: "Open address", image: UIImage(systemName: "arrow.right.circle")) { _ in
+                        self?.viewModel.didTapCell(at: indexPath)
+                    }, at: 0)
+                }
+                return UIMenu(children: actions)
+            })
+        default:
+            return nil
+        }
+    }
+}
+
+// MARK: - Actions
+@objc private extension TransactionInfoViewController {
+    func didTapCopyHash() {
+        viewModel.didTapCopyHash()
     }
 }

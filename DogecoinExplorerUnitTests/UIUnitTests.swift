@@ -15,6 +15,7 @@ private final class MainViewModelMock: MainViewModel {
     func renameAddress(at indexPath: IndexPath, newName: String?) {}
     func didTapSearchButton(text: String?) {}
     func didSelectAddress(at indexPath: IndexPath) {}
+    func openAddress(_ address: String) {}
 }
 
 private final class AddressInfoViewModelMock: AddressInfoViewModel {
@@ -29,7 +30,7 @@ private final class AddressInfoViewModelMock: AddressInfoViewModel {
     func deleteTracking() {}
     var numberOfLoadedTransactions: Int = 0
     func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
-        return .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc...def")
+        return .init(style: .received, value: "+1,00 DOGE", date: "01.01.2024", hash: "abc…def")
     }
     func loadMoreTransactions() {}
     var allTransactionsLoaded: Bool = false
@@ -39,13 +40,19 @@ private final class AddressInfoViewModelMock: AddressInfoViewModel {
 
 private final class TransactionInfoViewModelMock: TransactionInfoViewModel {
     var observableViewState: Observable<TransactionInfoState> = .init(value: .initial)
+    var header = TransactionHeader(title: "Received", amount: "+1,00 DOGE", tone: .received, status: .pending,
+                                   statusText: "Waiting for a block", hash: "abc")
     var numberOfSections: Int = 0
-    func getNumberOfItems(in section: Int) -> Int { 0 }
-    func getTitle(for section: Int) -> String? { nil }
-    func configureDetailCell(at indexPath: IndexPath) -> (title: String, value: String) { ("", "") }
-    func configureInputCell(at indexPath: IndexPath) -> (from: String, amount: String) { ("", "") }
-    func configureOutputCell(at indexPath: IndexPath) -> (to: String, amount: String) { ("", "") }
+    func numberOfRows(in section: Int) -> Int { 0 }
+    func title(for section: Int) -> String? { nil }
+    func detailRow(at row: Int) -> TransactionDetailRow { .init(kind: .fee, title: "", value: "", isLink: false) }
+    func entryRow(at indexPath: IndexPath) -> TransactionEntryRow {
+        .init(address: nil, addressText: "", amount: "", isViewedAddress: false, canOpen: false, accessibilityLabel: "")
+    }
     func didTapCell(at indexPath: IndexPath) {}
+    func didTapCopyHash() {}
+    func copyAddress(at indexPath: IndexPath) {}
+    func openAddress(at indexPath: IndexPath) {}
     func didTapSupportView() {}
 }
 
@@ -78,19 +85,6 @@ final class UIUnitTests: XCTestCase {
         XCTAssertNil(weakAlert, "UIAlertController is retained by its own Confirm action")
     }
 
-    // MARK: 2. Cells add their content to contentView
-    func testTransactionDetailCellUsesContentView() {
-        let cell = TransactionDetailCell(style: .default, reuseIdentifier: nil)
-        XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
-        XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
-    }
-
-    func testTransactionInOutputCellUsesContentView() {
-        let cell = TransactionInOutputCell(style: .default, reuseIdentifier: nil)
-        XCTAssertTrue(cell.contentView.subviews.contains { $0 is UIStackView })
-        XCTAssertFalse(cell.subviews.contains { $0 is UIStackView })
-    }
-
     // MARK: 3. Toasts
     func testToastIsAttachedToWindowNotToScrollingTableView() {
         let window = UIWindow(frame: UIScreen.main.bounds)
@@ -114,6 +108,25 @@ final class UIUnitTests: XCTestCase {
         let toasts = allSubviews(of: window).compactMap { $0 as? ToastView }
         XCTAssertEqual(toasts.count, 1)
         XCTAssertEqual(toasts.first.map { labels(in: $0).first?.text }, "Second")
+    }
+
+    func testToastSitsAboveTheTabBar() throws {
+        let window = UIWindow(frame: UIScreen.main.bounds)
+        let screen = UIViewController()
+        let tabBarController = MainTabBarController(tabs: [.init(title: "Addresses", systemImage: "list.bullet.rectangle",
+                                                                 rootViewController: screen)])
+        window.rootViewController = tabBarController
+        window.makeKeyAndVisible()
+        defer { window.isHidden = true }
+        window.layoutIfNeeded()
+        XCTAssertNotNil(screen.view.window)
+
+        screen.showToast(text: "Block not found")
+        window.layoutIfNeeded()
+
+        let toast = try XCTUnwrap(window.subviews.compactMap { $0 as? ToastView }.first)
+        let tabBar = tabBarController.tabBar.convert(tabBarController.tabBar.bounds, to: window)
+        XCTAssertLessThanOrEqual(toast.convert(toast.bounds, to: window).maxY, tabBar.minY)
     }
 
     func testToastPostsVoiceOverAnnouncement() {
@@ -229,17 +242,15 @@ final class UIUnitTests: XCTestCase {
 
     func testTransactionCellIsSingleAccessibilityElement() {
         let cell = TransactionCell(style: .default, reuseIdentifier: nil)
-        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "01.01.2024", hash: "abc...def"))
+        cell.configure(viewModel: .init(style: .sent, value: "-5,00 DOGE", date: "01.01.2024", hash: "abc…def"))
         XCTAssertTrue(cell.isAccessibilityElement)
-        XCTAssertEqual(cell.accessibilityLabel, "Sent, -5,00 DOGE, 01.01.2024, abc...def")
+        XCTAssertEqual(cell.accessibilityLabel, "Sent, -5,00 DOGE, 01.01.2024, abc…def")
     }
 
     func testDogeSansLabelsAdjustToContentSizeCategory() {
         let views: [UIView] = [
             TransactionCell(style: .default, reuseIdentifier: nil),
             TrackedAddressCell(style: .default, reuseIdentifier: nil),
-            TransactionDetailCell(style: .default, reuseIdentifier: nil),
-            TransactionInOutputCell(style: .default, reuseIdentifier: nil),
             TitleView(title: "Title", height: 20),
             ToastView(),
             EmptyView(),
@@ -271,13 +282,13 @@ final class UIUnitTests: XCTestCase {
 
     func testTrackingStateButtonConfigurationTitleAndFont() throws {
         let button = TrackingStateButton()
-        XCTAssertEqual(button.configuration?.title, "Add tracking")
+        XCTAssertEqual(button.configuration?.title, "Track address")
         XCTAssertNotNil(button.configuration?.image)
         let transformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
         XCTAssertTrue(isDogeSans(transformer.transform(AttributeContainer()).uiKit.font))
 
         button.isTracked = true
-        XCTAssertEqual(button.configuration?.title, "Delete tracking")
+        XCTAssertEqual(button.configuration?.title, "Stop tracking")
         XCTAssertNotNil(button.configuration?.image)
         let trackedTransformer = try XCTUnwrap(button.configuration?.titleTextAttributesTransformer)
         XCTAssertTrue(isDogeSans(trackedTransformer.transform(AttributeContainer()).uiKit.font))

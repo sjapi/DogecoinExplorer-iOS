@@ -1,0 +1,15 @@
+{
+  "originHash" : "b30394eb0af95bc8aabd817c2127e1e6c325bfd54b21b4447e8277c35abd1281",
+  "pins" : [
+    {
+      "identity" : "gabriel",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/sjapi/Gabriel",
+      "state" : {
+        "revision" : "772254fe5409fce1476147d3cd745f921ece1397",
+        "version" : "0.3.0"
+      }
+    }
+  ],
+  "version" : 3
+}

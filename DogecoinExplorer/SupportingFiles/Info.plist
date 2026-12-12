@@ -2,8 +2,21 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>sjapi.DogeExplorerApp-iOS</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>dogeexplorer</string>
+			</array>
+		</dict>
+	</array>
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera scans QR codes of Dogecoin addresses to search for them.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DogeSansVF.ttf</string>

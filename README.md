@@ -14,7 +14,7 @@ iOS app to look up addresses and transactions in the Dogecoin network, and to ke
 I wrote this app in 2023, and then it stopped working: the dogechain.info API moved.
 In December 2026 it got a second life:
 
-- it uses the new [dogechain.com](https://dogechain.com/developers/api) API, with the v3 endpoint for transaction details
+- it uses the new [dogechain.com](https://dogechain.com/developers/api) API, v3: one request for an address page, one per transaction for its details
 - all network calls go through [Gabriel](https://github.com/sjapi/Gabriel), my open source HTTP client on curl and OpenSSL, instead of URLSession
 - the unit tests run again, with new tests for the network layer and a live test against the real API
 - the minimum version is iOS 17
@@ -24,25 +24,30 @@ In December 2026 it got a second life:
 
 ## Features
 
+- Track addresses, with a portfolio total in DOGE and USD and a balance history chart for each address
+- One search field for an address, a transaction or a block, plus a QR scanner
+- Transaction screen with direction, confirmations, fee and the viewed address's inputs and outputs highlighted
+- Block screen with miner, neighbouring blocks and the block's transactions
+- Network tab: newest blocks, mempool, fees, supply, the rich list and Swift Charts of price, hashrate and more
+- QR code of an address to share
+- Home Screen and Lock Screen widgets with the DOGE price and the portfolio
+
+## Under the hood
+
 - MVVM architecture
 - Swift 6 with strict concurrency
 - Parallel network calls with Swift concurrency, a few at a time
 - Networking with [Gabriel](https://github.com/sjapi/Gabriel): open source from the request down to the TLS handshake
-- CoreData
+- CoreData, shared with the widgets through an App Group
+- Swift Charts and WidgetKit
 - No storyboards
 - Unit tests
 
 ## Build
 
-Gabriel is used as a local package, so clone it next to this repository and build its dependencies once:
+Gabriel comes as a Swift package from its GitHub release (0.3.0), with its libraries prebuilt, so nothing else is needed:
 
 ```sh
-git clone https://github.com/sjapi/Gabriel.git
-cd Gabriel
-git submodule update --init --depth 1 Vendor/curl Vendor/openssl
-brew install cmake
-scripts/build-deps.sh
-cd ..
 git clone https://github.com/sjapi/DogecoinExplorer-iOS.git
 open DogecoinExplorer-iOS/DogecoinExplorer.xcodeproj
 ```

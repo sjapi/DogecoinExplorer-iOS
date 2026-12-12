@@ -1,0 +1,52 @@
+{
+  "data": {
+    "blocks": [
+      {
+        "height": 6487390,
+        "time": 1796570418,
+        "num_txs": 6,
+        "size": 2628,
+        "weight": 10512,
+        "version": 6422788,
+        "miner": "DBfThwN6PMLrwcEfWBNqeqM1wbhdshbr5P",
+        "difficulty": "57785783.90287036",
+        "reward_and_fees": "10004.42600000",
+        "price": {
+          "value": "0.04818830",
+          "currency": "USD"
+        }
+      },
+      {
+        "height": 6487389,
+        "time": 1796570345,
+        "num_txs": 13,
+        "size": 4946,
+        "weight": 19784,
+        "version": 6422788,
+        "miner": "DTZSTXecLmSXpRGSfht4tAMyqra1wsL7xb",
+        "difficulty": "55859582.31401832",
+        "reward_and_fees": "10000.85491348",
+        "price": {
+          "value": "0.04818830",
+          "currency": "USD"
+        }
+      },
+      {
+        "height": 6487388,
+        "time": 1796570306,
+        "num_txs": 2,
+        "size": 1262,
+        "weight": 5048,
+        "version": 6422788,
+        "miner": "D8AXXiGEZeZnMKTKnC9AWB3YUU4jfMAmYU",
+        "difficulty": "50273619.09406254",
+        "reward_and_fees": "10002.28750000",
+        "price": {
+          "value": "0.04818830",
+          "currency": "USD"
+        }
+      }
+    ]
+  },
+  "status": "success"
+}

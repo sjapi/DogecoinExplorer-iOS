@@ -1,0 +1,52 @@
+{
+  "data": {
+    "height": 6487390,
+    "page": 1,
+    "rows": [
+      {
+        "rank": 1,
+        "address": "DEgDVFa2DoW1533dxeDVdTxQFhMzs1pMke",
+        "balance": "27164003668.40032381",
+        "share_of_supply": 0.17296800928816586,
+        "tx_count": 365,
+        "received": "59152971185.89843806",
+        "sent": "31988967517.49811425",
+        "first_seen": {
+          "height": 4709161,
+          "time": 1683571770
+        },
+        "last_seen": {
+          "height": 6440444,
+          "time": 1793595732
+        },
+        "delta_24h": "0.00000000",
+        "delta_7d": null,
+        "label": null
+      },
+      {
+        "rank": 2,
+        "address": "D8ZEVbgf4yPs3MK8dMJJ7PpSyBKsbd66TX",
+        "balance": "11962425176.10472717",
+        "share_of_supply": 0.07617127777730569,
+        "tx_count": 4087,
+        "received": "39173776811.92518185",
+        "sent": "27211351635.82045468",
+        "first_seen": {
+          "height": 4465464,
+          "time": 1667991657
+        },
+        "last_seen": {
+          "height": 6487197,
+          "time": 1796558907
+        },
+        "delta_24h": "20193460.75529222",
+        "delta_7d": null,
+        "label": null
+      }
+    ],
+    "supply": "157046402859.06806072",
+    "time": 1796570418,
+    "total_rows": 1000
+  },
+  "status": "success"
+}

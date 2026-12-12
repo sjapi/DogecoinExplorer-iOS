@@ -6,57 +6,6 @@
 import XCTest
 @testable import DogecoinExplorer
 
-/// A network whose answers each test chooses.
-final class FakeNetworkManager: NetworkManager, @unchecked Sendable {
-    var balance: (String) async throws -> BalanceModel = { _ in TestData.balance("1") }
-    var count: (String) async throws -> TransactionsCountModel = { _ in TestData.count(0) }
-    var page: (String, Int) async throws -> [TransactionInfoModel] = { _, _ in [] }
-
-    private let lock = NSLock()
-    private var _requestedPages: [Int] = []
-    var requestedPages: [Int] { lock.withLock { _requestedPages } }
-
-    func loadBalance(for address: String) async throws -> BalanceModel {
-        try await balance(address)
-    }
-
-    func loadTransactionsCount(for address: String) async throws -> TransactionsCountModel {
-        try await count(address)
-    }
-
-    func loadDetailedTransactionsPage(for address: String, page: Int) async throws -> [TransactionInfoModel] {
-        lock.withLock { _requestedPages.append(page) }
-        return try await self.page(address, page)
-    }
-}
-
-enum TestData {
-    static let address = "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L"
-    static let other = "D7JeqAsJ9Vie3VnpticCJ2N9s2RJQQjgiG"
-
-    static func balance(_ value: String) -> BalanceModel {
-        BalanceModel(balance: value, confirmed: value, unconfirmed: "0", success: 1)
-    }
-
-    static func count(_ total: Int) -> TransactionsCountModel {
-        TransactionsCountModel(info: .init(sent: 0, received: total, total: total), success: 1)
-    }
-
-    /// A transaction moving `inputs` from and `outputs` to the given addresses.
-    static func transaction(_ hash: String, time: Int? = 1_700_000_000,
-                            inputs: [(String, String)] = [], outputs: [(String, String)] = []) -> TransactionInfoModel {
-        let ins = inputs.map { #"{"address":"\#($0.0)","value":"\#($0.1)"}"# }.joined(separator: ",")
-        let outs = outputs.map { #"{"address":"\#($0.0)","value":"\#($0.1)"}"# }.joined(separator: ",")
-        let timeField = time.map { #""time":\#($0),"# } ?? ""
-        let json = #"{"transaction":{"hash":"\#(hash)",\#(timeField)"inputs":[\#(ins)],"outputs":[\#(outs)]}}"#
-        return try! JSONDecoder().decode(TransactionInfoModel.self, from: Data(json.utf8))
-    }
-
-    static func transactions(_ range: Range<Int>, time: (Int) -> Int = { 1_700_000_000 - $0 }) -> [TransactionInfoModel] {
-        range.map { transaction("h\($0)", time: time($0), outputs: [(address, "1")]) }
-    }
-}
-
 /// Everything a view model's Observable sent.
 final class StateRecorder<State> {
     private(set) var states: [State] = []
@@ -91,11 +40,24 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         storage = FakeStorageManager()
     }
 
+    // MARK: - Tracking
+    func testStoppingTrackingForgetsTheAddressAndSaysSo() {
+        storage = FakeStorageManager([TrackedAddress(address: TestData.address, name: "Mine")])
+        let sut = makeViewModel(total: 0, firstPage: [])
+        let recorder = StateRecorder(sut.observableViewState)
+
+        sut.deleteTracking()
+
+        let messages = recorder.states.compactMap { if case .message(let text) = $0 { return text } else { return nil } }
+        XCTAssertEqual(messages, ["The address was successfully deleted"])
+        XCTAssertFalse(sut.isTracked)
+    }
+
     private func makeViewModel(total: Int, firstPage: [TransactionInfoModel]) -> AddressInfoViewModelImpl {
         let model = AddressInfoModel(
             address: TestData.address,
-            balanceModel: TestData.balance("10"),
-            transactionsCountModel: TestData.count(total),
+            summary: TestData.summary(balance: "10", total: total),
+            page: 1,
             loadedTransactions: firstPage
         )
         return AddressInfoViewModelImpl(networkManager: network, storageManager: storage, model: model)
@@ -150,7 +112,7 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
 
         let hashes = (0..<3).map { sut.getViewModelForTransaction(at: IndexPath(row: $0, section: 0)).hash }
 
-        XCTAssertEqual(hashes, ["unconfirmed".shorten(prefix: 6, suffix: 6), "new".shorten(prefix: 6, suffix: 6), "old".shorten(prefix: 6, suffix: 6)])
+        XCTAssertEqual(hashes, ["unconfirmed", "new", "old"])
     }
 
     // MARK: - Pages
@@ -185,6 +147,21 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         await waitUntil { self.finished(recorder) == 1 }
 
         XCTAssertTrue(allLoaded(recorder))
+    }
+
+    func testPagePastTheEndMeansEverythingIsLoaded() async {
+        // the API answers any page past the end with the last page again
+        let sut = makeViewModel(total: 100, firstPage: TestData.transactions(0..<10))
+        let recorder = StateRecorder(sut.observableViewState)
+        sut.viewDidLoad()
+        network.page = { _, _ in TestData.transactions(0..<10) }
+        network.answeredPage = { _ in 1 }
+
+        sut.loadMoreTransactions()
+        await waitUntil { self.finished(recorder) == 1 }
+
+        XCTAssertTrue(allLoaded(recorder))
+        XCTAssertEqual(sut.numberOfLoadedTransactions, 10)
     }
 
     func testSecondTapWhileLoadingIsIgnored() async {
@@ -245,8 +222,7 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
         let sut = makeViewModel(total: 10, firstPage: TestData.transactions(0..<10))
         let recorder = StateRecorder(sut.observableViewState)
         sut.viewDidLoad()
-        network.balance = { _ in TestData.balance("25") }
-        network.count = { _ in TestData.count(11) }
+        network.summary = { _ in TestData.summary(balance: "25", total: 1488) }
         network.page = { _, _ in TestData.transactions(0..<10) }
 
         sut.refresh()
@@ -254,8 +230,17 @@ final class AddressInfoViewModelUnitTests: XCTestCase {
 
         XCTAssertEqual(network.requestedPages, [1])
         XCTAssertEqual(sut.formattedBalance, "25,00 DOGE")
-        XCTAssertEqual(sut.totalTransactionsCount, "11")
+        XCTAssertEqual(sut.totalTransactionsCount, "1 488")
         XCTAssertFalse(sut.allTransactionsLoaded)
+    }
+
+    func testBalanceIncludesUnconfirmedAmount() {
+        let model = AddressInfoModel(address: TestData.address,
+                                     summary: TestData.summary(balance: "10", unconfirmed: "-2.5", total: 1),
+                                     page: 1, loadedTransactions: [])
+        let sut = AddressInfoViewModelImpl(networkManager: network, storageManager: storage, model: model)
+
+        XCTAssertEqual(sut.formattedBalance, "7,50 DOGE")
     }
 
     // MARK: - Storage

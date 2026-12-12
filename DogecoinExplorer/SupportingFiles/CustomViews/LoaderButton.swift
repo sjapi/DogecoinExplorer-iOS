@@ -17,6 +17,12 @@ final class LoaderButton: UIButton {
         configureLoader()
     }
     
+    /// A button with another title than "Load more".
+    convenience init(title: String) {
+        self.init(frame: .zero)
+        configuration?.title = title
+    }
+
     required init?(coder: NSCoder) {
         super.init(coder: coder)
         fatalError("storyboards are incompatible with truth and beauty")
@@ -43,7 +49,7 @@ final class LoaderButton: UIButton {
         configuration?.baseBackgroundColor = R.Colors.elementBackground
         configuration?.baseForegroundColor = .white
         configuration?.contentInsets = NSDirectionalEdgeInsets(top: 20, leading: 0, bottom: 20, trailing: 0)
-        configuration?.background.cornerRadius = 20
+        configuration?.background.cornerRadius = R.Layout.cornerRadius
         configuration?.title = "Load more"
         configuration?.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { incoming in
             var outgoing = incoming

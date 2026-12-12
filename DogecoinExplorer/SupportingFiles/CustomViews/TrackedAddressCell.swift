@@ -16,16 +16,27 @@ final class TrackedAddressCell: UITableViewCell {
         label.text = "..."
         label.font = .dogeSans(style: .largeTitle)
         label.adjustsFontForContentSizeCategory = true
-        label.textColor = R.Colors.accent
+        label.textColor = .white
         return label
     }()
     
     private let addressLabel: UILabel = {
         let label = UILabel()
         label.text = "..."
-        label.font = .dogeSans(style: .body)
+        label.font = .monospaced(style: .body)
         label.adjustsFontForContentSizeCategory = true
         label.textColor = R.Colors.lightGray
+        return label
+    }()
+    
+    /// What the address holds, once loaded.
+    private let balanceLabel: UILabel = {
+        let label = UILabel()
+        label.font = .dogeSans(style: .body)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = .white
+        label.numberOfLines = 0
+        label.isHidden = true
         return label
     }()
     
@@ -40,9 +51,11 @@ final class TrackedAddressCell: UITableViewCell {
     }
     
     // MARK: - Public Methods
-    func configure(address: String, name: String) {
+    func configure(address: String, name: String, balance: String? = nil) {
         nameLabel.text = name
         addressLabel.text = address
+        balanceLabel.text = balance
+        balanceLabel.isHidden = balance == nil
     }
 }
 
@@ -55,24 +68,28 @@ private extension TrackedAddressCell {
         var configuration = UIBackgroundConfiguration.listPlainCell()
         configuration.backgroundInsets = NSDirectionalEdgeInsets(top: 5, leading: 10, bottom: 5, trailing: 10)
         configuration.backgroundColor = R.Colors.elementBackground
-        configuration.cornerRadius = 20
+        configuration.cornerRadius = R.Layout.cornerRadius
         backgroundConfiguration =  configuration
         
         let stack = UIStackView()
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        stack.distribution = .fillEqually
+        stack.distribution = .fill
         stack.axis = .vertical
         stack.spacing = 8
         
-        contentView.addSubview(stack)
+        let rowStack = UIStackView(arrangedSubviews: [stack, DisclosureChevronView()])
+        rowStack.translatesAutoresizingMaskIntoConstraints = false
+        rowStack.alignment = .center
+        rowStack.spacing = R.Spacing.small
+        
+        contentView.addSubview(rowStack)
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
-            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 30),
-            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -30),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
+            rowStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: 25),
+            rowStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: 30),
+            rowStack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -30),
+            rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -25)
         ])
         
-        [nameLabel, addressLabel].forEach {
+        [nameLabel, addressLabel, balanceLabel].forEach {
             stack.addArrangedSubview($0)
         }
     }

@@ -1,0 +1,42 @@
+{
+  "data": {
+    "address": "DH5yaieqoZN36fDVciNyRueRGvGLR3mr7L",
+    "label": null,
+    "page": 1,
+    "summary": {
+      "txs_sent": 100,
+      "txs_received": 1404,
+      "txs_total": 1488,
+      "confirmed_balance": "62235.38467666",
+      "unconfirmed_balance": "0.00000000",
+      "confirmed_received": "55812863335.13200844"
+    },
+    "transactions": [
+      {
+        "hash": "ca46963830d638857a50acfaee60191d5ee4dddfd655265d81ee80369c2a2bbd",
+        "value_sent": "0.00000000",
+        "value_received": "0.02000000",
+        "balance_change": "0.02000000",
+        "time": 1795951329,
+        "block": 6477647,
+        "price": {
+          "value": "0.05559070",
+          "currency": "USD"
+        }
+      },
+      {
+        "hash": "117ba721ae74124b44f5ee071c60027b899e5e815638a3165b6049a6d4d5f9a0",
+        "value_sent": "0.00000000",
+        "value_received": "12.30000000",
+        "balance_change": "12.30000000",
+        "time": 1795151981,
+        "block": 6465042,
+        "price": {
+          "value": "0.05691000",
+          "currency": "USD"
+        }
+      }
+    ]
+  },
+  "status": "success"
+}

@@ -13,10 +13,15 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
     private let networkManager: NetworkManager
     private let storageManager: StorageManager
+    private let priceService: PriceService?
+    private var priceUSD: Decimal?
 
     // MARK: - Address Info
     private var addressInfoModel: AddressInfoModel
     private var cellViewModels: [TransactionCellViewModel] = []
+    /// Indices of `cellViewModels` the filter lets through.
+    private var visibleRows: [Int] = []
+    private(set) var selectedFilter: TransactionFilter = .all
     private var knownHashes: Set<String> = []
     private var nextPage = 2
     private(set) var allTransactionsLoaded = false
@@ -30,10 +35,12 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     init(
         networkManager: NetworkManager,
         storageManager: StorageManager,
-        model: AddressInfoModel
+        model: AddressInfoModel,
+        priceService: PriceService? = nil
     ) {
         self.networkManager = networkManager
         self.storageManager = storageManager
+        self.priceService = priceService
         self.addressInfoModel = model
         resetTransactions(to: model)
     }
@@ -51,6 +58,7 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
         if allTransactionsLoaded {
             observableViewState.value = .allTransactionsLoaded
         }
+        loadPrice()
     }
 
     var address: String {
@@ -58,11 +66,27 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     }
 
     var formattedBalance: String {
-        return addressInfoModel.balanceModel.balance.formatNumberString()
+        return "\(addressInfoModel.summary.balance)".formatNumberString()
+    }
+
+    var formattedBalanceUSD: String? {
+        priceUSD.map { "≈ " + FiatFormatter.usd(doge: addressInfoModel.summary.balance, price: $0) }
+    }
+
+    var balanceHistory: BalanceHistory {
+        BalanceHistory(
+            balance: addressInfoModel.summary.balance,
+            changes: addressInfoModel.loadedTransactions.map {
+                BalanceHistory.Change(time: $0.transaction.time, amount: $0.balanceChange(for: address))
+            },
+            totalTransactions: addressInfoModel.summary.txsTotal,
+            isComplete: allTransactionsLoaded,
+            now: Int(Date().timeIntervalSince1970)
+        )
     }
 
     var totalTransactionsCount: String {
-        return "\(addressInfoModel.transactionsCountModel.info.total)"
+        return NetworkFormat.integer(addressInfoModel.summary.txsTotal)
     }
 
     var isTracked: Bool {
@@ -98,11 +122,11 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
     }
 
     var numberOfLoadedTransactions: Int {
-        return cellViewModels.count
+        return visibleRows.count
     }
 
     func getViewModelForTransaction(at indexPath: IndexPath) -> TransactionCellViewModel {
-        return cellViewModels[indexPath.row]
+        return cellViewModels[visibleRows[indexPath.row]]
     }
 
     func loadMoreTransactions() {
@@ -113,9 +137,9 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
 
         let page = nextPage
         loadTask = Task { [weak self, networkManager, address] in
-            let result: Result<[TransactionInfoModel], Error>
+            let result: Result<AddressInfoModel, Error>
             do {
-                result = .success(try await networkManager.loadDetailedTransactionsPage(for: address, page: page))
+                result = .success(try await networkManager.loadAddressInfo(for: address, page: page))
             } catch {
                 result = .failure(error)
             }
@@ -167,14 +191,35 @@ final class AddressInfoViewModelImpl: AddressInfoViewModel {
         observableViewState.value = .message(text: "The address was successfully deleted")
     }
 
+    func selectFilter(_ filter: TransactionFilter) {
+        selectedFilter = filter
+        updateVisibleRows()
+        observableViewState.value = .filtered
+    }
+
+    var transactionsTitle: String {
+        if !visibleRows.isEmpty { return "Transactions" }
+        return addressInfoModel.loadedTransactions.isEmpty ? TransactionFilter.all.emptyTitle : selectedFilter.emptyTitle
+    }
+
     func didSelectTransaction(at indexPath: IndexPath) {
-        let selectedTransaction = addressInfoModel.loadedTransactions[indexPath.row]
+        let selectedTransaction = addressInfoModel.loadedTransactions[visibleRows[indexPath.row]]
         observableViewState.value = .push(model: selectedTransaction)
     }
 }
 
 // MARK: - Private Methods & Properties
 private extension AddressInfoViewModelImpl {
+    func loadPrice() {
+        guard let priceService else { return }
+        let task = Task { [weak self] in
+            guard let price = try? await priceService.priceUSD(), let self, !Task.isCancelled else { return }
+            self.priceUSD = price
+            self.observableViewState.value = .priceLoaded
+        }
+        tasks.add(task)
+    }
+
     static func text(for error: Error) -> String {
         (error as? NetworkError)?.description ?? "Something went wrong :/"
     }
@@ -188,14 +233,18 @@ private extension AddressInfoViewModelImpl {
         append(page: model.loadedTransactions)
     }
 
-    func finishLoading(page: Int, result: Result<[TransactionInfoModel], Error>) {
+    func finishLoading(page: Int, result: Result<AddressInfoModel, Error>) {
         defer {
             observableViewState.value = .finishLoadTransactions
         }
         switch result {
-        case .success(let transactions):
+        case .success(let model):
             nextPage = page + 1
-            append(page: transactions)
+            append(page: model.loadedTransactions)
+            // past the last page the API answers the last page again
+            if model.page < page {
+                allTransactionsLoaded = true
+            }
             if allTransactionsLoaded {
                 observableViewState.value = .allTransactionsLoaded
                 observableViewState.value = .message(text: "All transactions are loaded")
@@ -214,10 +263,11 @@ private extension AddressInfoViewModelImpl {
         addressInfoModel.loadedTransactions.append(contentsOf: fresh)
         sortLoadedTransactions()
         cellViewModels = addressInfoModel.loadedTransactions.map(makeCellViewModel)
+        updateVisibleRows()
 
         // a short page is the last one; the count is only a hint, it can lag behind the pages
         if transactions.count < Self.pageSize
-            || addressInfoModel.loadedTransactions.count >= addressInfoModel.transactionsCountModel.info.total {
+            || addressInfoModel.loadedTransactions.count >= addressInfoModel.summary.txsTotal {
             allTransactionsLoaded = true
         }
     }
@@ -237,14 +287,22 @@ private extension AddressInfoViewModelImpl {
     func makeCellViewModel(for model: TransactionInfoModel) -> TransactionCellViewModel {
         let transaction = model.transaction
         let date = transaction.time?.formatUnixTime(style: .shorten) ?? "Unconfirmed"
-        let hash = transaction.hash?.shorten(prefix: 6, suffix: 6) ?? "hash"
+        let hash = transaction.hash?.shortHash ?? "hash"
         let change = model.balanceChange(for: address)
         let amount = "\(change.magnitude)".formatNumberString()
 
+        let badge = model.confirmationStatus.badge
+
         if change >= 0 {
-            return .init(style: .received, value: "+\(amount)", date: date, hash: hash)
+            return .init(style: .received, value: "+\(amount)", date: date, hash: hash, badge: badge)
         } else {
-            return .init(style: .sent, value: "-\(amount)", date: date, hash: hash)
+            return .init(style: .sent, value: "-\(amount)", date: date, hash: hash, badge: badge)
+        }
+    }
+
+    func updateVisibleRows() {
+        visibleRows = addressInfoModel.loadedTransactions.indices.filter {
+            selectedFilter.matches(addressInfoModel.loadedTransactions[$0], address: address)
         }
     }
 }

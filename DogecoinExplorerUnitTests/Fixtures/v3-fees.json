@@ -1,0 +1,26 @@
+{
+  "data": {
+    "fee_rate_koinu_per_byte": {
+      "max": 405334.0,
+      "median": 31343.0,
+      "min": 1000.0
+    },
+    "least_fee_rate_koinu_per_byte": 100.0,
+    "median_fee_paid": "0.16505685",
+    "median_fee_paid_blocks": 1000,
+    "mempool": {
+      "bytes": 44215,
+      "next_block_txs": 46,
+      "txs": 46
+    },
+    "price_usd": 0.04896067,
+    "simple_payment": {
+      "bytes": 226,
+      "min_fee": "0.00022600",
+      "suggested_fee": "0.12000000"
+    },
+    "suggested_fee_basis": "what recent blocks show gets mined within about 3 blocks (3 minutes) 95 times in 100, rounded up to 0.01 DOGE",
+    "suggested_fee_rate_koinu_per_byte": 50000.0
+  },
+  "status": "success"
+}

@@ -16,7 +16,7 @@ final class LoaderView: UIView {
         super.init(frame: .zero)
         
         backgroundColor = .systemGray5
-        layer.cornerRadius = 20
+        layer.cornerRadius = R.Layout.cornerRadius
         
         loader.translatesAutoresizingMaskIntoConstraints = false
         loader.style = .large

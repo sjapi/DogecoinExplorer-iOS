@@ -1,0 +1,39 @@
+{
+  "data": {
+    "interval": "day",
+    "points": [
+      {
+        "t": 1796428800,
+        "v": {
+          "AntPool": 294,
+          "EMCD": 10,
+          "F2Pool": 430,
+          "KuPool": 86,
+          "LitecoinPool.org": 49,
+          "Luxor": 19,
+          "Mining-Dutch": 30,
+          "NiceHash": 10,
+          "ViaBTC": 258,
+          "unknown": 171
+        }
+      },
+      {
+        "t": 1796515200,
+        "v": {
+          "AntPool": 170,
+          "EMCD": 8,
+          "F2Pool": 290,
+          "KuPool": 47,
+          "LitecoinPool.org": 30,
+          "Luxor": 16,
+          "Mining-Dutch": 25,
+          "NiceHash": 6,
+          "ViaBTC": 175,
+          "unknown": 102
+        }
+      }
+    ],
+    "series": "pool_share"
+  },
+  "status": "success"
+}

@@ -9,6 +9,7 @@ import UIKit
 
 final class MainViewController: UIViewController {
     private let viewModel: MainViewModel
+    private let portfolioViewModel: PortfolioViewModel?
     
     // MARK: - UI Elements
     private lazy var searchBar: UISearchBar = {
@@ -21,11 +22,26 @@ final class MainViewController: UIViewController {
         bar.searchTextField.autocapitalizationType = .none
         bar.searchTextField.spellCheckingType = .no
         bar.backgroundColor = R.Colors.elementBackground
-        bar.placeholder = "Enter the address to search"
+        bar.placeholder = "Address, transaction or block"
+        bar.searchTextField.keyboardType = .asciiCapable
         bar.backgroundImage = UIImage()
-        bar.layer.cornerRadius = 20
+        bar.layer.cornerRadius = R.Layout.cornerRadius
         bar.delegate = self
         return bar
+    }()
+    
+    private lazy var scanButton: UIButton = {
+        var configuration = UIButton.Configuration.filled()
+        configuration.image = UIImage(systemName: "qrcode.viewfinder")
+        configuration.preferredSymbolConfigurationForImage = .init(textStyle: .title2)
+        configuration.baseBackgroundColor = R.Colors.elementBackground
+        configuration.baseForegroundColor = R.Colors.accent
+        configuration.background.cornerRadius = R.Layout.cornerRadius
+        let button = UIButton(configuration: configuration)
+        button.translatesAutoresizingMaskIntoConstraints = false
+        button.accessibilityLabel = "Scan QR code"
+        button.addTarget(self, action: #selector(scanButtonDidTap), for: .touchUpInside)
+        return button
     }()
     
     private lazy var trackedAddressesTableView: UITableView = {
@@ -41,13 +57,28 @@ final class MainViewController: UIViewController {
         return tableView
     }()
     
-    private let emptyView = EmptyView()
+    private lazy var emptyView: EmptyView = {
+        let view = EmptyView()
+        view.text = "No tracked addresses yet"
+        view.detail = "Search for an address, then tap Track address to follow its balance here."
+        view.addButton(title: "Scan QR", systemImage: "qrcode.viewfinder", accessibilityLabel: "Scan QR code")
+            .addTarget(self, action: #selector(scanButtonDidTap), for: .touchUpInside)
+        view.addButton(title: "Paste", systemImage: "doc.on.clipboard", accessibilityLabel: "Paste an address")
+            .addTarget(self, action: #selector(pasteButtonDidTap), for: .touchUpInside)
+        return view
+    }()
+    
+    /// What the Paste button reads; the system pasteboard unless a test says otherwise.
+    var pasteboardText: () -> String? = { UIPasteboard.general.string }
     
     private let loader = LoaderView()
     
+    private lazy var portfolioHeader = PortfolioHeaderContainer()
+    
     // MARK: - Init
-    init(viewModel: MainViewModel) {
+    init(viewModel: MainViewModel, portfolioViewModel: PortfolioViewModel? = nil) {
         self.viewModel = viewModel
+        self.portfolioViewModel = portfolioViewModel
         super.init(nibName: nil, bundle: nil)
     }
     
@@ -55,6 +86,11 @@ final class MainViewController: UIViewController {
         fatalError("storyboards are incompatible with truth and beauty")
     }
     
+    /// Shows an address a widget link points to.
+    func openAddress(_ address: String) {
+        viewModel.openAddress(address)
+    }
+
     // MARK: - View Life Cycle
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -67,6 +103,12 @@ final class MainViewController: UIViewController {
         super.viewWillAppear(animated)
         viewModel.viewWillAppear()
         trackedAddressesTableView.reloadData()
+        portfolioViewModel?.refresh()
+    }
+    
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        trackedAddressesTableView.fitTableHeaderView()
     }
     
     // MARK: - Event Handling
@@ -79,7 +121,7 @@ final class MainViewController: UIViewController {
 // MARK: - Private Methods
 private extension MainViewController {
     func configureAppearance() {
-        title = "Dogeexplorer"
+        navigationItem.title = "Dogeexplorer"
         view.backgroundColor = R.Colors.background
         navigationItem.backButtonDisplayMode = .minimal
         
@@ -90,17 +132,22 @@ private extension MainViewController {
     }
     
     func configureUIElements() {
-        [searchBar, trackedAddressesTableView].forEach {
+        [searchBar, scanButton, trackedAddressesTableView].forEach {
             view.addSubview($0)
         }
         
         NSLayoutConstraint.activate([
             searchBar.topAnchor.constraint(equalTo: view.safeAreaLayoutGuide.topAnchor),
-            searchBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 10),
-            searchBar.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -10),
+            searchBar.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.small),
+            searchBar.trailingAnchor.constraint(equalTo: scanButton.leadingAnchor, constant: -R.Spacing.small),
             searchBar.heightAnchor.constraint(equalToConstant: 55),
             
-            trackedAddressesTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: 10),
+            scanButton.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.small),
+            scanButton.topAnchor.constraint(equalTo: searchBar.topAnchor),
+            scanButton.heightAnchor.constraint(equalTo: searchBar.heightAnchor),
+            scanButton.widthAnchor.constraint(equalTo: scanButton.heightAnchor),
+            
+            trackedAddressesTableView.topAnchor.constraint(equalTo: searchBar.bottomAnchor, constant: R.Spacing.small),
             trackedAddressesTableView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor),
             trackedAddressesTableView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor),
             trackedAddressesTableView.bottomAnchor.constraint(equalTo: view.bottomAnchor)
@@ -130,8 +177,30 @@ private extension MainViewController {
                 searchBar.text = nil
                 let addressInfoVC = Assembly.setupAddressInfoModule(model: model)
                 navigationController?.pushViewController(addressInfoVC, animated: true)
+            case .pushTransaction(let model):
+                searchBar.text = nil
+                navigationController?.pushViewController(Assembly.setupTransactionInfoModule(model: model), animated: true)
+            case .pushBlock(let model):
+                searchBar.text = nil
+                navigationController?.pushViewController(Assembly.setupBlockModule(block: model), animated: true)
             }
         }
+        
+        portfolioViewModel?.observableViewState.bind { [weak self] state in
+            self?.showPortfolio(state)
+        }
+    }
+    
+    func showPortfolio(_ state: PortfolioViewState) {
+        if case .hidden = state {
+            trackedAddressesTableView.tableHeaderView = nil
+            return
+        }
+        portfolioHeader.portfolioView.configure(state)
+        trackedAddressesTableView.tableHeaderView = portfolioHeader
+        view.setNeedsLayout()
+        // the balances of the rows came with the total
+        trackedAddressesTableView.reloadRows(at: trackedAddressesTableView.indexPathsForVisibleRows ?? [], with: .none)
     }
     
     func showEmptyView() {
@@ -144,11 +213,15 @@ private extension MainViewController {
         emptyView.translatesAutoresizingMaskIntoConstraints = false
         
         view.addSubview(emptyView)
+        // in the middle of what is under the search field, and never over it with large text
+        let centered = emptyView.centerYAnchor.constraint(equalTo: view.safeAreaLayoutGuide.centerYAnchor)
+        centered.priority = .defaultHigh
         NSLayoutConstraint.activate([
-            emptyView.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            emptyView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 10),
-            emptyView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -10),
-            emptyView.heightAnchor.constraint(equalToConstant: 200)
+            centered,
+            emptyView.topAnchor.constraint(greaterThanOrEqualTo: searchBar.bottomAnchor, constant: R.Spacing.small),
+            emptyView.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor, constant: -R.Spacing.small),
+            emptyView.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: R.Spacing.medium),
+            emptyView.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -R.Spacing.medium)
         ])
         
         UIView.animate(withDuration: 0.3) {
@@ -182,12 +255,12 @@ extension MainViewController: UITableViewDataSource {
             return UITableViewCell()
         }
         let (address, name) = viewModel.trackedAddresses[indexPath.row]
-        cell.configure(address: address, name: name)
+        cell.configure(address: address, name: name, balance: portfolioViewModel?.balance(at: indexPath.row))
         return cell
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        return TitleView(title: "Tracked addresses", height: 55)
+        return TitleView(title: "Tracked addresses", height: 55, inset: R.Spacing.small + R.Spacing.medium)
     }
     
     func tableView(_ tableView: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath) -> UISwipeActionsConfiguration? {
@@ -198,6 +271,7 @@ extension MainViewController: UITableViewDataSource {
                 return
             }
             tableView.deleteRows(at: [indexPath], with: .right)
+            self.portfolioViewModel?.refresh()
             completion(true)
         }
         deleteAction.image = UIImage(named: "delete")
@@ -230,5 +304,46 @@ extension MainViewController: UITableViewDataSource {
 extension MainViewController: UITableViewDelegate {
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         viewModel.didSelectAddress(at: indexPath)
+    }
+}
+
+/// The portfolio card with the list's side margins, as the table's header.
+private final class PortfolioHeaderContainer: UIView {
+    let portfolioView = PortfolioView()
+
+    init() {
+        super.init(frame: .zero)
+        portfolioView.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(portfolioView)
+        NSLayoutConstraint.activate([
+            portfolioView.topAnchor.constraint(equalTo: topAnchor, constant: R.Spacing.small),
+            portfolioView.leadingAnchor.constraint(equalTo: leadingAnchor, constant: R.Spacing.small),
+            portfolioView.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -R.Spacing.small),
+            portfolioView.bottomAnchor.constraint(equalTo: bottomAnchor)
+        ])
+    }
+
+    required init?(coder: NSCoder) {
+        fatalError("storyboards are incompatible with truth and beauty")
+    }
+}
+
+// MARK: - QR scanner and paste
+@objc private extension MainViewController {
+    func scanButtonDidTap() {
+        let scanner = Assembly.setupQRScannerModule { [weak self] address in
+            guard let self else { return }
+            searchBar.text = address
+            viewModel.didTapSearchButton(text: address)
+        }
+        present(scanner, animated: true)
+    }
+    
+    func pasteButtonDidTap() {
+        let text = pasteboardText()
+        if let trimmed = text?.trimmingCharacters(in: .whitespacesAndNewlines), !trimmed.isEmpty {
+            searchBar.text = trimmed
+        }
+        viewModel.didTapPaste(text: text)
     }
 }

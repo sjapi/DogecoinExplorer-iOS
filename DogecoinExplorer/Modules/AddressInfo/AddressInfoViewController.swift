@@ -18,6 +18,12 @@ final class AddressInfoViewController: UIViewController {
         action: #selector(renameButtonDidTap)
     )
     
+    private lazy var qrButton: UIBarButtonItem = {
+        let item = UIBarButtonItem(image: UIImage(systemName: "qrcode"), style: .plain, target: self, action: #selector(qrButtonDidTap))
+        item.accessibilityLabel = "Show QR code"
+        return item
+    }()
+    
     private let containerStack: ScrollableStackView = {
         let stack = ScrollableStackView()
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -30,7 +36,18 @@ final class AddressInfoViewController: UIViewController {
     
     private let addressInformationView = InformationCardView()
     
+    private let balanceChartView = BalanceChartCardView()
+    
     private let trackingStateButton = TrackingStateButton()
+    
+    /// Keeps the pill at the leading edge instead of stretching it across the screen.
+    private lazy var trackingRow: UIStackView = {
+        let stack = UIStackView(arrangedSubviews: [trackingStateButton, UIView()])
+        stack.alignment = .center
+        return stack
+    }()
+    
+    private let filterControl = TransactionFilterControl()
     
     private lazy var transactionsTableView: SelfSizedTableView = {
         let tableView = SelfSizedTableView()
@@ -77,6 +94,7 @@ private extension AddressInfoViewController {
         addressInformationView.balance = viewModel.formattedBalance
         addressInformationView.transactionsCount = viewModel.totalTransactionsCount
         
+        addressInformationView.copyAddressButton.addTarget(self, action: #selector(copyAddressDidTap), for: .touchUpInside)
         trackingStateButton.addTarget(self, action: #selector(trackingButtonDidTap), for: .touchUpInside)
         loadTransactionButton.addTarget(self, action: #selector(loadTransactionsButtonDidTap), for: .touchUpInside)
     }
@@ -94,9 +112,22 @@ private extension AddressInfoViewController {
             containerStack.bottomAnchor.constraint(equalTo: view.bottomAnchor)
         ])
         
-        [addressInformationView, trackingStateButton, transactionsTableView, loadTransactionButton].forEach {
+        [addressInformationView, trackingRow, balanceChartView, transactionsTableView, loadTransactionButton].forEach {
             containerStack.addArrangedSubview($0)
         }
+        addChild(balanceChartView.hostingController)
+        balanceChartView.hostingController.didMove(toParent: self)
+        balanceChartView.configure(history: viewModel.balanceHistory)
+        configureFilterControl()
+    }
+    
+    func configureFilterControl() {
+        containerStack.insertArrangedSubview(filterControl, above: transactionsTableView)
+        filterControl.selectedFilter = viewModel.selectedFilter
+        filterControl.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            viewModel.selectFilter(filterControl.selectedFilter)
+        }, for: .valueChanged)
     }
     
     func bindStates() {
@@ -109,32 +140,61 @@ private extension AddressInfoViewController {
             case .becomeTracked(let name):
                 self.title = name
                 self.trackingStateButton.isTracked = true
-                self.navigationItem.rightBarButtonItem = renameButton
+                self.navigationItem.rightBarButtonItems = [qrButton, renameButton]
             case .becomeUntracked:
                 self.title = "Address"
                 self.trackingStateButton.isTracked = false
-                navigationItem.rightBarButtonItem = nil
+                navigationItem.rightBarButtonItems = [qrButton]
             case .startLoadTransactions:
                 self.loadTransactionButton.startLoading()
             case .finishLoadTransactions:
                 self.transactionsTableView.reloadData()
                 self.loadTransactionButton.stopLoading()
+                self.balanceChartView.configure(history: viewModel.balanceHistory)
             case .allTransactionsLoaded:
                 self.loadTransactionButton.isHidden = true
             case .refreshed:
                 self.addressInformationView.balance = viewModel.formattedBalance
+                self.addressInformationView.balanceUSD = viewModel.formattedBalanceUSD
                 self.addressInformationView.transactionsCount = viewModel.totalTransactionsCount
                 self.loadTransactionButton.isHidden = viewModel.allTransactionsLoaded
+                self.transactionsTableView.reloadData()
+                self.balanceChartView.configure(history: viewModel.balanceHistory)
+            case .priceLoaded:
+                self.addressInformationView.balanceUSD = viewModel.formattedBalanceUSD
+            case .filtered:
                 self.transactionsTableView.reloadData()
             case .endRefreshing:
                 self.containerStack.refreshControl?.endRefreshing()
             case .message(let text):
                 self.showToast(text: text)
             case .push(let model):
-                let transactionInfoVC = Assembly.setupTransactionInfoModule(model: model)
+                let transactionInfoVC = Assembly.setupTransactionInfoModule(model: model, viewedAddress: viewModel.address)
                 self.navigationController?.pushViewController(transactionInfoVC, animated: true)
             }
         }
+    }
+}
+
+// MARK: - Stop tracking
+extension AddressInfoViewController {
+    /// Asks before the address and its name are dropped: one tap is easy to make by mistake.
+    func makeStopTrackingAlert() -> UIAlertController {
+        let name = title ?? "The address"
+        let alert = UIAlertController(
+            title: "Stop tracking?",
+            message: "“\(name)” (\(viewModel.address.shortAddress)) and its name will be removed from your tracked addresses.",
+            preferredStyle: .alert
+        )
+        alert.addAction(.init(title: "Cancel", style: .cancel))
+        alert.addAction(.init(title: "Stop tracking", style: .destructive) { [weak self] _ in
+            self?.stopTracking()
+        })
+        return alert
+    }
+    
+    func stopTracking() {
+        viewModel.deleteTracking()
     }
 }
 
@@ -146,7 +206,7 @@ private extension AddressInfoViewController {
     
     func trackingButtonDidTap() {
         if viewModel.isTracked {
-            viewModel.deleteTracking()
+            present(makeStopTrackingAlert(), animated: true)
         } else {
             presentTextFieldAlert(title: "Add name to the address", placeHolder: "Enter name") { [weak self] text in
                 self?.viewModel.startTracking(name: text)
@@ -154,8 +214,18 @@ private extension AddressInfoViewController {
         }
     }
     
+    func copyAddressDidTap() {
+        UINotificationFeedbackGenerator().notificationOccurred(.success)
+        UIPasteboard.general.string = viewModel.address
+        showToast(text: "The address was copied")
+    }
+    
     func loadTransactionsButtonDidTap() {
         viewModel.loadMoreTransactions()
+    }
+    
+    func qrButtonDidTap() {
+        present(Assembly.setupAddressQRModule(address: viewModel.address), animated: true)
     }
     
     func renameButtonDidTap() {
@@ -189,7 +259,7 @@ extension AddressInfoViewController: UITableViewDelegate {
     }
     
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
-        let title = viewModel.numberOfLoadedTransactions == 0 ? "No transactions yet" : "Transactions"
+        let title = viewModel.transactionsTitle
         return TitleView(title: title, height: 20)
     }
 }

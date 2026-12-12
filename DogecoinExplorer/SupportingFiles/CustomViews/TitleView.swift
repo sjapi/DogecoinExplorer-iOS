@@ -7,13 +7,25 @@
 
 import UIKit
 
+/// The title of a section, above a list. `TitleView.makeLabel()` is the same title inside a card.
 final class TitleView: UIView {
-    private let titleLabel = UILabel()
+    enum Style {
+        /// "Transactions", "Latest blocks".
+        case section
+        /// A sentence about the list under it.
+        case caption
+    }
+    
+    private let titleLabel: UILabel
     private let height: CGFloat
+    private let inset: CGFloat
     
     // MARK: - Init
-    init(title: String, height: CGFloat) {
+    /// `inset`: from the sides, to stand above the text of the cards under it.
+    init(title: String, height: CGFloat, style: Style = .section, inset: CGFloat = R.Spacing.medium) {
         self.height = height
+        self.inset = inset
+        titleLabel = style == .section ? Self.makeLabel() : Self.makeCaptionLabel()
         super.init(frame: .zero)
         self.titleLabel.text = title
         configureAppearance()
@@ -23,23 +35,37 @@ final class TitleView: UIView {
         fatalError("storyboards are incompatible with truth and beauty")
     }
     
+    /// The one style of a section title: white, at the leading edge.
+    static func makeLabel(color: UIColor = .white) -> UILabel {
+        let label = UILabel()
+        label.font = .dogeSans(style: .headline)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = color
+        label.numberOfLines = 0
+        label.accessibilityTraits = .header
+        return label
+    }
+    
+    private static func makeCaptionLabel() -> UILabel {
+        let label = UILabel()
+        label.font = .dogeSans(style: .footnote)
+        label.adjustsFontForContentSizeCategory = true
+        label.textColor = R.Colors.lightGray
+        label.numberOfLines = 0
+        return label
+    }
+    
     // MARK: - Private Methods
     private func configureAppearance() {
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
-        titleLabel.font = .dogeSans(style: .body)
-        titleLabel.adjustsFontForContentSizeCategory = true
-        titleLabel.textColor = .white
-        titleLabel.textAlignment = .center
-        titleLabel.numberOfLines = 0
-        
         addSubview(titleLabel)
         
         NSLayoutConstraint.activate([
             self.heightAnchor.constraint(greaterThanOrEqualToConstant: height),
-            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: self.topAnchor),
-            titleLabel.leadingAnchor.constraint(greaterThanOrEqualTo: self.leadingAnchor, constant: 10),
-            titleLabel.centerXAnchor.constraint(equalTo: self.centerXAnchor),
-            titleLabel.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -5)
+            titleLabel.topAnchor.constraint(greaterThanOrEqualTo: self.topAnchor, constant: R.Spacing.small),
+            titleLabel.leadingAnchor.constraint(equalTo: self.leadingAnchor, constant: inset),
+            titleLabel.trailingAnchor.constraint(equalTo: self.trailingAnchor, constant: -inset),
+            titleLabel.bottomAnchor.constraint(equalTo: self.bottomAnchor, constant: -R.Spacing.small)
         ])
     }
 }

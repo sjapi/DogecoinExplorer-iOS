@@ -36,7 +36,8 @@ final class ToastView: UIView {
     }
     
     // MARK: - Public Methods
-    func present(on view: UIView, text: String) {
+    /// `above`: a bar at the bottom the toast must not cover, such as the tab bar.
+    func present(on view: UIView, text: String, above bar: UIView? = nil) {
         ToastView.current?.removeFromSuperview()
         ToastView.current = self
         
@@ -50,8 +51,13 @@ final class ToastView: UIView {
         NSLayoutConstraint.activate([
             self.leadingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.leadingAnchor, constant: 15),
             self.trailingAnchor.constraint(equalTo: view.safeAreaLayoutGuide.trailingAnchor, constant: -15),
-            self.bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor)
+            self.bottomAnchor.constraint(lessThanOrEqualTo: view.safeAreaLayoutGuide.bottomAnchor)
         ])
+        if let bar, bar.isDescendant(of: view) {
+            bottomAnchor.constraint(equalTo: bar.topAnchor, constant: -R.Spacing.small).isActive = true
+        } else {
+            bottomAnchor.constraint(equalTo: view.safeAreaLayoutGuide.bottomAnchor).isActive = true
+        }
         
         ToastView.announce(text)
         
@@ -68,7 +74,7 @@ final class ToastView: UIView {
     // MARK: - Private Methods
     private func configureAppearance() {
         backgroundColor = .systemGray5
-        layer.cornerRadius = 20
+        layer.cornerRadius = R.Layout.cornerRadius
         
         addSubview(messageLabel)
         NSLayoutConstraint.activate([
@@ -94,6 +100,7 @@ extension UIViewController {
     /// Shows a toast above the whole screen (window), so it doesn't scroll with table views.
     func showToast(text: String) {
         let hostView: UIView = view.window ?? navigationController?.view ?? view
-        ToastView().present(on: hostView, text: text)
+        let tabBar = tabBarController?.tabBar
+        ToastView().present(on: hostView, text: text, above: tabBar?.isHidden == false ? tabBar : nil)
     }
 }
